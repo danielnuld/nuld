@@ -172,6 +172,8 @@ static void scan_cards(void)
 		mcSync(0, NULL, &ret);
 		mcn[p] = ret < 0 ? 0 : ret;
 	}
+	mcSync(0, NULL, NULL);
+	mcReset();
 }
 
 // ---- virtual memory cards (phase 14): the default for PS2 games. Per game (VMC/<serial>.bin) or shared
@@ -507,21 +509,21 @@ static int has_ext(const char *name, const char *ext)
 	return n > e && !strcasecmp(name + n - e, ext);
 }
 
-static void cover_files(const char *serial, int sq, void **big, void **small) // covers/<serial>.c16 + _s.c16, both or none
+static void cover_files(const char *serial, char *gamedev int sq, void **big, void **small) // covers/<serial>.c16 + _s.c16, both or none
 {
 	char path[160];
 	*big = *small = NULL;
 	if (!*serial) return;
-	snprintf(path, sizeof(path), "%s/covers/%s.c16", homedev, serial);
+	snprintf(path, sizeof(path), "%s/covers/%s.c16", gamedev, serial);
 	*big = load_c16(path, LW, COVER_TALL(sq, LW, LH));
-	snprintf(path, sizeof(path), "%s/covers/%s_s.c16", homedev, serial);
+	snprintf(path, sizeof(path), "%s/covers/%s_s.c16", gamedev, serial);
 	*small = *big ? load_c16(path, SW, COVER_TALL(sq, SW, SH)) : NULL;
 	if (!*small) free(*big), *big = NULL;
 }
 
 static void load_covers(entry *e) // the disc's: the grid's half from the big one
 {
-	cover_files(e->serial, sq_e(e), &e->big, &e->small);
+	cover_files(e->serial, src[(int)e->src].root, sq_e(e), &e->big, &e->small);
 	e->half = e->big ? make_half(e->big, sq_e(e)) : NULL;
 }
 
@@ -533,16 +535,16 @@ static void load_covers(entry *e) // the disc's: the grid's half from the big on
 static volatile char cover_req[MAXC], cover_done[MAXC]; // sizes asked and not read yet / read (or not on the USB)
 static int cover_seen[MAXC], frame_n; // render thread: the frame each cover was last drawn
 static int cover_sema = -1, cover_lock = -1;
-static int save_c16(const char *serial, const char *suffix, const void *px, unsigned w, unsigned h);
+static int save_c16(const char *serial, const char *gamedev, const char *suffix, const void *px, unsigned w, unsigned h);
 
-static void *half_file(const char *serial, int sq, void **big, void **small) // _h.c16, made from the big one the first time
+static void *half_file(const char *serial, const char *gamedev, int sq, void **big, void **small) // _h.c16, made from the big one the first time
 {
 	char path[160];
-	snprintf(path, sizeof(path), "%s/covers/%s_h.c16", homedev, serial);
+	snprintf(path, sizeof(path), "%s/covers/%s_h.c16", gamedev, serial);
 	void *h = load_c16(path, COVER_HW, COVER_TALL(sq, COVER_HW, COVER_HH)); // an old-shape one fails here: made again
 	if (h) return h;
-	cover_files(serial, sq, big, small); // read anyway: the caller keeps them too
-	if (*big && (h = make_half(*big, sq))) save_c16(serial, "_h", h, COVER_HW, COVER_TALL(sq, COVER_HW, COVER_HH));
+	cover_files(serial, gamedev, sq, big, small); // read anyway: the caller keeps them too
+	if (*big && (h = make_half(*big, sq))) save_c16(serial, gamedev, "_h", h, COVER_HW, COVER_TALL(sq, COVER_HW, COVER_HH));
 	return h;
 }
 
@@ -585,11 +587,12 @@ static void cover_thread(void *arg) // woken by draw_cover
 			void *im[3] = {NULL, NULL, NULL};
 			char path[160];
 			const char *id = *cv[i].serial ? cv[i].serial : cv[i].title; // apps: covers/<title>.c16 (no serial)
+			char *gamedev = src[(int)cv[i].src].root;
 			int sq = sq_e(&cv[i]);
-			if (b & 1) im[0] = half_file(id, sq, &im[2], &im[1]);
-			snprintf(path, sizeof(path), "%s/covers/%s_s.c16", homedev, id);
+			if (b & 1) im[0] = half_file(id, gamedev, sq, &im[2], &im[1]);
+			snprintf(path, sizeof(path), "%s/covers/%s_s.c16", gamedev, id);
 			if (b & 2 && !im[1]) im[1] = load_c16(path, SW, COVER_TALL(sq, SW, SH));
-			snprintf(path, sizeof(path), "%s/covers/%s.c16", homedev, id);
+			snprintf(path, sizeof(path), "%s/covers/%s.c16", gamedev, id);
 			if (b & 4 && !im[2]) im[2] = load_c16(path, LW, COVER_TALL(sq, LW, LH));
 			cover_set(i, im, b);
 		}
@@ -1137,7 +1140,7 @@ static const char *cover_id(int i) { return *cv[i].serial ? cv[i].serial : cv[i]
 static int has_cover(int i) // covers/<id>_s.c16 in this entry's shape
 {
 	char path[128];
-	snprintf(path, sizeof(path), "%s/covers/%s_s.c16", homedev, cover_id(i)); // written last by save_c16
+	snprintf(path, sizeof(path), "%s/covers/%s_s.c16", src[(int)cv[i].src].root, cover_id(i)); // written last by save_c16
 	FILE *f = fopen(path, "rb");
 	unsigned hdr[4] = {0};
 	if (f) fread(hdr, 16, 1, f), fclose(f);
@@ -1150,12 +1153,12 @@ static int wants_cover(int i) // a PS2 / PS1 game without covers on the USB
 static volatile int dl_state, dl_done, dl_total, dl_got; // state: 0 idle, 1 connecting, 2 downloading, 3 done, NET_ERR_*
 static volatile int ra_launching; // set by launch() (achievements, below): the cover download stops for a server app
 
-static int save_c16(const char *serial, const char *suffix, const void *px, unsigned w, unsigned h)
+static int save_c16(const char *serial, const char *gamedev, const char *suffix, const void *px, unsigned w, unsigned h)
 {
 	char path[160];
 	unsigned hdr[4] = {0, w, h, 0};
 	memcpy(hdr, "C16", 4);
-	snprintf(path, sizeof(path), "%s/covers/%s%s.c16", homedev, serial, suffix);
+	snprintf(path, sizeof(path), "%s/covers/%s%s.c16", gamedev, serial, suffix);
 	FILE *f = fopen(path, "wb");
 	if (f) setvbuf(f, NULL, _IONBF, 0); // as load_c16
 	int ok = f && fwrite(hdr, 16, 1, f) == 1 && fwrite(px, w * h * 2, 1, f) == 1;
@@ -1178,8 +1181,8 @@ static int cover_store(int i, const unsigned char *img, int n) // a JPG / PNG ->
 	int sq = sq_e(&cv[i]), lh = COVER_TALL(sq, LW, LH), sh = COVER_TALL(sq, SW, SH);
 	unsigned short *big = memalign(64, LW * lh * 2), *small = memalign(64, SW * sh * 2);
 	if (!big || !small || !cover_from_image(img, n, big, small, sq)) { free(big), free(small); return 0; }
-	save_c16(cover_id(i), "", big, LW, lh); // shown even if the USB write fails; made again next boot
-	save_c16(cover_id(i), "_s", small, SW, sh);
+	save_c16(cover_id(i), src[(int)cv[i].src].root, "", big, LW, lh); // shown even if the USB write fails; made again next boot
+	save_c16(cover_id(i), src[(int)cv[i].src].root, "_s", small, SW, sh);
 	SyncDCache(big, big + LW * lh);
 	SyncDCache(small, small + SW * sh);
 	cover_set(i, (void *[3]){NULL, small, big}, 0); // off screen, cover_evict drops it again
@@ -1462,7 +1465,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	(void)arg;
 	int ok = iop_load();
 	sound = ok ? sound_init() : -1;
-	usb = ok && (src_home(homedev) || (!strcmp(homedev, "mass0:") && usb_wait())); // usb: the home is mounted
+	usb = ok && init_home(homedev);
 	if (usb) load_config();
 	stage = 1; // the splash sound waits for this: the volume is known
 	scan_cards();
@@ -2580,6 +2583,8 @@ int main(int argc, char *argv[])
 {
 	if (argc > 0 && !strncmp(argv[0], "mmce", 4)) // "mmce0:/launcher.elf" (#8); a bare "mmce:" = mmce0:
 		snprintf(homedev, sizeof(homedev), "mmce%c:", argv[0][4] == '1' ? '1' : '0');
+	if (argc > 0 && !strncmp(argv[0], "mc", 2)) // Check if launcher.elf is on a regular memory card
+		snprintf(homedev, sizeof(homedev), "mc%c:", argv[0][2] == '1' ? '1' : '0');
 	home_paths();
 	snprintf(self_path, sizeof(self_path), "%s", argc > 0 && strchr(argv[0], ':') ? argv[0] : "mass0:/launcher.elf");
 	if (!gfx_init()) printf("gfx_init: VRAM pool too small\n");

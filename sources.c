@@ -25,6 +25,7 @@
 #include "sources.h"
 #include "net.h"
 #include "lang.h"
+#include "iop.h"
 
 #define IRX(m) extern unsigned char m##_irx[]; extern unsigned int size_##m##_irx
 IRX(ata_bd); IRX(ps2hdd_bdm); IRX(mx4sio_bd_mini); IRX(iLinkman); IRX(IEEE1394_bd_mini); IRX(mmceman);
@@ -107,9 +108,14 @@ static int mmce_load(void)
 	return mmce_up > 0;
 }
 
-int src_home(const char *root) // #8: NULD started from an MMCE: its driver before config.ini; 0 for the USB
+int init_home(const char *root) // Load any necessary drivers, wait for mounting of the home device to complete
 {
-	return !strncmp(root, "mmce", 4) && mmce_load() && mounted(root, 20);
+	int status = 0;
+
+	if (!strncmp(root, "mass", 4)) status |= usb_wait();
+	if (!strncmp(root, "mmce", 4)) status |= mmce_load();
+
+	return status | mounted(root, 20);
 }
 
 static int apa_disk(void) // sector 0 of hdd0: carries "APA" at byte 4 (nhddl hdl.c checkAPAHeader)
