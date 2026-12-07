@@ -1,5 +1,7 @@
 # Contributing
 
+**English** · [Español](CONTRIBUTING.es.md) · [Português](CONTRIBUTING.pt-BR.md)
+
 Thanks for your interest in NULD! Bug reports, fixes, translations and new features are all welcome.
 
 ## Getting set up
@@ -33,6 +35,12 @@ counts: several bugs in NULD's history only ever showed on real hardware (`docs/
 
 Every text on screen exists in Spanish, English and Portuguese (Brazil). Write it as `L("español", "English")` and
 add the Portuguese to `src/lang_pt.c`. `./build.sh test` fails if one is missing.
+
+## Documentation languages
+
+English is the project's language (code, comments, issues, PRs). The README, the user guides and the wiki also
+exist in Spanish (`.es.md`, wiki `-es`) and Portuguese (`.pt-BR.md`, wiki `-pt`). English is the source: when you
+change it, update the other two, or say in the PR that they still need it.
 
 ## Reporting bugs
 

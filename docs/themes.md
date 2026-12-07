@@ -1,5 +1,7 @@
 # Making a theme for NULD
 
+**English** · [Español](themes.es.md) · [Português](themes.pt-BR.md)
+
 Since v1.3 NULD has themes. Twelve are built in; any other is a **folder** you drop on the USB. This page is all you
 need to make one: no compiler, no tools beyond a text editor and, if you want a picture, an image editor.
 

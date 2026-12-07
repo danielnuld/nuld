@@ -1,9 +1,11 @@
 # NULD — a game launcher for the PlayStation 2
 
+**English** · [Español](README.es.md) · [Português](README.pt-BR.md)
+
 NULD is a launcher that runs on a real PS2. It lists your games with their covers, starts them through
 [Neutrino](https://github.com/rickgaiser/neutrino), and adds what a modern console menu has: covers downloaded by the
 console itself, 3D save icons, virtual memory cards per game, an in-game menu, games served from a home server, and
-RetroAchievements on real hardware. Spanish and English.
+RetroAchievements on real hardware. In English, Spanish and Portuguese.
 
 **Website, screenshots and videos:** https://danielnuld.github.io/nuld/
 **Videos:** [trailer](https://youtu.be/w4V8aKWTCJw) · [setup guide](https://youtu.be/eqTNBGMIEXo)
@@ -36,7 +38,7 @@ Called ORBIT until v1.1. Upgrading keeps everything: the first boot moves `orbit
   its memory to the [xeRAbora](https://github.com/hacan359/xerabora) client on your home network, which unlocks the
   achievements on your profile.
 - **Discs, PS1 and apps**: boots the disc in the drive, PS1 games through POPStarter, and homebrew from `APPS/`.
-- **Spanish or English** (`config.ini [ui] idioma`), including the in-game menu and the config file's comments.
+- **English, Spanish or Portuguese (Brazil)** (`config.ini [ui] idioma`), including the in-game menu and the config file's comments.
 - Companion app: [ORBIT Jellyfin](https://github.com/danielnuld/orbit-jellyfin), your Jellyfin library on the PS2.
 
 ## Quick start

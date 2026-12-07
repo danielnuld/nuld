@@ -53,7 +53,12 @@ leaves a **draft** release signed with the `NULD_UPDATE_KEY` secret.
 
 ## Conventions
 
-- Code and comments in English. UI text is written as `L("español", "English")`; the Portuguese goes in
+- **English is the project's language**: code, comments, commits, PRs, issues. User-facing docs exist in English,
+  Spanish and Portuguese (Brazil): `README.md` / `README.es.md` / `README.pt-BR.md`, the same `.es.md` / `.pt-BR.md`
+  pair next to `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `docs/themes.md`, and every user wiki page (and Contributing) with its `-es` and
+  `-pt` twin. English is the source: a change to it updates the other two in the same PR. Developer notes and pages
+  (`docs/sources.md`, `docs/image-quality.md`, this file, skills, agents) are English only.
+- UI text is written as `L("español", "English")`; the Portuguese goes in
   `src/lang_pt.c`, keyed by the English text (`make test` checks it).
 - Settings are read from `config.ini`, created at first boot from the template in `src/config.c`. A new key goes
   in the template with a comment, in the three languages.
