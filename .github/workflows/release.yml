@@ -1,0 +1,65 @@
+name: Release
+# A v* tag builds everything and leaves a DRAFT release: publishing it reaches every console (self-update), so that
+# step stays manual. On a PR that touches the release path, the same packaging runs unsigned, as a check.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    paths: [.github/workflows/release.yml, tools/**, third_party/**]
+permissions:
+  contents: read
+env:
+  NEUTRINO_DEV: neutrino_v1.8.0-61-g7be8de2.7z # the official dev build the fork is based on (tools/build_neutrino.sh)
+jobs:
+  ps2:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:v2.0.0
+    steps:
+      - run: apk add --no-cache make bash git python3
+      - uses: actions/checkout@v4
+      - run: make
+      - run: bash tools/build_neutrino.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ps2
+          path: |
+            launcher.elf
+            dist/neutrino/
+
+  package:
+    needs: ps2
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ps2
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev p7zip-full
+      - run: make nuld_hash
+      - name: Official Neutrino dev build
+        run: |
+          gh release download latest -R rickgaiser/neutrino -p "$NEUTRINO_DEV" -D "$RUNNER_TEMP"
+          7z x -o"$RUNNER_TEMP/neutrino" "$RUNNER_TEMP/$NEUTRINO_DEV"
+      - name: Package
+        env:
+          NULD_UPDATE_KEY: ${{ startsWith(github.ref, 'refs/tags/') && secrets.NULD_UPDATE_KEY || '' }}
+          NULD_UNSIGNED: ${{ startsWith(github.ref, 'refs/tags/') && '0' || '1' }}
+        run: |
+          if [ "$NULD_UNSIGNED" = 0 ]; then ver="$GITHUB_REF_NAME"
+          else ver=$(sed -n 's/^#define NULD_VERSION "\(.*\)"/\1/p' src/launcher.h); fi
+          [ "$NULD_UNSIGNED" = 1 ] || [ -n "$NULD_UPDATE_KEY" ] || { echo "secret NULD_UPDATE_KEY missing"; exit 1; }
+          python3 tools/make_release.py "$ver" "$RUNNER_TEMP/neutrino" "$RUNNER_TEMP/neutrino/udpfs_server/udpfs_server.py"
+          echo "VER=$ver" >> "$GITHUB_ENV"
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$VER" --draft --title "NULD $VER" --notes-file "docs/releases/release-$VER.md" "dist/NULD-$VER.zip" dist/NULD-$VER-update/*
+      - name: Dry run result
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dry-run
+          path: dist/NULD-*

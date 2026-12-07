@@ -7,8 +7,10 @@ update.txt:  version = v1.1
 The signature (ECDSA P-256 over SHA-256, DER) is made on the game server, where the private key lives
 (nuld:~/.orbit/update-key.pem), and checked here against tools/update-key.pub.pem, the key inside the launcher
 (update.c). Upload everything in OUT_DIR to the release next to the zip.
+CI (.github/workflows/release.yml): NULD_UPDATE_KEY holds the private key (PEM, a repository secret) and signs
+here instead of on the server; NULD_UNSIGNED=1 skips the signature (a dry run, never published).
 """
-import hashlib, os, re, shutil, subprocess, sys
+import hashlib, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = [  # asset, path on the USB, built file
@@ -40,8 +42,22 @@ def main():
         lines.append(f"file = {asset} {dest} {len(data)} {hashlib.sha256(data).hexdigest()}")
     text = ("\n".join(lines) + "\n").encode()
     open(os.path.join(out, "update.txt"), "wb").write(text)
-    sig = subprocess.run(["ssh", KEY_HOST, f"openssl dgst -sha256 -sign {KEY}"], input=text, capture_output=True,
-                         check=True).stdout
+    if os.environ.get("NULD_UNSIGNED") == "1":
+        print(text.decode(), end="")
+        print(f"NOT signed (NULD_UNSIGNED=1): {out} must not be published")
+        return
+    pem = os.environ.get("NULD_UPDATE_KEY")
+    if pem:
+        with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as f:
+            f.write(pem)
+        try:
+            sig = subprocess.run(["openssl", "dgst", "-sha256", "-sign", f.name], input=text, capture_output=True,
+                                 check=True).stdout
+        finally:
+            os.unlink(f.name)
+    else:
+        sig = subprocess.run(["ssh", KEY_HOST, f"openssl dgst -sha256 -sign {KEY}"], input=text, capture_output=True,
+                             check=True).stdout
     open(os.path.join(out, "update.sig"), "wb").write(sig)
     check = subprocess.run(["openssl", "dgst", "-sha256", "-verify", os.path.join(ROOT, "tools", "update-key.pub.pem"),
                             "-signature", os.path.join(out, "update.sig"), os.path.join(out, "update.txt")],

@@ -1,0 +1,27 @@
+name: Build
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev libjpeg-dev libpng-dev
+      - run: make test
+
+  launcher:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:v2.0.0
+    steps:
+      - run: apk add --no-cache make bash git python3
+      - uses: actions/checkout@v4
+      - run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher.elf
+          path: launcher.elf
