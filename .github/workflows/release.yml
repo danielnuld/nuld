@@ -50,7 +50,7 @@ jobs:
           NULD_UNSIGNED: ${{ startsWith(github.ref, 'refs/tags/') && '0' || '1' }}
         run: |
           if [ "$NULD_UNSIGNED" = 0 ]; then ver="$GITHUB_REF_NAME"
-          else ver=$(sed -n 's/^#define NULD_VERSION "\(.*\)"/\1/p' src/launcher.h); fi
+          else ver=$(sed -n 's/^#define NULD_VERSION "\([^"]*\)".*/\1/p' src/launcher.h); fi
           [ "$NULD_UNSIGNED" = 1 ] || [ -n "$NULD_UPDATE_KEY" ] || { echo "secret NULD_UPDATE_KEY missing"; exit 1; }
           python3 tools/make_release.py "$ver" "$RUNNER_TEMP/neutrino" "$RUNNER_TEMP/neutrino/udpfs_server/udpfs_server.py"
           echo "VER=$ver" >> "$GITHUB_ENV"
