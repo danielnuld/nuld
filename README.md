@@ -93,6 +93,10 @@ home, launch...), `src/data/` fonts, UI art and logo baked by `tools/font.py`, `
 `boot/` the memory-card stub and the loader that starts Neutrino, `assets/` the sounds and fonts they come from,
 `tools/` release and server scripts, `site/` the website, `docs/` guides and release notes (`docs/releases/`).
 
+More in the [wiki](https://github.com/danielnuld/nuld/wiki) (configuration, sources, server, architecture,
+releases). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Credits
 
 - [Neutrino](https://github.com/rickgaiser/neutrino) by Maximus32 (AFL-3.0), which loads the games; NULD ships a

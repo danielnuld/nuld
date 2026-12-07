@@ -1,12 +1,15 @@
-build/
+/build/
 *.o
 *.d
 *.elf
 nuld_hash
-dist/
+/dist/
 shots*/
 refs/
 __pycache__/
-# planning and agent files: kept local
+# planning files: kept local; of .claude/ only the project's skills and agents are shared
 openspec/
-.claude/
+.claude/*
+!.claude/skills/
+!.claude/agents/
+.claude/skills/openspec-*/
