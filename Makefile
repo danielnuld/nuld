@@ -69,6 +69,8 @@ clean:
 	rm -rf $(B) *.elf nuld_hash
 	$(MAKE) -C boot/loader clean
 
+ifneq ($(PS2SDK),) # test and nuld_hash build on the host alone
 include $(PS2SDK)/samples/Makefile.pref
 include $(PS2SDK)/samples/Makefile.eeglobal
 -include $(EE_OBJS:.o=.d)
+endif

@@ -16,10 +16,10 @@ jobs:
     container: ps2dev/ps2dev:v2.0.0
     steps:
       - run: apk add --no-cache make bash git python3
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: make
       - run: bash tools/build_neutrino.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ps2
           path: |
@@ -34,8 +34,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: ps2
       - run: sudo apt-get update && sudo apt-get install -y libssl-dev p7zip-full
@@ -59,7 +59,7 @@ jobs:
         run: gh release create "$VER" --draft --title "NULD $VER" --notes-file "docs/releases/release-$VER.md" "dist/NULD-$VER.zip" dist/NULD-$VER-update/*
       - name: Dry run result
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-dry-run
           path: dist/NULD-*
