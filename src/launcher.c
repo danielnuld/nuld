@@ -73,6 +73,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 		udpfs_cat = *ini_get(&cfg, "juegos", "servidor", "") != 0;
 		const char *why = src_init(src_want & ~(1u << src[0].type), ini_get(&cfg, "red", "ip", "dhcp"), NDIR, !udpfs_cat);
 		if (why && !src_why) src_why = why;
+		covers_dir();
 		load_games();
 	}
 	load_ms = (int)((clock() - c0) * 1000 / CLOCKS_PER_SEC);

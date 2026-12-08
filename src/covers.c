@@ -2,6 +2,7 @@
 #include "config.h"
 #include "games.h"
 #include "ra.h"
+#include "sources.h"
 
 static void *make_half(const void *big, int sq) // 128x184 (128x128) grid tile from the big cover, in RAM only (phase 10)
 {
@@ -34,9 +35,9 @@ static void cover_files(const char *serial, int sq, void **big, void **small) //
 	char path[160];
 	*big = *small = NULL;
 	if (!*serial) return;
-	snprintf(path, sizeof(path), "%s/covers/%s.c16", homedev, serial);
+	snprintf(path, sizeof(path), "%s/%s.c16", COVERS, serial);
 	*big = load_c16(path, LW, COVER_TALL(sq, LW, LH));
-	snprintf(path, sizeof(path), "%s/covers/%s_s.c16", homedev, serial);
+	snprintf(path, sizeof(path), "%s/%s_s.c16", COVERS, serial);
 	*small = *big ? load_c16(path, SW, COVER_TALL(sq, SW, SH)) : NULL;
 	if (!*small) free(*big), *big = NULL;
 }
@@ -60,7 +61,7 @@ static int save_c16(const char *serial, const char *suffix, const void *px, unsi
 static void *half_file(const char *serial, int sq, void **big, void **small) // _h.c16, made from the big one the first time
 {
 	char path[160];
-	snprintf(path, sizeof(path), "%s/covers/%s_h.c16", homedev, serial);
+	snprintf(path, sizeof(path), "%s/%s_h.c16", COVERS, serial);
 	void *h = load_c16(path, COVER_HW, COVER_TALL(sq, COVER_HW, COVER_HH)); // an old-shape one fails here: made again
 	if (h) return h;
 	cover_files(serial, sq, big, small); // read anyway: the caller keeps them too
@@ -109,9 +110,9 @@ void cover_thread(void *arg) // woken by draw_cover
 			const char *id = *cv[i].serial ? cv[i].serial : cv[i].title; // apps: covers/<title>.c16 (no serial)
 			int sq = sq_e(&cv[i]);
 			if (b & 1) im[0] = half_file(id, sq, &im[2], &im[1]);
-			snprintf(path, sizeof(path), "%s/covers/%s_s.c16", homedev, id);
+			snprintf(path, sizeof(path), "%s/%s_s.c16", COVERS, id);
 			if (b & 2 && !im[1]) im[1] = load_c16(path, SW, COVER_TALL(sq, SW, SH));
-			snprintf(path, sizeof(path), "%s/covers/%s.c16", homedev, id);
+			snprintf(path, sizeof(path), "%s/%s.c16", COVERS, id);
 			if (b & 4 && !im[2]) im[2] = load_c16(path, LW, COVER_TALL(sq, LW, LH));
 			cover_set(i, im, b);
 		}
@@ -126,12 +127,30 @@ static const char *cover_id(int i) { return *cv[i].serial ? cv[i].serial : cv[i]
 static int has_cover(int i) // covers/<id>_s.c16 in this entry's shape
 {
 	char path[128];
-	snprintf(path, sizeof(path), "%s/covers/%s_s.c16", homedev, cover_id(i)); // written last by save_c16
+	snprintf(path, sizeof(path), "%s/%s_s.c16", COVERS, cover_id(i)); // written last by save_c16
 	FILE *f = fopen(path, "rb");
 	unsigned hdr[4] = {0};
 	if (f) fread(hdr, 16, 1, f), fclose(f);
 	return hdr[2] == (unsigned)COVER_TALL(sq_e(&cv[i]), SW, SH); // not an old PS1 one (184x264, before square covers)
 }
+// [portadas] carpeta (#42, #19): the covers on a source of [juegos] origen with a disk of its own (an internal HDD
+// reads them faster than USB 1.1), else on the USB. Loader thread, after src_init and before any cover is read.
+// Covers already on the USB are not moved: copy covers/ over, or they are made again
+void covers_dir(void)
+{
+	static char why[96];
+	const char *want = ini_get(&cfg, "portadas", "carpeta", "usb");
+	for (int s = 0; s < nsrc; s++)
+		if (!strcasecmp(want, src_key[(int)src[s].type]) && src[s].type != SRC_HDL && !(src[s].type == SRC_UDPFS && udpfs_cat)) {
+			snprintf(COVERS, sizeof(COVERS), "%s/covers", src[s].root);
+			mkdir(COVERS, 0777);
+			printf("covers: in %s\n", COVERS);
+			return;
+		}
+	if (strcasecmp(want, "usb") && !src_why)
+		snprintf(why, sizeof(why), _("[portadas] carpeta = %s is not up: covers stay on the USB"), want), src_why = why;
+}
+
 static int wants_cover(int i) // a PS2 / PS1 game without covers on the USB
 {
 	return *cv[i].serial && (cv[i].kind == K_PS2 || cv[i].kind == K_PS1) && !has_cover(i);
@@ -143,7 +162,7 @@ static int save_c16(const char *serial, const char *suffix, const void *px, unsi
 	char path[160];
 	unsigned hdr[4] = {0, w, h, 0};
 	memcpy(hdr, "C16", 4);
-	snprintf(path, sizeof(path), "%s/covers/%s%s.c16", homedev, serial, suffix);
+	snprintf(path, sizeof(path), "%s/%s%s.c16", COVERS, serial, suffix);
 	FILE *f = fopen(path, "wb");
 	if (f) setvbuf(f, NULL, _IONBF, 0); // as load_c16
 	int ok = f && fwrite(hdr, 16, 1, f) == 1 && fwrite(px, w * h * 2, 1, f) == 1;
@@ -174,7 +193,7 @@ void art_import(void)
 	char path[300], name[80];
 	int got = 0, max = 1 << 20;
 	char *net = NULL; // the server's answers
-	snprintf(path, sizeof(path), "%s/covers", homedev);
+	snprintf(path, sizeof(path), "%s", COVERS);
 	mkdir(path, 0777);
 	for (int i = 1; i < ncv; i++) {
 		if (has_cover(i)) continue;
@@ -230,7 +249,7 @@ void download_covers(void)
 	int max = 1 << 20; // a JPG + headers; xlenore covers are about 135 KB (SLUS-21376)
 	char *buf = malloc(max);
 	char dir[24];
-	snprintf(dir, sizeof(dir), "%s/covers", homedev);
+	snprintf(dir, sizeof(dir), "%s", COVERS);
 	mkdir(dir, 0777);
 	clock_t c0 = clock();
 	for (int i = 0; buf && i < ncv && dl_state == 2 && !ra_launching; i++) { // a server app's launch needs the network

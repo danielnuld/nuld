@@ -148,6 +148,7 @@ static const char *const lang_tab[][LANG_N] = {
 	{"X: cerrar", "X: close", "X: fechar"},
 	{"X: reiniciar NULD", "X: restart NULD", "X: reiniciar NULD"},
 	{"Sí", "Yes", "Sim"},
+	{"[portadas] carpeta = %s no está: las portadas siguen en la USB", "[portadas] carpeta = %s is not up: covers stay on the USB", "[portadas] carpeta = %s não está disponível: as capas ficam na USB"},
 	{"respuesta inválida", "bad response", "resposta inválida"},
 	{"cable no detectado", "cable not detected", "cabo não detectado"},
 	{"no conecta", "connection failed", "falha na conexão"},

@@ -10,5 +10,6 @@ void cover_evict(void);
 extern u8 cover_stack[0x4000];
 void cover_thread(void *arg);
 extern volatile int dl_state, dl_done, dl_total, dl_got; // loader thread; the render thread shows them
+void covers_dir(void); // [portadas] carpeta -> COVERS (loader thread, after src_init)
 void art_import(void);
 void download_covers(void);

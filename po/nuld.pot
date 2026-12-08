@@ -65,6 +65,10 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
+#: src/covers.c
+msgid "[portadas] carpeta = %s is not up: covers stay on the USB"
+msgstr ""
+
 #: src/disc.c src/games.c
 msgid "No disc"
 msgstr ""
