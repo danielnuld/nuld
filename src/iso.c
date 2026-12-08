@@ -108,6 +108,21 @@ void iso_title(const char *file, char *out, int n) // "SLUS_209.46.God of War.is
 	if (dot && (!strcasecmp(dot, ".iso") || !strcasecmp(dot, ".vcd") || !strcasecmp(dot, ".elf"))) *dot = 0;
 }
 
+int title_jump(const char *const *t, int n, int p, int dir)
+{
+#define INI(i) toupper((unsigned char)t[i][0])
+	int c = INI(p), q = p;
+	if (dir > 0) {
+		while (q < n && INI(q) == c) q++;
+		return q < n ? q : p;
+	}
+	while (q > 0 && INI(q - 1) == c) q--;
+	if (q == p && q > 0)
+		for (c = INI(--q); q > 0 && INI(q - 1) == c;) q--;
+	return q;
+#undef INI
+}
+
 int catalog_next(char **p, cat_ent *e)
 {
 	while (**p) {
@@ -178,6 +193,11 @@ int main(void)
 	assert(!strcmp(t, "Crash Bandicoot"));
 	iso_title("Okami (USA).ISO", t, sizeof(t));
 	assert(!strcmp(t, "Okami (USA)"));
+	const char *ttl[] = {"Ace", "alpha", "Black", "Burnout", "bully", "Crash", "Zone"};
+	assert(title_jump(ttl, 7, 0, 1) == 2 && title_jump(ttl, 7, 2, 1) == 5 && title_jump(ttl, 7, 5, 1) == 6);
+	assert(title_jump(ttl, 7, 6, 1) == 6);                                 // no next letter: stays
+	assert(title_jump(ttl, 7, 4, -1) == 2 && title_jump(ttl, 7, 2, -1) == 0); // start of B, then start of A
+	assert(title_jump(ttl, 7, 0, -1) == 0 && title_jump(ttl, 7, 6, -1) == 5);
 	assert(name_serial("SLUS_209.46.God of War.iso", s) && !strcmp(s, "SLUS_209.46"));
 	assert(!name_serial("God of War.iso", s) && !name_serial("SLUS 209.46.X.iso", s));
 	char cat[] = "DVD/Black.iso\t3919609856\tSLUS_213.76\t8ee64a784fa9c9ac0a828be9a24f3679\tBlack\r\n"
