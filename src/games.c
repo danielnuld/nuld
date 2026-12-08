@@ -174,7 +174,17 @@ void load_games(void) // PS2 ISOs of every source, PS1 VCDs and apps of the USB:
 		else if (s || src_want & 1u << src[0].type) // src[0] is the home: its PS2 games only if it is a source
 			n = scan_dir(s, 1, scan_dir(s, 0, n));
 	}
-	if (src[0].type == SRC_USB) n = scan_dir(0, 2, n); // PS1: POPStarter reads mass:
+	if (src[0].type == SRC_USB) { // PS1: POPStarter reads mass:
+		int n0 = n;
+		n = scan_dir(0, 2, n);
+		static char apps[16384]; // the titles POPS installers write in OPL's conf_apps.cfg (#26)
+		snprintf(path, sizeof(path), "%s/conf_apps.cfg", homedev);
+		FILE *f = n > n0 ? fopen(path, "r") : NULL;
+		if (f) {
+			apps[fread(apps, 1, sizeof(apps) - 1, f)] = 0, fclose(f);
+			for (int i = n0; i < n; i++) pops_title(apps, strrchr(cv[i].path, '/') + 1, cv[i].title, sizeof(cv[i].title));
+		}
+	}
 	snprintf(path, sizeof(path), "%s/APPS", homedev);
 	DIR *d = opendir(path);
 	while (d && (e = readdir(d)) && n < MAXC) {

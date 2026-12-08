@@ -108,6 +108,23 @@ void iso_title(const char *file, char *out, int n) // "SLUS_209.46.God of War.is
 	if (dot && (!strcasecmp(dot, ".iso") || !strcasecmp(dot, ".vcd") || !strcasecmp(dot, ".elf"))) *dot = 0;
 }
 
+int pops_title(const char *cfg, const char *vcd, char *out, int n)
+{
+	const char *dot = strrchr(vcd, '.');
+	int bl = dot ? dot - vcd : (int)strlen(vcd);
+	for (const char *l = cfg; *l; l += strcspn(l, "\n"), l += *l == '\n') {
+		const char *end = l + strcspn(l, "\r\n"), *eq = memchr(l, '=', end - l), *b = end;
+		if (!eq || eq == l) continue;
+		while (b > eq + 1 && b[-1] != '/' && b[-1] != ':') b--; // the launcher's file name: "XX.NAME.ELF"
+		if (end - b != 3 + bl + 4 || b[2] != '.' || strncasecmp(b + 3, vcd, bl) || strncasecmp(end - 4, ".ELF", 4))
+			continue;
+		while (eq > l && eq[-1] == ' ') eq--;
+		snprintf(out, n, "%.*s", (int)(eq - l), l);
+		return 1;
+	}
+	return 0;
+}
+
 int catalog_next(char **p, cat_ent *e)
 {
 	while (**p) {
@@ -178,6 +195,13 @@ int main(void)
 	assert(!strcmp(t, "Crash Bandicoot"));
 	iso_title("Okami (USA).ISO", t, sizeof(t));
 	assert(!strcmp(t, "Okami (USA)"));
+	const char *apps = "uLaunchELF=mass:/APPS/ULE.ELF\r\nCrash Bandicoot = mass:/POPS/XX.x164828hfksku.ELF\r\n"
+	                   "Spyro=mass:POPS/SB.SPYRO.ELF\nBroken=\n=mass:/POPS/XX.NOTITLE.ELF\nLast=mass:/POPS/XX.x1648.ELF";
+	assert(pops_title(apps, "x164828hfksku.VCD", t, sizeof(t)) && !strcmp(t, "Crash Bandicoot"));
+	assert(pops_title(apps, "spyro.vcd", t, sizeof(t)) && !strcmp(t, "Spyro")); // SB. prefix, case, "mass:" path
+	assert(pops_title(apps, "x1648.VCD", t, sizeof(t)) && !strcmp(t, "Last"));  // last line without a newline
+	assert(!pops_title(apps, "x164828.VCD", t, sizeof(t)));                    // a prefix of a longer name
+	assert(!pops_title(apps, "NOTITLE.VCD", t, sizeof(t)) && !pops_title(apps, "ULE.VCD", t, sizeof(t)));
 	assert(name_serial("SLUS_209.46.God of War.iso", s) && !strcmp(s, "SLUS_209.46"));
 	assert(!name_serial("God of War.iso", s) && !name_serial("SLUS 209.46.X.iso", s));
 	char cat[] = "DVD/Black.iso\t3919609856\tSLUS_213.76\t8ee64a784fa9c9ac0a828be9a24f3679\tBlack\r\n"
