@@ -241,8 +241,11 @@ void download_covers(void)
 		int st = https_get(COVER_HOST, path, buf, max, &body, &len);
 		if (st == NET_ERR_CONNECT && !dl_done) // the first connection right after the lease failed once on the console
 			sleep(2), st = https_get(COVER_HOST, path, buf, max, &body, &len);
-		if (st < 0) { dl_state = st; break; } // network or TLS: the rest would fail the same way
-		if (st == 200 && cover_store(i, (unsigned char *)buf + body, len)) dl_got++; // 404: the generic one stays
+		// a bad answer is this file's (#41: 39 xlenore covers are over 1 MB, up to 10 MB, and come cut short): the
+		// generic one stays, as for a 404. Network or TLS: the rest would fail the same way
+		if (st == NET_ERR_PROTO) printf("covers: %s: bad response (%d bytes read)\n", cv[i].serial, net_got);
+		else if (st < 0) { dl_state = st; break; }
+		if (st == 200 && cover_store(i, (unsigned char *)buf + body, len)) dl_got++;
 		dl_done++;
 	}
 	free(buf);
