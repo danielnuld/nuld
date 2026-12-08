@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """nuld-catalog: the game server's list of PS2 games for the NULD launcher (phase 17).
 
-GET  /catalog        one line per ISO under <root>/DVD and <root>/CD, tab-separated:
+GET  /catalog        one line per ISO or ZSO under <root>/DVD and <root>/CD, tab-separated:
                      path  size  serial  hash  title   (serial SLUS_213.76 form, hash = rcheevos rc_hash_ps2,
                      "-" while not hashed yet or unreadable). Answered from the cache, never waiting for a hash:
                      a background thread hashes new or changed ISOs (key: path, size, mtime) with nuld_hash.
+                     A ZSO (X.zso) is listed as udpfs_server.py --enable-compression serves it, X.zso.iso with the
+                     size of the ISO inside, so the PS2 starts it as any ISO and the server decompresses it.
                      Then the apps under <root>/APPS, OPL layout (a loose .elf, or a folder with title.cfg "title=" and
                      "boot="): path APPS/<URL-quoted path under APPS>, serial and hash "-".
 GET  /app/<quoted path>  the app's ELF (the launcher downloads it to its USB and runs it)
@@ -16,7 +18,7 @@ GET  /vmc/<name>/file/<dir>/<file>  one file of a save (the launcher's save icon
 
 Runs as a user service on nuld next to udpfs_server.py: tools/nuld_catalog.py --root /srv/data/ps2 --port 18290
 """
-import argparse, json, os, re, subprocess, threading, time
+import argparse, json, os, re, struct, subprocess, threading, time
 from urllib.parse import quote, unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -26,7 +28,17 @@ OPL_PREFIX = re.compile(r"^[A-Z]{4}_\d{3}\.\d{2}\.")  # "SLUS_209.46.God of War.
 def title_of(name):  # as the launcher's iso_title
     t = name[12:] if OPL_PREFIX.match(name) else name
     root, ext = os.path.splitext(t)
-    return root if ext.lower() in (".iso", ".vcd", ".elf") else t
+    root, ext = os.path.splitext(root) if ext.lower() == ".iso" and root.lower().endswith(".zso") else (root, ext)
+    return root if ext.lower() in (".iso", ".vcd", ".elf", ".zso") else t
+
+
+def zso_size(path):  # the ISO's size in a ZSO header ("ZISO", maxcso), None if not one
+    try:
+        with open(path, "rb") as f:
+            h = f.read(24)
+    except OSError:
+        return None
+    return struct.unpack("<Q", h[8:16])[0] if len(h) == 24 and h[:4] == b"ZISO" else None
 
 
 class Catalog:
@@ -46,7 +58,7 @@ class Catalog:
                 continue
             for n in names:
                 p = os.path.join(d, n)
-                if n.lower().endswith(".iso") and os.path.isfile(os.path.join(self.root, p)):
+                if n.lower().endswith((".iso", ".zso")) and os.path.isfile(os.path.join(self.root, p)):
                     st = os.stat(os.path.join(self.root, p))
                     yield p, st.st_size, int(st.st_mtime)
 
@@ -87,6 +99,10 @@ class Catalog:
             for p, size, mtime in self.isos():
                 c = self.cache.get(p)
                 serial, h = (c[2], c[3]) if c and c[0] == size and c[1] == mtime else ("-", "-")
+                if p.lower().endswith(".zso"):  # as udpfs_server.py lists it
+                    p, size = p + ".iso", zso_size(os.path.join(self.root, p))
+                    if size is None:
+                        continue
                 out.append(f"{p}\t{size}\t{serial}\t{h}\t{title_of(os.path.basename(p))}\n")
         for a, title in self.apps():
             size = os.path.getsize(os.path.join(self.root, "APPS", a))

@@ -52,6 +52,7 @@ test:
 	mkdir -p $(T)
 	cd src && cc -std=c99 -Wall -I. -Idata -DSELFTEST gfx.c data/font_data.c -o $(T)/gfx && $(T)/gfx
 	cd src && cc -std=gnu99 -Wall -DSELFTEST iso.c -o $(T)/iso && $(T)/iso
+	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST zso.c -o $(T)/zso && $(T)/zso
 	cd src && cc -std=gnu99 -Wall -DSELFTEST ini.c -o $(T)/ini && $(T)/ini
 	cd src && cc -std=gnu99 -Wall -DSELFTEST net.c -o $(T)/net && $(T)/net
 	cd src && cc -std=gnu99 -Wall -Wno-deprecated-declarations -I.. -DSELFTEST achievements.c achievements_io.c iso.c -DSELFTEST_LIB -lcrypto -o $(T)/ra && RA_WL=$(RA_WL) RA_GAME=$(RA_GAME) $(T)/ra $(RA_CHECK) # RA_WL / RA_GAME: a real watch list / client /game answer
@@ -62,7 +63,7 @@ test:
 	cd src && cc -std=gnu99 -Wall -DSELFTEST icon.c -lm -o $(T)/icon && $(T)/icon $(ICON_CHECK)
 	cd src && cc -std=gnu99 -Wall -I. -Idata -DSELFTEST -Dmain=gfx_main -c gfx.c -o $(T)/gfx_host.o && cc -std=gnu99 -Wall -I. -Idata -DSELFTEST cover.c cover_img.c $(T)/gfx_host.o data/font_data.c -ljpeg -lpng -lm -o $(T)/cover && $(T)/cover $(COVER_CHECK)
 
-nuld_hash: tools/nuld_hash.c src/achievements.c src/achievements_io.c src/iso.c src/vmc.c # the game server's helper (phase 17), static: nuld has no compiler
+nuld_hash: tools/nuld_hash.c src/achievements.c src/achievements_io.c src/iso.c src/vmc.c src/zso.c # the game server's helper (phase 17), static: nuld has no compiler
 	cc -std=gnu99 -O2 -Wall -Wno-deprecated-declarations -Isrc -I. -DSELFTEST -DSELFTEST_LIB -DNULD_HASH -static $^ -lcrypto -lpthread -o $@
 
 clean:
