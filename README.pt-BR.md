@@ -75,8 +75,8 @@ Opcional:
   NULD é testado: o xeRAbora está em desenvolvimento ativo e versões mais novas podem mudar o protocolo.
 - **Servidor de jogos da casa**: numa máquina Linux, rode o `udpfs_server.py` do Neutrino e o
   `server/nuld_catalog.py` do NULD (zip, `server/`) sobre `<root>/DVD`; defina `[juegos] origen = usb, udpfs` e
-  `servidor = <IP do servidor>`. Use cabo. Também serve arquivos ZSO (maxcso), que o servidor descomprime
-  (`--enable-compression`, `lz4` do Python). Qualquer outro servidor udpfs (Server2PS2, ...): deixe `servidor` vazio e
+  `servidor = <IP do servidor>`. Use cabo. Também serve arquivos ZSO (`maxcso --format=zso --block=2048`), que o
+  servidor descomprime (`--enable-compression`, `lz4` do Python). Qualquer outro servidor udpfs (Server2PS2, ...): deixe `servidor` vazio e
   defina um `[red] ip` fixo; nesse caso, sem capas nem conquistas pela rede.
 - **De um MMCE em vez de uma USB** (SD2PSX, MemCard PRO 2): copie os mesmos arquivos para o SD do cartão e abra
   `mmce0:/launcher.elf` (aponte a inicialização automática do FMCB direto para ele). Configuração, capas e Neutrino

@@ -75,8 +75,8 @@ Opcional:
   protocolo.
 - **Servidor de juegos en casa**: en una máquina Linux, ejecuta `udpfs_server.py` de Neutrino y `server/nuld_catalog.py`
   de NULD (zip, `server/`) sobre `<root>/DVD`; pon `[juegos] origen = usb, udpfs` y `servidor = <IP del servidor>`.
-  Usa cable. También sirve archivos ZSO (maxcso), que descomprime el servidor (`--enable-compression`, `lz4` de
-  Python). Cualquier otro servidor udpfs (Server2PS2, ...): deja `servidor` vacío y pon una `[red] ip` fija; en ese
+  Usa cable. También sirve archivos ZSO (`maxcso --format=zso --block=2048`), que descomprime el servidor
+  (`--enable-compression`, `lz4` de Python). Cualquier otro servidor udpfs (Server2PS2, ...): deja `servidor` vacío y pon una `[red] ip` fija; en ese
   caso no hay portadas ni logros por red.
 - **Desde un MMCE en vez de una USB** (SD2PSX, MemCard PRO 2): copia los mismos archivos a la SD de la tarjeta e
   inicia `mmce0:/launcher.elf` (apunta el autoarranque de FMCB directo a él). La configuración, las portadas y Neutrino

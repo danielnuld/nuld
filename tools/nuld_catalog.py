@@ -19,6 +19,12 @@ GET  /vmc/<name>/file/<dir>/<file>  one file of a save (the launcher's save icon
 Runs as a user service on nuld next to udpfs_server.py: tools/nuld_catalog.py --root /srv/data/ps2 --port 18290
 """
 import argparse, json, os, re, struct, subprocess, threading, time
+
+try:  # udpfs_server.py serves X.zso.iso only with Python's lz4 (on the same server)
+    import lz4.block  # noqa: F401
+    LZ4 = True
+except ImportError:
+    LZ4 = False
 from urllib.parse import quote, unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -58,7 +64,8 @@ class Catalog:
                 continue
             for n in names:
                 p = os.path.join(d, n)
-                if n.lower().endswith((".iso", ".zso")) and os.path.isfile(os.path.join(self.root, p)):
+                ext = (".iso", ".zso") if LZ4 else ".iso"
+                if n.lower().endswith(ext) and os.path.isfile(os.path.join(self.root, p)):
                     st = os.stat(os.path.join(self.root, p))
                     yield p, st.st_size, int(st.st_mtime)
 
@@ -162,6 +169,8 @@ def main():
     ap.add_argument("--cache", default=os.path.expanduser("~/.cache/nuld-catalog.json"))
     ap.add_argument("--rescan", type=int, default=60, help="seconds between scans for new ISOs")
     a = ap.parse_args()
+    if not LZ4:
+        print("no Python lz4: ZSO games not listed (sudo apt install python3-lz4)", flush=True)
     os.makedirs(os.path.dirname(a.cache), exist_ok=True)
     cat = Catalog(a.root, a.tool, a.cache)
 

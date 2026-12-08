@@ -64,7 +64,8 @@ Optional:
   NULD is tested with: xeRAbora is in active development and newer releases may change the protocol.
 - **Home game server**: on a Linux box, run Neutrino's `udpfs_server.py` and NULD's `server/nuld_catalog.py`
   (zip, `server/`) over `<root>/DVD`; set `[juegos] origen = usb, udpfs` and `servidor = <server IP>`. Use a cable.
-  ZSO files (maxcso) are served too, decompressed on the server (`--enable-compression`, Python's `lz4`).
+  ZSO files (`maxcso --format=zso --block=2048`) are served too, decompressed on the server
+  (`--enable-compression`, Python's `lz4`).
   Any other udpfs server (Server2PS2, ...): leave `servidor` empty and set a fixed `[red] ip`; no online covers or
   achievements then.
 - **From an MMCE instead of a USB** (SD2PSX, MemCard PRO 2): copy the same files to the card's SD and start

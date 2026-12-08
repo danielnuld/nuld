@@ -47,8 +47,9 @@ SERVER = """NULD game server (Linux)
 
 Serves your ISOs to the PS2 over the network, with udpfs (Neutrino's) and NULD's catalog.
 
-1. Put the ISOs in <root>/DVD (and <root>/CD), e.g. /srv/data/ps2/DVD. ZSO files (maxcso) work too: the server
-   decompresses them, with Python's lz4 (sudo apt install python3-lz4, or pip install lz4).
+1. Put the ISOs in <root>/DVD (and <root>/CD), e.g. /srv/data/ps2/DVD. ZSO files (maxcso
+   --block=2048) work too: the server decompresses them, with Python's lz4 (sudo apt install python3-lz4, or
+   pip install lz4).
 2. Copy this folder to the server, e.g. ~/nuld, and install both services (user services):
      mkdir -p ~/.config/systemd/user && cp *.service ~/.config/systemd/user/
      edit the --root in both if your folder is not /srv/data/ps2
