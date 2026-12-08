@@ -73,21 +73,63 @@ int zso_open(zso *z, zso_raw_fn raw, void *f)
 	return z->nblk > 0;
 }
 
-static int block(zso *z, uint32_t b, uint8_t *dst) // block b, decoded, into dst (2048 bytes)
+static int window(zso *z, uint32_t b) // the index window holding blocks s .. s + ZSO_IX - 1 and the next one's start
 {
-	if (b < z->ix0 || b >= z->ix0 + ZSO_IX) { // index window: blocks s .. s + ZSO_IX - 1 and the next one's start
-		uint32_t s = b - b % ZSO_IX, n = z->nblk + 1 - s;
-		if (n > ZSO_IX + 1) n = ZSO_IX + 1;
-		z->ix0 = ~0u;
-		if (!(z->ix = span(z, z->hdr + (uint64_t)s * 4, n * 4, z->ixb, sizeof(z->ixb)))) return 0;
-		z->ix0 = s;
-	}
-	uint32_t a = le32(z->ix + (b - z->ix0) * 4), e = le32(z->ix + (b - z->ix0 + 1) * 4);
-	uint64_t off = shl(a & 0x7FFFFFFF, z->shift), end = shl(e & 0x7FFFFFFF, z->shift);
+	if (b >= z->ix0 && b < z->ix0 + ZSO_IX) return 1;
+	uint32_t s = b - b % ZSO_IX, n = z->nblk + 1 - s;
+	if (n > ZSO_IX + 1) n = ZSO_IX + 1;
+	z->ix0 = ~0u;
+	if (!(z->ix = span(z, z->hdr + (uint64_t)s * 4, n * 4, z->ixb, sizeof(z->ixb)))) return 0;
+	z->ix0 = s;
+	return 1;
+}
+
+static uint32_t ent(const zso *z, uint32_t b) { return le32(z->ix + (b - z->ix0) * 4); } // b in the window
+static uint64_t at(const zso *z, uint32_t b) { return shl(ent(z, b) & 0x7FFFFFFF, z->shift); } // where b starts
+
+static int decode(const zso *z, uint32_t b, const uint8_t *c, uint8_t *dst) // block b's bytes c -> dst (2048)
+{
+	uint64_t len = at(z, b + 1) - at(z, b);
+	if (ent(z, b) >> 31) return len >= 2048 && (memcpy(dst, c, 2048), 1); // stored
+	return lz4_block(c, len, dst, 2048) == 2048;
+}
+
+static int block(zso *z, uint32_t b, uint8_t *dst) // block b, read on its own into z->in, decoded into dst
+{
+	if (!window(z, b)) return 0;
+	uint64_t off = at(z, b), end = at(z, b + 1);
 	const uint8_t *c;
 	if (end <= off || end - off > 2048 + 512 || !(c = span(z, off, end - off, z->in, sizeof(z->in)))) return 0;
-	if (a >> 31) return end - off >= 2048 && (memcpy(dst, c, 2048), 1); // stored
-	return lz4_block(c, end - off, dst, 2048) == 2048;
+	return decode(z, b, c, dst);
+}
+
+// up to m blocks from b into dst with one raw read and no buffer of its own: the compressed run is read into the
+// end of dst and each block is decoded in front of it. The run is as long as no block's input is overwritten by the
+// output before it; a block whose own output would reach its input is copied to z->in first. Blocks done, 0 = error
+static uint32_t run(zso *z, uint32_t b, uint32_t m, uint8_t *dst)
+{
+	if (!window(z, b)) return 0;
+	if (m > z->ix0 + ZSO_IX - b) m = z->ix0 + ZSO_IX - b;
+	uint64_t a = at(z, b) & ~511ull, len = 0, room = 0;
+	for (; m > 1; m--) {
+		len = ((at(z, b + m) + 511) & ~511ull) - a, room = (uint64_t)m * 2048;
+		if (at(z, b + m) <= at(z, b) || len > room) continue;
+		uint32_t i = 1;
+		while (i < m && (uint64_t)i * 2048 <= room - len + (at(z, b + i) - a)) i++;
+		if (i == m) break;
+	}
+	if (m <= 1) return block(z, b, dst);
+	uint8_t *t = dst + (room - len);
+	if (!z->raw(z->f, a, t, len)) return 0;
+	for (uint32_t i = 0; i < m; i++) {
+		uint64_t off = at(z, b + i), end = at(z, b + i + 1);
+		const uint8_t *c = t + (off - a);
+		uint8_t *out = dst + i * 2048;
+		if (end <= off || end - off > 2048 + 512) return 0;
+		if (out + 2048 > c) memcpy(z->in, c, end - off), c = z->in; // its output would run over its input
+		if (!decode(z, b + i, c, out)) return 0;
+	}
+	return m;
 }
 
 int zso_read(void *zp, unsigned lba, void *buf, unsigned n)
@@ -95,20 +137,21 @@ int zso_read(void *zp, unsigned lba, void *buf, unsigned n)
 	zso *z = zp;
 	uint8_t *d = buf;
 	if ((uint64_t)lba * 2048 + n > z->size) return 0;
-	for (uint32_t b = lba; n; b++) {
-		unsigned k = n < 2048 ? n : 2048;
-		if (k == 2048) { // a whole sector: straight into the buffer
-			if (!block(z, b, d)) return 0;
-		} else {
-#ifdef _IOP
-			return 0; // cdvdman reads whole sectors
-#else
-			if (z->cur != (int)b && (z->cur = -1, !block(z, b, z->out))) return 0;
-			z->cur = b;
-			memcpy(d, z->out, k);
-#endif
+	for (uint32_t b = lba; n;) {
+		if (n >= 2048) { // whole sectors: straight into the buffer
+			uint32_t k = run(z, b, n / 2048, d);
+			if (!k) return 0;
+			b += k, d += k * 2048, n -= k * 2048;
+			continue;
 		}
-		d += k, n -= k;
+#ifdef _IOP
+		return 0; // cdvdman reads whole sectors
+#else
+		if (z->cur != (int)b && (z->cur = -1, !block(z, b, z->out))) return 0;
+		z->cur = b;
+		memcpy(d, z->out, n);
+		return 1;
+#endif
 	}
 	return 1;
 }
