@@ -34,8 +34,9 @@ que cuenta: varios errores de la historia de NULD solo aparecieron en hardware r
 
 ## Textos y traducciones
 
-Cada texto en pantalla existe en español, inglés y portugués (Brasil). Escríbelo como `L("español", "English")` y
-añade el portugués a `src/lang_pt.c`. `./build.sh test` falla si falta alguno.
+Cada texto en pantalla existe en español, inglés y portugués (Brasil). Escríbelo en inglés como `_("English")`,
+ejecuta `python3 tools/po.py update` y completa las entradas nuevas de `po/es.po` y `po/pt_BR.po` (sirve cualquier
+editor de PO, como Poedit). `./build.sh test` falla si falta alguno.
 
 ## Idiomas de la documentación
 

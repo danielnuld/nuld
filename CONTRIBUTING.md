@@ -33,8 +33,9 @@ counts: several bugs in NULD's history only ever showed on real hardware (`docs/
 
 ## Text and translations
 
-Every text on screen exists in Spanish, English and Portuguese (Brazil). Write it as `L("español", "English")` and
-add the Portuguese to `src/lang_pt.c`. `./build.sh test` fails if one is missing.
+Every text on screen exists in Spanish, English and Portuguese (Brazil). Write it in English as `_("English")`, run
+`python3 tools/po.py update` and fill in the new entries of `po/es.po` and `po/pt_BR.po` (any PO editor, such as
+Poedit, works). `./build.sh test` fails if one is missing.
 
 ## Documentation languages
 

@@ -36,7 +36,7 @@ Check in particular:
   - Writing the boot stub cannot corrupt an existing one on a short write.
 - **Strings and buffers.** Check `snprintf` sizes, `strncpy` termination, and fixed arrays filled from config
   files, the network or ISO data. All of that input is untrusted.
-- **UI text.** New `L("es", "en")` strings have their Portuguese in `src/lang_pt.c`. New `config.ini` keys are in
+- **UI text.** New texts are English in `_()` (`N_()` in static tables), with their entries in `po/es.po` and `po/pt_BR.po` and `src/data/lang_tab.h` regenerated. New `config.ini` keys are in
   the three templates in `src/config.c` and have a default when absent.
 - **Self-update and network.** Nothing gets past the signature and hash checks in `update_sig.c`. HTTPS stays on
   wolfSSL.

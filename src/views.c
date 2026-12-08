@@ -1,8 +1,7 @@
 #include "views.h"
 
 // views (phase 10): the one shown, restored from estado.ini, which the icon thread rewrites when state_dirty is set
-const char *const view_names[LANG_N][V_N] = {{"CARRUSEL", "CUADRÍCULA", "LISTA"}, {"CAROUSEL", "GRID", "LIST"},
-                                                    {"CARROSSEL", "GRADE", "LISTA"}};
+const char *const view_names[V_N] = {N_("CAROUSEL"), N_("GRID"), N_("LIST")};
 const char *view_key[V_N] = {"carrusel", "cuadricula", "lista"};
 const int view_icon[V_N] = {UI_CAROUSEL_18, UI_GRID_18, UI_LIST_18};
 int view;
@@ -15,8 +14,7 @@ box shown_box[MAXC];
 unsigned char wave[MAXC]; // frames before a cover starts moving after a view switch
 int gtop, ltop;           // first grid row / first list row on screen (targets)
 // filters (phase 11, L1/R1): views lay out positions, not indices; pos[i] < 0 = hidden (fades where it is)
-const char *const filter_names[LANG_N][F_N] = {{"TODO", "PS2", "PS1", "APPS"}, {"ALL", "PS2", "PS1", "APPS"},
-                                                     {"TUDO", "PS2", "PS1", "APPS"}};
+const char *const filter_names[F_N] = {N_("ALL"), "PS2", "PS1", "APPS"};
 int filter, pos[MAXC], order[MAXC], nord;
 
 static int shown_in(int i, int fl)

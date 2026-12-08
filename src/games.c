@@ -77,14 +77,14 @@ const char *net_err(int r) // a NET_ERR_* or an HTTP status, in words (#4: the S
 {
 	static char http[16];
 	switch (r) {
-	case NET_ERR_MODULES: return L("drivers de red", "network drivers");
-	case NET_ERR_LINK: return L("cable no detectado", "cable not detected");
-	case NET_ERR_DHCP: return L("sin respuesta DHCP", "no DHCP answer");
+	case NET_ERR_MODULES: return _("network drivers");
+	case NET_ERR_LINK: return _("cable not detected");
+	case NET_ERR_DHCP: return _("no DHCP answer");
 	case NET_ERR_DNS: return "DNS";
-	case NET_ERR_CONNECT: return L("no conecta", "connection failed");
+	case NET_ERR_CONNECT: return _("connection failed");
 	case NET_ERR_TLS: return "TLS";
-	case NET_ERR_PROTO: return L("respuesta inválida", "bad response");
-	case NET_ERR_BUSY: return L("el adaptador es de UDPBD", "the adapter belongs to UDPBD");
+	case NET_ERR_PROTO: return _("bad response");
+	case NET_ERR_BUSY: return _("the adapter belongs to UDPBD");
 	}
 	return snprintf(http, sizeof(http), "HTTP %d", r), http;
 }
@@ -103,9 +103,9 @@ static int catalog_load(int s, int n)
 	int body, len, max = 256 << 10, got = 0, r = 0;
 	char *buf = malloc(max);
 	if (!buf || (r = net_ready()) < 0)
-		snprintf(detail, sizeof(detail), L("Sin red (%s): no se leyó el catálogo de juegos del servidor", "No network (%s): the server's game catalog was not read"), net_err(r)), why = detail;
+		snprintf(detail, sizeof(detail), _("No network (%s): the server's game catalog was not read"), net_err(r)), why = detail;
 	else if ((r = http_get(host, 18290, "/catalog", buf, max - 1, &body, &len)) != 200)
-		snprintf(detail, sizeof(detail), L("El catálogo de %s:18290 no respondió (%s): ¿corre nuld_catalog.py? (sin él: servidor vacío)", "The catalog at %s:18290 did not answer (%s): nuld_catalog.py running? (none: empty servidor)"),
+		snprintf(detail, sizeof(detail), _("The catalog at %s:18290 did not answer (%s): nuld_catalog.py running? (none: empty servidor)"),
 		         host, net_err(r)), why = detail;
 	else {
 		char *p = buf + body;
@@ -159,7 +159,7 @@ void load_games(void) // PS2 ISOs of every source, PS1 VCDs and apps of the USB:
 	char path[300];
 	int n = 1; // cv[0]: the disc drive, filled in by the disc thread
 	cv[0].kind = K_DISC, cv[0].disc = D_NONE;
-	snprintf(cv[0].title, sizeof(cv[0].title), L("Sin disco", "No disc"));
+	snprintf(cv[0].title, sizeof(cv[0].title), _("No disc"));
 	total_n = (src[0].type == SRC_USB ? count_dir(homedev, "POPS", ".vcd") : 0) + count_dir(homedev, "APPS", NULL);
 	for (int s = 0; s < nsrc; s++)
 		if (src[s].type != SRC_HDL && !(src[s].type == SRC_UDPFS && udpfs_cat) && (s || src_want & 1u << src[0].type))
@@ -210,14 +210,14 @@ int status_text(char *b, int max)
 				for (int i = 0; i < ncv; i++) games += cv[i].src == j && cv[i].kind != K_DISC;
 			}
 		if (src_err[t]) k += snprintf(b + k, max - k, "%-7s %s\n", src_label[t], src_err[t]);
-		else if (up) k += snprintf(b + k, max - k, L("%-7s OK, %d juegos\n", "%-7s OK, %d games\n"), src_label[t], games);
-		else k += snprintf(b + k, max - k, L("%-7s no encontrado\n", "%-7s not found\n"), src_label[t]);
+		else if (up) k += snprintf(b + k, max - k, _("%-7s OK, %d games\n"), src_label[t], games);
+		else k += snprintf(b + k, max - k, _("%-7s not found\n"), src_label[t]);
 	}
 	const char *ip = ini_get(&cfg, "red", "ip", "dhcp");
 	if (k >= max) return max - 1;
-	if (net_busy) k += snprintf(b + k, max - k, L("RED     de Neutrino (UDPBD / UDPFS), IP %s\n", "NETWORK Neutrino's (UDPBD / UDPFS), IP %s\n"), ip);
-	else if (net_res == 1) k += snprintf(b + k, max - k, L("RED     sin usar\n", "NETWORK not used\n"));
-	else if (net_res < 0) k += snprintf(b + k, max - k, L("RED     %s\n", "NETWORK %s\n"), net_err(net_res));
-	else k += snprintf(b + k, max - k, L("RED     %s (%s)\n", "NETWORK %s (%s)\n"), net_ip(), strcasecmp(ip, "dhcp") ? L("fija", "fixed") : "DHCP");
+	if (net_busy) k += snprintf(b + k, max - k, _("NETWORK Neutrino's (UDPBD / UDPFS), IP %s\n"), ip);
+	else if (net_res == 1) k += snprintf(b + k, max - k, _("NETWORK not used\n"));
+	else if (net_res < 0) k += snprintf(b + k, max - k, _("NETWORK %s\n"), net_err(net_res));
+	else k += snprintf(b + k, max - k, _("NETWORK %s (%s)\n"), net_ip(), strcasecmp(ip, "dhcp") ? _("fixed") : "DHCP");
 	return k < max ? k : max - 1;
 }

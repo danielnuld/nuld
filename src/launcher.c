@@ -129,9 +129,9 @@ static void splash(int t, float fade)
 	char st[64];
 	float goal = stage < 2 ? 0.05f * stage : stage == 3 ? 1 : 0.1f + 0.9f * (total_n ? (float)done_n / total_n : 0);
 	shown += (goal - shown) * 0.08f;
-	if (stage == 0) snprintf(st, sizeof(st), L("Iniciando USB", "Starting USB"));
-	else if (stage == 1) snprintf(st, sizeof(st), L("Leyendo memory cards", "Reading memory cards"));
-	else snprintf(st, sizeof(st), L("Cargando juegos  %02d / %02d", "Loading games  %02d / %02d"), done_n, total_n);
+	if (stage == 0) snprintf(st, sizeof(st), _("Starting USB"));
+	else if (stage == 1) snprintf(st, sizeof(st), _("Reading memory cards"));
+	else snprintf(st, sizeof(st), _("Loading games  %02d / %02d"), done_n, total_n);
 	gfx_begin();
 	if (T->splash) { // the theme's own splash; the status and the progress come in when it says
 		gfx_alpha((int)(0x80 * T->splash(t / 60.f)));
@@ -201,10 +201,10 @@ int main(int argc, char *argv[])
 	int sel = 0, n = 0, idle = 0, overlay = 0, toast = 0, opt = -1, opt_mc = 0, switching = 0, booted = 0;
 	static char why_sel[160];
 	if (src_why) toast = 300, toast_msg = why_sel, // a source that did not come up (phase 14); SELECT lists them all (#4)
-		snprintf(why_sel, sizeof(why_sel), L("%s  (SELECT: estado)", "%s  (SELECT: status)"), src_why);
+		snprintf(why_sel, sizeof(why_sel), _("%s  (SELECT: status)"), src_why);
 	float s = 0;
 	unsigned prev = 0;
-	const char *saved = usb ? "" : L("  SIN USB", "  NO USB");
+	const char *saved = usb ? "" : _("  NO USB");
 	char text[1536];
 
 	for (int f = 0;; f++) {
@@ -229,16 +229,16 @@ int main(int argc, char *argv[])
 		}
 		refilter();
 		if (nord && pos[sel] < 0) sel = order[0]; // e.g. the disc changed kind under a PS1 filter
-		if (stub_new) stub_new = 0, toast = 240, toast_msg = L("Arrancador instalado en la memory card: BOOT/NULD.ELF", "Boot stub installed on the memory card: BOOT/NULD.ELF");
+		if (stub_new) stub_new = 0, toast = 240, toast_msg = _("Boot stub installed on the memory card: BOOT/NULD.ELF");
 		static char upd_msg[96];
 		if (upd_avail == 1) upd_avail = 2, toast = 360, toast_msg = upd_msg, // #15
-			snprintf(upd_msg, sizeof(upd_msg), L("NULD %s disponible: START para actualizar", "NULD %s available: START to update"), upd.version);
+			snprintf(upd_msg, sizeof(upd_msg), _("NULD %s available: START to update"), upd.version);
 		static int ra_told; // phase 16: once per boot
-		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? L("Logros: sin red", "Achievements: no network") : L("Logros: sin servidor", "Achievements: no server");
+		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") : _("Achievements: no server");
 		if (w_first && usb && booted) w_first = 0, wiz_open(), play(S_PANEL, 70); // first boot (#15)
 		if (wiz >= 0) { // setup wizard owns the pad until ○ / Save (#15)
 			if (w_done == 2) { // saved: NULD starts again only if the sources or the network changed
-				if (w_quiet) wiz = -1, toast = 180, toast_msg = L("Configuración guardada", "Setup saved");
+				if (w_quiet) wiz = -1, toast = 180, toast_msg = _("Setup saved");
 				else if (pressed & PAD_CROSS) { if (w_restart) restart_self(); else wiz = -1, play(S_PANEL, 70); }
 			}
 			else if (w_job != 2) {
@@ -265,13 +265,10 @@ int main(int argc, char *argv[])
 					if (vmc_state[sel] == 2) free(vdir[sel]), vdir[sel] = NULL, vmc_state[sel] = 0; // 1: in flight, ponytail
 					if (gicon_state[sel] == 2) gicon_state[sel] = 0, gicon[sel] = NULL; // ponytail: the old icon leaks
 				}
-				if (usb && !ini_save(&games, GAMES_INI, L("; NULD - opciones por juego (menú de triángulo)\n"
-				                     "; video = nativo | 480p | 1080i, compat = 1-3, gc = modos de Neutrino (0 2 3 5 7),\n"
-				                     "; mc = juego | compartida | fisica\n",
-				                     "; NULD - per-game options (triangle menu)\n"
+				if (usb && !ini_save(&games, GAMES_INI, _("; NULD - per-game options (triangle menu)\n"
 				                     "; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n"
 				                     "; mc = juego | compartida | fisica\n")))
-					toast = 180, toast_msg = L("No se pudieron guardar las opciones en el USB", "Could not save the options to the USB");
+					toast = 180, toast_msg = _("Could not save the options to the USB");
 			}
 		} else if (ach_row >= 0) { // Logros panel owns the pad until ○/△ (phase 16)
 			int n = ra_list_for == sel && ra_list_st == 2 ? ra_list_n : 0, d = 0;
@@ -330,7 +327,7 @@ int main(int argc, char *argv[])
 				const char *why = launch_problem(sel);
 				play(why ? S_EDGE : S_CONFIRM, 85);
 				if (!why) launch(sel); // does not return when the program loads
-				toast = 150, toast_msg = why ? why : launch_err ? launch_err : L("No se pudo iniciar", "Could not start");
+				toast = 150, toast_msg = why ? why : launch_err ? launch_err : _("Could not start");
 			}
 		}
 		if (toast > 0) toast--;
@@ -358,10 +355,7 @@ int main(int argc, char *argv[])
 		ease_to(&lpres, view == V_LIST, 0.12f, 0.004f);
 
 		int tk = overlay ? status_text(text, sizeof(text)) : 0;
-		snprintf(text + tk, sizeof(text) - tk, L("VENTANA %u (%d FRAMES): MEDIANA %u us  MAX %u us  VSYNC PERDIDOS %u%s\n"
-		         "META: MAX <= 8333 us Y 0 PERDIDOS.  CARGA: %d PORTADAS EN %d ms\n"
-		         "SIN TOCAR NADA 5 s, LA SELECCIÓN SE MUEVE SOLA",
-		         "WINDOW %u (%d FRAMES): MEDIAN %u us  MAX %u us  MISSED VSYNC %u%s\n"
+		snprintf(text + tk, sizeof(text) - tk, _("WINDOW %u (%d FRAMES): MEDIAN %u us  MAX %u us  MISSED VSYNC %u%s\n"
 		         "GOAL: MAX <= 8333 us AND 0 MISSED.  LOAD: %d COVERS IN %d ms\n"
 		         "HANDS OFF FOR 5 s, THE SELECTION MOVES BY ITSELF"),
 		         windows, WINDOW, med, max, win_missed, saved, ncv, load_ms);
@@ -389,7 +383,7 @@ int main(int argc, char *argv[])
 			if (fp) {
 				fprintf(fp, "nuld window %u (%d frames, %d covers, overlay %d): median %u us  max %u us  missed vsync %u  "
 				        "load %d ms\n", windows, WINDOW, ncv, overlay, med, max, missed, load_ms);
-				saved = fclose(fp) == 0 ? L("  (GUARDADO EN USB)", "  (SAVED TO USB)") : L("  (ERROR AL GUARDAR)", "  (SAVE ERROR)");
+				saved = fclose(fp) == 0 ? _("  (SAVED TO USB)") : _("  (SAVE ERROR)");
 			}
 			win_missed = missed, n = 0, missed = 0;
 		}

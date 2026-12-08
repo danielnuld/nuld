@@ -41,18 +41,18 @@ void update_install(void) // icon thread: every file that differs, downloaded an
 	for (int k = 0; k < upd.n && ok; k++) {
 		upd_file *f = &upd.f[k];
 		snprintf(path, sizeof(path), "%s/%s", homedev, f->dest);
-		snprintf(w_sum[k], 100, L("%s: descargando...", "%s: downloading..."), f->dest);
+		snprintf(w_sum[k], 100, _("%s: downloading..."), f->dest);
 		w_nsum = k + 1; // the panel shows the line while it works
 		FILE *fp = buf ? fopen(path, "rb") : NULL;
 		int n = fp ? (int)fread(buf, 1, max, fp) : -1;
 		if (fp) fclose(fp);
-		if (n == f->size && (upd_sha256(buf, n, hex), !strcmp(hex, f->sha))) { snprintf(w_sum[k], 100, L("%s: ya al día", "%s: up to date"), f->dest); continue; }
+		if (n == f->size && (upd_sha256(buf, n, hex), !strcmp(hex, f->sha))) { snprintf(w_sum[k], 100, _("%s: up to date"), f->dest); continue; }
 		snprintf(url, sizeof(url), "%s%s", upd_base, f->asset);
 		upd_k = k, upd_phase = 1, net_got = 0;
 		int st = buf ? net_fetch(url, buf, max, &body, &len) : NET_ERR_PROTO;
 		ok = st == 200 && len == f->size && (upd_sha256(buf + body, len, hex), !strcmp(hex, f->sha));
 		snprintf(np, sizeof(np), "%s.new", path);
-		if (ok) snprintf(w_sum[k], 100, L("%s: guardando...", "%s: writing..."), f->dest);
+		if (ok) snprintf(w_sum[k], 100, _("%s: writing..."), f->dest);
 		upd_phase = 2, upd_done = 0;
 		if (ok && (fp = fopen(np, "wb"))) { // in 64 KB pieces, for the bar
 			for (int w; ok && upd_done < len; upd_done += w)
@@ -61,8 +61,8 @@ void update_install(void) // icon thread: every file that differs, downloaded an
 		}
 		else ok = 0;
 		todo[k] = ok;
-		snprintf(w_sum[k], 100, "%s: %s", f->dest, ok ? L("descargado y comprobado", "downloaded and checked") :
-		         st != 200 ? L("ERROR de descarga", "download ERROR") : L("ERROR: no coincide", "ERROR: does not match"));
+		snprintf(w_sum[k], 100, "%s: %s", f->dest, ok ? _("downloaded and checked") :
+		         st != 200 ? _("download ERROR") : _("ERROR: does not match"));
 	}
 	for (int k = 0; k < upd.n; k++) { // all or nothing: the swap only once every file is in
 		if (!todo[k]) continue;
@@ -71,10 +71,10 @@ void update_install(void) // icon thread: every file that differs, downloaded an
 		if (!ok) { remove(np); continue; }
 		remove(op);
 		rename(path, op);
-		if (rename(np, path)) ok = 0, snprintf(w_sum[k], 100, L("%s: ERROR al instalar (queda %s.old)", "%s: install ERROR (%s.old kept)"), upd.f[k].dest, upd.f[k].dest);
+		if (rename(np, path)) ok = 0, snprintf(w_sum[k], 100, _("%s: install ERROR (%s.old kept)"), upd.f[k].dest, upd.f[k].dest);
 	}
 	upd_phase = 0;
 	free(buf);
-	snprintf(w_sum[w_nsum++], 100, ok ? L("NULD %s instalado", "NULD %s installed") : L("No se actualizó", "Not updated"), upd.version);
+	snprintf(w_sum[w_nsum++], 100, ok ? _("NULD %s installed") : _("Not updated"), upd.version);
 	if (ok) upd_avail = 0;
 }

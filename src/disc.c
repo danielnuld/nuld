@@ -49,8 +49,8 @@ void disc_thread(void *arg)
 			if (st == D_PS1) snprintf(d->boot, sizeof(d->boot), "%s", file); // PS1DRV takes the bare file name
 			serial_dash(file, d->serial);
 		}
-		const char *what = st == D_NONE ? L("Sin disco", "No disc") : st == D_READING ? L("Leyendo disco...", "Reading disc...") : st == D_OTHER ?
-		                   L("Disco no compatible", "Unsupported disc") : st == D_PS2 ? L("Disco de PS2", "PS2 disc") : L("Disco de PS1", "PS1 disc");
+		const char *what = st == D_NONE ? _("No disc") : st == D_READING ? _("Reading disc...") : st == D_OTHER ?
+		                   _("Unsupported disc") : st == D_PS2 ? _("PS2 disc") : _("PS1 disc");
 		snprintf(d->title, sizeof(d->title), "%s", what);
 		for (int i = 1; i < ncv && *d->serial; i++) // the same game on the USB lends its title
 			if (!strcmp(cv[i].serial, d->serial)) snprintf(d->title, sizeof(d->title), "%s", cv[i].title);

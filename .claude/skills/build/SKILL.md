@@ -27,7 +27,7 @@ On Linux: `./build.sh`, `./build.sh test`.
 Steps:
 1. Build. A failure in a generated file (`build/*_irx.c`, `build/sfx_*.c`) after an interrupted build: `make clean`
    and build again.
-2. Run `make test`. It also checks that every `L("es", "en")` text has its Portuguese in `src/lang_pt.c`.
+2. Run `make test`. It also runs `tools/po.py check`: every `_()` text translated in `po/*.po` and `src/data/lang_tab.h` up to date.
 3. Report the ELF size (`ls -l launcher.elf`). A size jump you can't explain is worth a look.
 
 Edited `tools/font.py`, `ui_art.py` or `logo.py`? Run the script; it rewrites `src/data/`. Never edit `src/data/`

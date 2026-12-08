@@ -3,10 +3,10 @@
 #include "launcher.h"
 
 enum { V_CAROUSEL, V_GRID, V_LIST, V_N };
-#define view_name view_names[lang] // phase 18
+#define view_name(i) _(view_names[i]) // phase 18
 typedef struct { float x, y, w, h, a, f; } box; // a: alpha 0..1, f: focus (frame + glow) 0..1
 enum { F_ALL, F_PS2, F_PS1, F_APP, F_N };
-#define filter_name filter_names[lang]
+#define filter_name(i) _(filter_names[i])
 #define GCOLS 7      // grid: 7 x 128 px tiles, 40 px gaps, centred; rows every 220 px from y 176, two on screen
 #define GPX 168
 #define GX0 72
@@ -19,7 +19,7 @@ enum { F_ALL, F_PS2, F_PS1, F_APP, F_N };
 #define LVIS 8
 #define LCX 880
 #define LCY 182
-extern const char *const view_names[LANG_N][V_N];
+extern const char *const view_names[V_N];
 extern const char *view_key[V_N];
 extern const int view_icon[V_N];
 extern int view;                 // render thread; load_config (loader) restores it from estado.ini before the home
@@ -27,7 +27,7 @@ extern volatile int state_dirty; // set by the render thread, cleared by the ico
 extern box shown_box[MAXC];
 extern unsigned char wave[MAXC];
 extern int gtop, ltop;
-extern const char *const filter_names[LANG_N][F_N];
+extern const char *const filter_names[F_N];
 extern int filter, pos[MAXC], order[MAXC], nord;
 extern float lscroll, pill_y, lpres;
 extern int vlabel, label_filter;

@@ -30,7 +30,7 @@ int sq_e(const entry *e) { return e->kind == K_PS1 || e->kind == K_APP || (e->ki
 int kind_icon(int i) { return cv[i].kind == K_APP ? UI_CHIP_18 : cv[i].cd || is_ps1(i) ? UI_CD_18 : UI_DVD_18; }
 const char *kind_label(int i)
 {
-	return cv[i].kind == K_DISC ? L("DISCO", "DISC") : cv[i].kind == K_APP ? "APP" : cv[i].kind == K_PS1 ? "PS1" : cv[i].cd ? "CD" : "DVD";
+	return cv[i].kind == K_DISC ? _("DISC") : cv[i].kind == K_APP ? "APP" : cv[i].kind == K_PS1 ? "PS1" : cv[i].cd ? "CD" : "DVD";
 }
 
 // the launcher's own device (#8): mass0:, or mmce0: / mmce1: when started from an MMCE (argv[0]); its files live there

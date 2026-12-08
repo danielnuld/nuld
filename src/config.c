@@ -185,7 +185,7 @@ void load_config(void) // loader thread, before the splash sound
 	ra_on = !strcasecmp(ini_get(&cfg, "logros", "activos", "si"), "si"); // phase 16
 	crt = !strcasecmp(ini_get(&cfg, "video", "pantalla", "720p"), "480i");
 	src_want = src_mask(ini_get(&cfg, "juegos", "origen", "usb")); // phase 14
-	if (!src_want) src_want = 1u << SRC_USB, src_why = L("Origen de juegos desconocido en config.ini: usando USB", "Unknown game source in config.ini: using USB");
+	if (!src_want) src_want = 1u << SRC_USB, src_why = _("Unknown game source in config.ini: using USB");
 	ini_load(&games, GAMES_INI);
 	static ini state;
 	ini_load(&state, STATE_INI);
@@ -195,20 +195,13 @@ void load_config(void) // loader thread, before the splash sound
 
 // video: 0 = default (config), 1 nativo, 2 480p (-gsm=fp2), 3 1080i (-gsm=1080ix2); Neutrino README for -gsm / -gc
 static const char *vid_key[4] = {NULL, "nativo", "480p", "1080i"};
-const char *const vid_labels[LANG_N][4] = {{"Predeterminado", "Nativo", "480p", "1080i"}, {"Default", "Native", "480p", "1080i"},
-                                                 {"Padrão", "Nativo", "480p", "1080i"}};
+const char *const vid_labels[4] = {N_("Default"), N_("Native"), "480p", "1080i"};
 const char gc_modes[] = "02357";
-const char *const gc_name_l[LANG_N][5] = {{"Lectura rápida (0)", "Lectura síncrona (2)", "Sin hooks de syscalls (3)",
-                                                  "Emular DVD-DL (5)", "Corregir buffer overrun (7)"},
-                                                 {"Fast reads (0)", "Synchronous reads (2)", "No syscall hooks (3)",
-                                                  "Emulate DVD-DL (5)", "Fix buffer overrun (7)"},
-                                                 {"Leitura rápida (0)", "Leitura síncrona (2)", "Sem hooks de syscalls (3)",
-                                                  "Emular DVD-DL (5)", "Corrigir buffer overrun (7)"}};
+const char *const gc_name_l[5] = {N_("Fast reads (0)"), N_("Synchronous reads (2)"), N_("No syscall hooks (3)"),
+                                  N_("Emulate DVD-DL (5)"), N_("Fix buffer overrun (7)")};
 static const char *mc_key[MC_N] = {NULL, "juego", "compartida", "fisica"};
-static const char *const mc_labels[LANG_N][MC_N] = {{"Predeterminada", "Virtual del juego", "Virtual compartida", "Física (ranura 1)"},
-                                                   {"Default", "Per-game virtual", "Shared virtual", "Physical (slot 1)"},
-                                                   {"Padrão", "Virtual do jogo", "Virtual compartilhado", "Físico (slot 1)"}};
-#define mc_label mc_labels[lang]
+static const char *const mc_labels[MC_N] = {N_("Default"), N_("Per-game virtual"), N_("Shared virtual"), N_("Physical (slot 1)")};
+#define mc_label(i) _(mc_labels[i])
 
 static int vid_index(const char *s)
 {
@@ -265,15 +258,15 @@ void opt_value(int i, int row, char *out, int n)
 {
 	if (row == OPT_VIDEO) {
 		int v = game_vid(i);
-		if (v) snprintf(out, n, "%s", vid_label[v]);
-		else snprintf(out, n, L("Predet. (%s)", "Default (%s)"), vid_label[game_video(i)]);
+		if (v) snprintf(out, n, "%s", vid_label(v));
+		else snprintf(out, n, _("Default (%s)"), vid_label(game_video(i)));
 	} else if (row == OPT_MC) {
 		int m = game_mcv(i);
-		if (src[(int)cv[i].src].type == SRC_HDL) snprintf(out, n, L("Física (HD Loader)", "Physical (HD Loader)"));
-		else if (m) snprintf(out, n, "%s", mc_label[m]);
-		else snprintf(out, n, L("Predet. (%s)", "Default (%s)"), mc_label[game_mc(i)]);
+		if (src[(int)cv[i].src].type == SRC_HDL) snprintf(out, n, _("Physical (HD Loader)"));
+		else if (m) snprintf(out, n, "%s", mc_label(m));
+		else snprintf(out, n, _("Default (%s)"), mc_label(game_mc(i)));
 	} else if (row == OPT_COMPAT) {
 		if (game_compat(i)) snprintf(out, n, "%d", game_compat(i));
-		else snprintf(out, n, "%s", L("No", "No"));
-	} else snprintf(out, n, "%s", game_gc(i, row - OPT_GC) ? L("Sí", "Yes") : L("No", "No"));
+		else snprintf(out, n, "%s", _("No"));
+	} else snprintf(out, n, "%s", game_gc(i, row - OPT_GC) ? _("Yes") : _("No"));
 }

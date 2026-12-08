@@ -1,0 +1,655 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: NULD\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+
+#: src/config.c
+msgid "Unknown game source in config.ini: using USB"
+msgstr "Origen de juegos desconocido en config.ini: usando USB"
+
+#: src/config.c
+msgid "Default"
+msgstr "Predeterminado"
+
+#: src/config.c src/wizard.c
+msgid "Native"
+msgstr "Nativo"
+
+#: src/config.c
+msgid "Fast reads (0)"
+msgstr "Lectura rápida (0)"
+
+#: src/config.c
+msgid "Synchronous reads (2)"
+msgstr "Lectura síncrona (2)"
+
+#: src/config.c
+msgid "No syscall hooks (3)"
+msgstr "Sin hooks de syscalls (3)"
+
+#: src/config.c
+msgid "Emulate DVD-DL (5)"
+msgstr "Emular DVD-DL (5)"
+
+#: src/config.c
+msgid "Fix buffer overrun (7)"
+msgstr "Corregir buffer overrun (7)"
+
+#: src/config.c src/wizard.c
+msgid "Per-game virtual"
+msgstr "Virtual por juego"
+
+#: src/config.c src/wizard.c
+msgid "Shared virtual"
+msgstr "Virtual compartida"
+
+#: src/config.c
+msgid "Physical (slot 1)"
+msgstr "Física (ranura 1)"
+
+#: src/config.c
+msgid "Default (%s)"
+msgstr "Predet. (%s)"
+
+#: src/config.c
+msgid "Physical (HD Loader)"
+msgstr "Física (HD Loader)"
+
+#: src/config.c
+msgid "No"
+msgstr "No"
+
+#: src/config.c
+msgid "Yes"
+msgstr "Sí"
+
+#: src/disc.c src/games.c
+msgid "No disc"
+msgstr "Sin disco"
+
+#: src/disc.c
+msgid "Reading disc..."
+msgstr "Leyendo disco..."
+
+#: src/disc.c
+msgid "Unsupported disc"
+msgstr "Disco no compatible"
+
+#: src/disc.c
+msgid "PS2 disc"
+msgstr "Disco de PS2"
+
+#: src/disc.c
+msgid "PS1 disc"
+msgstr "Disco de PS1"
+
+#: src/games.c
+msgid "network drivers"
+msgstr "drivers de red"
+
+#: src/games.c
+msgid "cable not detected"
+msgstr "cable no detectado"
+
+#: src/games.c
+msgid "no DHCP answer"
+msgstr "sin respuesta DHCP"
+
+#: src/games.c
+msgid "connection failed"
+msgstr "no conecta"
+
+#: src/games.c
+msgid "bad response"
+msgstr "respuesta inválida"
+
+#: src/games.c
+msgid "the adapter belongs to UDPBD"
+msgstr "el adaptador es de UDPBD"
+
+#: src/games.c
+msgid "No network (%s): the server's game catalog was not read"
+msgstr "Sin red (%s): no se leyó el catálogo de juegos del servidor"
+
+#: src/games.c
+msgid "The catalog at %s:18290 did not answer (%s): nuld_catalog.py running? (none: empty servidor)"
+msgstr "El catálogo de %s:18290 no respondió (%s): ¿corre nuld_catalog.py? (sin él: servidor vacío)"
+
+#: src/games.c
+msgid "%-7s OK, %d games\n"
+msgstr "%-7s OK, %d juegos\n"
+
+#: src/games.c
+msgid "%-7s not found\n"
+msgstr "%-7s no encontrado\n"
+
+#: src/games.c
+msgid "NETWORK Neutrino's (UDPBD / UDPFS), IP %s\n"
+msgstr "RED     de Neutrino (UDPBD / UDPFS), IP %s\n"
+
+#: src/games.c
+msgid "NETWORK not used\n"
+msgstr "RED     sin usar\n"
+
+#: src/games.c
+msgid "NETWORK %s\n"
+msgstr "RED     %s\n"
+
+#: src/games.c
+msgid "NETWORK %s (%s)\n"
+msgstr "RED     %s (%s)\n"
+
+#: src/games.c
+msgid "fixed"
+msgstr "fija"
+
+#: src/home.c
+msgid "COMPATIBILITY MODES (NEUTRINO -GC)"
+msgstr "MODOS DE COMPATIBILIDAD (NEUTRINO -GC)"
+
+#: src/home.c src/wizard.c
+msgid "Video"
+msgstr "Video"
+
+#: src/home.c
+msgid "Video compatibility"
+msgstr "Compatibilidad de video"
+
+#: src/home.c
+msgid "Could not read the list: the client's page on nuld must be open to the network"
+msgstr "No se pudo leer la lista: la página del cliente en nuld debe estar abierta a la red"
+
+#: src/home.c
+msgid "Loading achievements..."
+msgstr "Cargando logros..."
+
+#: src/home.c src/saves.c
+msgid "Virtual memory card"
+msgstr "Memory card virtual"
+
+#: src/home.c
+msgid "READING..."
+msgstr "LEYENDO..."
+
+#: src/home.c
+msgid "DRIVE"
+msgstr "UNIDAD"
+
+#: src/home.c
+msgid "ACHIEVEMENTS %d"
+msgstr "LOGROS %d"
+
+#: src/home.c
+msgid "ACHIEVEMENTS"
+msgstr "LOGROS"
+
+#: src/home.c
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/home.c
+msgid "Change"
+msgstr "Cambiar"
+
+#: src/home.c src/wizard.c
+msgid "Save"
+msgstr "Guardar"
+
+#: src/home.c
+msgid "Data"
+msgstr "Datos"
+
+#: src/home.c
+msgid "View"
+msgstr "Vista"
+
+#: src/home.c
+msgid "Options"
+msgstr "Opciones"
+
+#: src/home.c
+msgid "Achievements"
+msgstr "Logros"
+
+#: src/home.c
+msgid "Play"
+msgstr "Jugar"
+
+#: src/home.c
+msgid "SHOW  %s"
+msgstr "MOSTRAR  %s"
+
+#: src/home.c
+msgid "VIEW  %s"
+msgstr "VISTA  %s"
+
+#: src/home.c
+msgid "COVERS: CONNECTING TO THE NETWORK"
+msgstr "PORTADAS: CONECTANDO A LA RED"
+
+#: src/home.c
+msgid "COVERS: DOWNLOADING  %d / %d"
+msgstr "PORTADAS: DESCARGANDO  %d / %d"
+
+#: src/home.c
+msgid "COVERS: %d NEW OF %d"
+msgstr "PORTADAS: %d NUEVAS DE %d"
+
+#: src/home.c
+msgid "COVERS: NO NETWORK LINK (CABLE?)"
+msgstr "PORTADAS: SIN ENLACE DE RED (CABLE?)"
+
+#: src/home.c
+msgid "COVERS: NO IP ADDRESS (DHCP)"
+msgstr "PORTADAS: SIN DIRECCIÓN IP (DHCP)"
+
+#: src/home.c
+msgid "COVERS: NO DNS (INTERNET?)"
+msgstr "PORTADAS: SIN DNS (¿HAY INTERNET?)"
+
+#: src/home.c
+msgid "COVERS: GITHUB UNREACHABLE"
+msgstr "PORTADAS: GITHUB INALCANZABLE"
+
+#: src/home.c
+msgid "COVERS: TLS ERROR"
+msgstr "PORTADAS: ERROR TLS"
+
+#: src/home.c
+msgid "COVERS: THE GAMES USE THE NETWORK (UDP)"
+msgstr "PORTADAS: LA RED LA USAN LOS JUEGOS (UDP)"
+
+#: src/home.c
+msgid "COVERS: NETWORK ERROR (%d)"
+msgstr "PORTADAS: ERROR DE RED (%d)"
+
+#: src/launch.c
+msgid "Neutrino missing: copy it to the neutrino/ folder"
+msgstr "Falta Neutrino: cópialo a la carpeta neutrino/"
+
+#: src/launch.c
+msgid "POPSTARTER.ELF and POPS_IOX.PAK missing in mass0:/POPS/"
+msgstr "Faltan POPSTARTER.ELF y POPS_IOX.PAK en mass0:/POPS/"
+
+#: src/launch.c
+msgid "No disc ready"
+msgstr "No hay un disco listo"
+
+#: src/launch.c
+msgid "This disc cannot be started"
+msgstr "Este disco no se puede iniciar"
+
+#: src/launch.c
+msgid "CREATING VIRTUAL MEMORY CARD (8 MB)"
+msgstr "CREANDO MEMORY CARD VIRTUAL (8 MB)"
+
+#: src/launch.c
+msgid "Covers still downloading: try again"
+msgstr "Aún se descargan portadas: inténtalo otra vez"
+
+#: src/launch.c
+msgid "Not enough memory to download the app"
+msgstr "Sin memoria para descargar la aplicación"
+
+#: src/launch.c
+msgid "Could not write %s"
+msgstr "No se pudo escribir %s"
+
+#: src/launch.c
+msgid "The server did not send the app (%s)"
+msgstr "El servidor no dio la aplicación (%s)"
+
+#: src/launch.c
+msgid "STARTING WITH NEUTRINO"
+msgstr "INICIANDO CON NEUTRINO"
+
+#: src/launch.c
+msgid "STARTING WITH POPSTARTER"
+msgstr "INICIANDO CON POPSTARTER"
+
+#: src/launch.c
+msgid "STARTING APPLICATION"
+msgstr "INICIANDO APLICACIÓN"
+
+#: src/launch.c
+msgid "STARTING DISC"
+msgstr "INICIANDO DISCO"
+
+#: src/launch.c
+msgid "WITH ACHIEVEMENTS"
+msgstr "CON LOGROS"
+
+#: src/launch.c
+msgid "NO ACHIEVEMENTS: NO ANSWER YET"
+msgstr "SIN LOGROS: AÚN NO HABÍA RESPUESTA"
+
+#: src/launch.c
+msgid "Could not create the virtual memory card"
+msgstr "No se pudo crear la memory card virtual"
+
+#: src/launch.c
+msgid "ISO name too long for Neutrino: shorten it"
+msgstr "Nombre del ISO demasiado largo para Neutrino: acórtalo"
+
+#: src/launcher.c
+msgid "Starting USB"
+msgstr "Iniciando USB"
+
+#: src/launcher.c
+msgid "Reading memory cards"
+msgstr "Leyendo memory cards"
+
+#: src/launcher.c
+msgid "Loading games  %02d / %02d"
+msgstr "Cargando juegos  %02d / %02d"
+
+#: src/launcher.c
+msgid "%s  (SELECT: status)"
+msgstr "%s  (SELECT: estado)"
+
+#: src/launcher.c
+msgid "  NO USB"
+msgstr "  SIN USB"
+
+#: src/launcher.c
+msgid "Boot stub installed on the memory card: BOOT/NULD.ELF"
+msgstr "Arrancador instalado en la memory card: BOOT/NULD.ELF"
+
+#: src/launcher.c
+msgid "NULD %s available: START to update"
+msgstr "NULD %s disponible: START para actualizar"
+
+#: src/launcher.c
+msgid "Achievements: no network"
+msgstr "Logros: sin red"
+
+#: src/launcher.c
+msgid "Achievements: no server"
+msgstr "Logros: sin servidor"
+
+#: src/launcher.c
+msgid "Setup saved"
+msgstr "Configuración guardada"
+
+#: src/launcher.c
+msgid "; NULD - per-game options (triangle menu)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n; mc = juego | compartida | fisica\n"
+msgstr "; NULD - opciones por juego (menú de triángulo)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = modos de Neutrino (0 2 3 5 7),\n; mc = juego | compartida | fisica\n"
+
+#: src/launcher.c
+msgid "Could not save the options to the USB"
+msgstr "No se pudieron guardar las opciones en el USB"
+
+#: src/launcher.c
+msgid "Could not start"
+msgstr "No se pudo iniciar"
+
+#: src/launcher.c
+msgid "WINDOW %u (%d FRAMES): MEDIAN %u us  MAX %u us  MISSED VSYNC %u%s\nGOAL: MAX <= 8333 us AND 0 MISSED.  LOAD: %d COVERS IN %d ms\nHANDS OFF FOR 5 s, THE SELECTION MOVES BY ITSELF"
+msgstr "VENTANA %u (%d FRAMES): MEDIANA %u us  MAX %u us  VSYNC PERDIDOS %u%s\nMETA: MAX <= 8333 us Y 0 PERDIDOS.  CARGA: %d PORTADAS EN %d ms\nSIN TOCAR NADA 5 s, LA SELECCIÓN SE MUEVE SOLA"
+
+#: src/launcher.c
+msgid "  (SAVED TO USB)"
+msgstr "  (GUARDADO EN USB)"
+
+#: src/launcher.c
+msgid "  (SAVE ERROR)"
+msgstr "  (ERROR AL GUARDAR)"
+
+#: src/lstate.c
+msgid "DISC"
+msgstr "DISCO"
+
+#: src/saves.c
+msgid "SHARED VIRTUAL"
+msgstr "VIRTUAL COMPARTIDA"
+
+#: src/saves.c
+msgid "PER-GAME VIRTUAL"
+msgstr "VIRTUAL DEL JUEGO"
+
+#: src/saves.c
+msgid "MMCE memory card"
+msgstr "Memory card del MMCE"
+
+#: src/saves.c
+msgid "SWITCHES TO THE GAME'S ON PLAY"
+msgstr "CAMBIA A LA DEL JUEGO AL JUGAR"
+
+#: src/saves.c
+msgid "ON THE SERVER"
+msgstr "EN EL SERVIDOR"
+
+#: src/saves.c
+msgid "CREATED ON FIRST PLAY (8 MB)"
+msgstr "SE CREA AL JUGAR (8 MB)"
+
+#: src/saves.c src/wizard.c
+msgid "No memory card"
+msgstr "Sin memory card"
+
+#: src/saves.c
+msgid "INSERT ONE IN MC1 / MC2"
+msgstr "INSERTA UNA EN MC1 / MC2"
+
+#: src/saves.c
+msgid "No saves"
+msgstr "Sin saves"
+
+#: src/saves.c
+msgid "NONE IN MC1 · MC2"
+msgstr "NINGUNO EN MC1 · MC2"
+
+#: src/saves.c
+msgid "SHARED"
+msgstr "COMPARTIDA"
+
+#: src/selfupd.c
+msgid "%s: downloading..."
+msgstr "%s: descargando..."
+
+#: src/selfupd.c
+msgid "%s: up to date"
+msgstr "%s: ya al día"
+
+#: src/selfupd.c
+msgid "%s: writing..."
+msgstr "%s: guardando..."
+
+#: src/selfupd.c
+msgid "downloaded and checked"
+msgstr "descargado y comprobado"
+
+#: src/selfupd.c
+msgid "download ERROR"
+msgstr "ERROR de descarga"
+
+#: src/selfupd.c
+msgid "ERROR: does not match"
+msgstr "ERROR: no coincide"
+
+#: src/selfupd.c
+msgid "%s: install ERROR (%s.old kept)"
+msgstr "%s: ERROR al instalar (queda %s.old)"
+
+#: src/selfupd.c
+msgid "NULD %s installed"
+msgstr "NULD %s instalado"
+
+#: src/selfupd.c
+msgid "Not updated"
+msgstr "No se actualizó"
+
+#: src/sources.c
+msgid "Could not load the hard disk driver"
+msgstr "No se pudo cargar el driver del disco duro"
+
+#: src/sources.c
+msgid "Hard disk not found (exFAT or HD Loader)"
+msgstr "No se encontró el disco duro (exFAT o HD Loader)"
+
+#: src/sources.c
+msgid "USB drive not found"
+msgstr "No se encontró la USB"
+
+#: src/sources.c
+msgid "MX4SIO does not go with NULD on an MMCE"
+msgstr "MX4SIO no va con NULD en un MMCE"
+
+#: src/sources.c
+msgid "MX4SIO and MMCE do not go together: using MX4SIO"
+msgstr "MX4SIO y MMCE no van juntos: se usa MX4SIO"
+
+#: src/sources.c
+msgid "MX4SIO card not found"
+msgstr "No se encontró la tarjeta del MX4SIO"
+
+#: src/sources.c
+msgid "iLink disk not found"
+msgstr "No se encontró el disco iLink"
+
+#: src/sources.c
+msgid "No MMCE found"
+msgstr "No se encontró ningún MMCE"
+
+#: src/sources.c
+msgid "Could not load the MMCE driver"
+msgstr "No se pudo cargar el driver del MMCE"
+
+#: src/sources.c
+msgid "UDPBD / UDPFS without a catalog need a fixed IP in [red] ip"
+msgstr "UDPBD / UDPFS sin catálogo necesitan una IP fija en [red] ip"
+
+#: src/sources.c
+msgid "smap / ministack from neutrino/modules did not load"
+msgstr "No se cargaron smap / ministack de neutrino/modules"
+
+#: src/sources.c
+msgid "udpbd.irx from neutrino/modules did not load"
+msgstr "No se cargó udpbd.irx de neutrino/modules"
+
+#: src/sources.c
+msgid "The UDPBD server did not answer (the PS2 is %s, same network?)"
+msgstr "No respondió el servidor UDPBD (la PS2 es %s, misma red?)"
+
+#: src/sources.c
+msgid "udpfs_ioman.irx from neutrino/modules did not load"
+msgstr "No se cargó udpfs_ioman.irx de neutrino/modules"
+
+#: src/sources.c
+msgid "The UDPFS server did not answer (the PS2 is %s, same network?)"
+msgstr "No respondió el servidor UDPFS (la PS2 es %s, misma red?)"
+
+#: src/views.c
+msgid "CAROUSEL"
+msgstr "CARRUSEL"
+
+#: src/views.c
+msgid "GRID"
+msgstr "CUADRÍCULA"
+
+#: src/views.c
+msgid "LIST"
+msgstr "LISTA"
+
+#: src/views.c
+msgid "ALL"
+msgstr "TODO"
+
+#: src/wizard.c
+msgid "Triangle"
+msgstr "Triángulo"
+
+#: src/wizard.c
+msgid "Circle"
+msgstr "Círculo"
+
+#: src/wizard.c
+msgid "Square"
+msgstr "Cuadrado"
+
+#: src/wizard.c
+msgid "Cross"
+msgstr "X"
+
+#: src/wizard.c
+msgid "saved"
+msgstr "guardado"
+
+#: src/wizard.c
+msgid "ERROR saving"
+msgstr "ERROR al guardar"
+
+#: src/wizard.c
+msgid "menu + NULD"
+msgstr "menú + NULD"
+
+#: src/wizard.c
+msgid "Physical"
+msgstr "Física"
+
+#: src/wizard.c
+msgid "Reading..."
+msgstr "Leyendo..."
+
+#: src/wizard.c
+msgid "FreeMcBoot not found"
+msgstr "FreeMcBoot no encontrado"
+
+#: src/wizard.c
+msgid "No change (auto: %s)"
+msgstr "Sin cambios (auto: %s)"
+
+#: src/wizard.c
+msgid "Autoboot"
+msgstr "Autoarranque"
+
+#: src/wizard.c
+msgid "Button %s"
+msgstr "Botón %s"
+
+#: src/wizard.c
+msgid "Item in FMCB's menu"
+msgstr "Entrada en el menú de FMCB"
+
+#: src/wizard.c
+msgid "Update NULD to %s"
+msgstr "Actualizar NULD a %s"
+
+#: src/wizard.c
+msgid "NULD setup"
+msgstr "Configuración de NULD"
+
+#: src/wizard.c
+msgid "X: restart NULD"
+msgstr "X: reiniciar NULD"
+
+#: src/wizard.c
+msgid "X: close"
+msgstr "X: cerrar"
+
+#: src/wizard.c
+msgid "Language"
+msgstr "Idioma"
+
+#: src/wizard.c
+msgid "Theme"
+msgstr "Tema"
+
+#: src/wizard.c
+msgid "Games from"
+msgstr "Juegos desde"
+
+#: src/wizard.c
+msgid "Network"
+msgstr "Red"
+
+#: src/wizard.c
+msgid "Boot stub on"
+msgstr "Arrancador en"
+
+#: src/wizard.c
+msgid "That button now runs: %s"
+msgstr "Ahora ese botón abre: %s"

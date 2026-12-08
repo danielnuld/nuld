@@ -135,14 +135,14 @@ int save_info(int i, char *line1, char *line2, int n) // returns the save count;
 	for (int k = save_lists(i, l) - 1; k >= 0; k--)
 		for (int j = 0; j < l[k].n; j++)
 			count += (l[k].d[j].AttrFile & MC_ATTR_SUBDIR) && strstr((const char *)l[k].d[j].EntryName, cv[i].serial);
-	const char *v = m == MC_SHARED ? L("VIRTUAL COMPARTIDA", "SHARED VIRTUAL") : L("VIRTUAL DEL JUEGO", "PER-GAME VIRTUAL");
+	const char *v = m == MC_SHARED ? _("SHARED VIRTUAL") : _("PER-GAME VIRTUAL");
 	if (cv[i].kind == K_PS2 && src[(int)cv[i].src].type == SRC_MMCE && m == MC_GAME)
-		snprintf(line1, n, L("Memory card del MMCE", "MMCE memory card")), snprintf(line2, n, L("CAMBIA A LA DEL JUEGO AL JUGAR", "SWITCHES TO THE GAME'S ON PLAY"));
+		snprintf(line1, n, _("MMCE memory card")), snprintf(line2, n, _("SWITCHES TO THE GAME'S ON PLAY"));
 	else if (vm && on_catalog(i)) // phase 17: its card is on the server, not read here
-		snprintf(line1, n, L("Memory card virtual", "Virtual memory card")), snprintf(line2, n, L("EN EL SERVIDOR", "ON THE SERVER"));
-	else if (vm && vmc_n[i] < 0) snprintf(line1, n, L("Memory card virtual", "Virtual memory card")), snprintf(line2, n, L("SE CREA AL JUGAR (8 MB)", "CREATED ON FIRST PLAY (8 MB)"));
-	else if (!vm && mcn[0] < 0 && mcn[1] < 0) snprintf(line1, n, L("Sin memory card", "No memory card")), snprintf(line2, n, L("INSERTA UNA EN MC1 / MC2", "INSERT ONE IN MC1 / MC2"));
-	else if (!count) snprintf(line1, n, L("Sin saves", "No saves")), snprintf(line2, n, "%s", vm ? v : L("NINGUNO EN MC1 · MC2", "NONE IN MC1 · MC2"));
+		snprintf(line1, n, _("Virtual memory card")), snprintf(line2, n, _("ON THE SERVER"));
+	else if (vm && vmc_n[i] < 0) snprintf(line1, n, _("Virtual memory card")), snprintf(line2, n, _("CREATED ON FIRST PLAY (8 MB)"));
+	else if (!vm && mcn[0] < 0 && mcn[1] < 0) snprintf(line1, n, _("No memory card")), snprintf(line2, n, _("INSERT ONE IN MC1 / MC2"));
+	else if (!count) snprintf(line1, n, _("No saves")), snprintf(line2, n, "%s", vm ? v : _("NONE IN MC1 · MC2"));
 	else {
 		const sceMcStDateTime *bd = NULL;
 		const char *name = newest_save(i, &port);
@@ -150,7 +150,7 @@ int save_info(int i, char *line1, char *line2, int n) // returns the save count;
 			for (int j = 0; j < l[k].n; j++)
 				if ((const char *)l[k].d[j].EntryName == name) bd = &l[k].d[j]._Modify;
 		snprintf(line1, n, "%d save%s", count, count > 1 ? "s" : "");
-		if (vm) snprintf(line2, n, "%s · %02d/%02d/%04d", m == MC_SHARED ? L("COMPARTIDA", "SHARED") : "VIRTUAL", bd->Day, bd->Month, bd->Year);
+		if (vm) snprintf(line2, n, "%s · %02d/%02d/%04d", m == MC_SHARED ? _("SHARED") : "VIRTUAL", bd->Day, bd->Month, bd->Year);
 		else snprintf(line2, n, "MEMORY CARD %d · %02d/%02d/%04d", port + 1, bd->Day, bd->Month, bd->Year); // ponytail: JST
 	}
 	return count;

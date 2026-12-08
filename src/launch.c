@@ -12,11 +12,11 @@
 
 const char *launch_problem(int i) // why X cannot start entry i, or NULL (shown as a toast)
 {
-	if (cv[i].kind == K_PS2 && !neutrino) return L("Falta Neutrino: cópialo a la carpeta neutrino/", "Neutrino missing: copy it to the neutrino/ folder");
+	if (cv[i].kind == K_PS2 && !neutrino) return _("Neutrino missing: copy it to the neutrino/ folder");
 	if (cv[i].kind == K_PS1 && (!exists(POPSTARTER) || !exists("mass0:/POPS/POPS_IOX.PAK")))
-		return L("Faltan POPSTARTER.ELF y POPS_IOX.PAK en mass0:/POPS/", "POPSTARTER.ELF and POPS_IOX.PAK missing in mass0:/POPS/");
-	if (cv[i].kind == K_DISC && (cv[i].disc == D_NONE || cv[i].disc == D_READING)) return L("No hay un disco listo", "No disc ready");
-	if (cv[i].kind == K_DISC && (cv[i].disc == D_OTHER || !*cv[i].boot)) return L("Este disco no se puede iniciar", "This disc cannot be started");
+		return _("POPSTARTER.ELF and POPS_IOX.PAK missing in mass0:/POPS/");
+	if (cv[i].kind == K_DISC && (cv[i].disc == D_NONE || cv[i].disc == D_READING)) return _("No disc ready");
+	if (cv[i].kind == K_DISC && (cv[i].disc == D_OTHER || !*cv[i].boot)) return _("This disc cannot be started");
 	return NULL;
 }
 
@@ -43,7 +43,7 @@ static int vmc_ready(int i) // phase 14: the game's virtual card exists, or is c
 	splash_mark(640, 278, 28, TEXT, ACID);
 	text_c(&gfx_font_title, 340, cv[i].title, TEXT);
 	gfx_tracking(3);
-	text_c(&gfx_font_mono, 400, L("CREANDO MEMORY CARD VIRTUAL (8 MB)", "CREATING VIRTUAL MEMORY CARD (8 MB)"), LABEL);
+	text_c(&gfx_font_mono, 400, _("CREATING VIRTUAL MEMORY CARD (8 MB)"), LABEL);
 	gfx_tracking(0);
 	gfx_end();
 	gfx_flip();
@@ -73,10 +73,10 @@ void restart_self(void) // the setup wizard saved (#15): start NULD again, as la
 static const char *app_fetch(int i, char *file, int n)
 {
 	for (int t = 0; t < 500 && (dl_state == 1 || dl_state == 2); t++) usleep(20000); // covers stop (ra_launching)
-	if (dl_state == 1 || dl_state == 2) return L("Aún se descargan portadas: inténtalo otra vez", "Covers still downloading: try again");
+	if (dl_state == 1 || dl_state == 2) return _("Covers still downloading: try again");
 	int body, len, max = cv[i].size + 4096, st = 0;
 	char *buf = cv[i].size ? malloc(max) : NULL, path[180];
-	if (!buf) return L("Sin memoria para descargar la aplicación", "Not enough memory to download the app");
+	if (!buf) return _("Not enough memory to download the app");
 	snprintf(path, sizeof(path), "/app/%s", cv[i].path + 5);
 	st = http_get(ini_get(&cfg, "juegos", "servidor", ""), 18290, path, buf, max, &body, &len);
 	snprintf(file, n, "%s/%s/red.elf", homedev, home_dir);
@@ -87,15 +87,15 @@ static const char *app_fetch(int i, char *file, int n)
 	printf("app %s: HTTP %d, %d bytes to %s%s\n", cv[i].path, st, st == 200 ? len : 0, file, ok ? "" : " FAILED");
 	if (ok) return NULL;
 	static char why[96];
-	return snprintf(why, sizeof(why), st == 200 ? L("No se pudo escribir %s", "Could not write %s") : L("El servidor no dio la aplicación (%s)", "The server did not send the app (%s)"),
+	return snprintf(why, sizeof(why), st == 200 ? _("Could not write %s") : _("The server did not send the app (%s)"),
 	                st == 200 ? file : net_err(st)), why;
 }
 
 void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or the BIOS for discs
 {
 	launch_err = NULL;
-	const char *how[4] = {L("INICIANDO CON NEUTRINO", "STARTING WITH NEUTRINO"), L("INICIANDO CON POPSTARTER", "STARTING WITH POPSTARTER"), L("INICIANDO APLICACIÓN", "STARTING APPLICATION"),
-	                             L("INICIANDO DISCO", "STARTING DISC")};
+	const char *how[4] = {_("STARTING WITH NEUTRINO"), _("STARTING WITH POPSTARTER"), _("STARTING APPLICATION"),
+	                             _("STARTING DISC")};
 	for (int t = 0; t < (theme_id == TH_NULD ? 40 : 64); t++) { // let the confirm sound play while the screen fades to the entry's name
 		gfx_begin();
 		T->launch(t / 60.f); // the theme's own way out
@@ -105,13 +105,13 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		gfx_tracking(3);
 		text_c(&gfx_font_mono, 400, how[(int)cv[i].kind], LABEL);
 		if (ra_game_ok(i) && neutrino_ra && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
-			text_c(&gfx_font_mono, 430, ra_state[i] == RA_SET ? L("CON LOGROS", "WITH ACHIEVEMENTS") : L("SIN LOGROS: AÚN NO HABÍA RESPUESTA", "NO ACHIEVEMENTS: NO ANSWER YET"),
+			text_c(&gfx_font_mono, 430, ra_state[i] == RA_SET ? _("WITH ACHIEVEMENTS") : _("NO ACHIEVEMENTS: NO ANSWER YET"),
 			       ra_state[i] == RA_SET ? ACID : LABEL);
 		gfx_tracking(0);
 		gfx_end();
 		gfx_flip();
 	}
-	if (cv[i].kind == K_PS2 && uses_vmc(i) && !vmc_ready(i)) { launch_err = L("No se pudo crear la memory card virtual", "Could not create the virtual memory card"); return; }
+	if (cv[i].kind == K_PS2 && uses_vmc(i) && !vmc_ready(i)) { launch_err = _("Could not create the virtual memory card"); return; }
 	// no ISO read nor socket call of the achievements worker left half-way under the IOP reset (phase 16: the game
 	// hung when launched while its hash was being computed); the render thread sleeps so the worker can stop
 	ra_launching = 1, ra_abort = 1;
@@ -201,7 +201,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	for (int k = 0; k < argc; k++) len += strlen(argv[k]) + 1;
 	if (len > 255) { // the documented limit for Neutrino's arguments (nhddl README "Argument files")
 		printf("launch: %d bytes of arguments\n", len);
-		launch_err = L("Nombre del ISO demasiado largo para Neutrino: acórtalo", "ISO name too long for Neutrino: shorten it");
+		launch_err = _("ISO name too long for Neutrino: shorten it");
 		return;
 	}
 	// any MMCE (MemCard PRO 2, SD2PSX) switches to the game's card, as nhddl mmceMountVMC (#2); a game from the MMCE

@@ -186,13 +186,13 @@ static void options_panel(int i, int row) // △ menu: the game's Neutrino optio
 	for (int r = 0; r < OPT_ROWS; r++) {
 		if (r == OPT_GC) { // section label
 			gfx_tracking(3);
-			gfx_text(&gfx_font_mono, x + 28, ry + 8, L("MODOS DE COMPATIBILIDAD (NEUTRINO -GC)", "COMPATIBILITY MODES (NEUTRINO -GC)"), LABEL);
+			gfx_text(&gfx_font_mono, x + 28, ry + 8, _("COMPATIBILITY MODES (NEUTRINO -GC)"), LABEL);
 			gfx_tracking(0);
 			ry += 34;
 		}
 		if (r == row) sel_row(x + 12, ry, w - 24, 40);
-		const char *label = r == OPT_VIDEO ? L("Video", "Video") : r == OPT_COMPAT ? L("Compatibilidad de video", "Video compatibility") :
-		                    r == OPT_MC ? "Memory card" : gc_names[r - OPT_GC];
+		const char *label = r == OPT_VIDEO ? _("Video") : r == OPT_COMPAT ? _("Video compatibility") :
+		                    r == OPT_MC ? "Memory card" : gc_names(r - OPT_GC);
 		gfx_text(&gfx_font_ui, x + 28, ry + 8, label, r == row ? TEXT : TEXT2);
 		opt_value(i, r, a, sizeof(a));
 		value_tag(x + w - 24, ry, a, r == row, r < OPT_GC || game_gc(i, r - OPT_GC), r < OPT_GC);
@@ -220,8 +220,7 @@ static void ach_panel(int i, int row)
 	panel(x, y, w, h, UI_TROPHY_18, a);
 	gfx_text(&gfx_font_mono, x + w - 24 - gfx_text_width(&gfx_font_mono, b), y + 24, b, ACID);
 	if (!ready) {
-		const char *m = ra_list_for == i && ra_list_st < 0 ? L("No se pudo leer la lista: la página del cliente en nuld debe estar abierta a la red",
-		                  "Could not read the list: the client's page on nuld must be open to the network") : L("Cargando logros...", "Loading achievements...");
+		const char *m = ra_list_for == i && ra_list_st < 0 ? _("Could not read the list: the client's page on nuld must be open to the network") : _("Loading achievements...");
 		gfx_text(&gfx_font_ui, x + (w - gfx_text_width(&gfx_font_ui, m)) / 2, y + h / 2 - 10, m, TEXT2);
 		return;
 	}
@@ -271,7 +270,7 @@ void home(int sel, float s, float k, int toast, int opt, const char *overlay, fl
 		int cx = GFX_W - 64;
 		if (is_ps2(sel) && *cv[sel].serial) { // saves card: PS2 games only (PS1 saves live in POPS VMCs, apps have none)
 		int vm = uses_vmc(sel), sc = 0; // a virtual card is listed by the icon thread first (phase 14)
-		if (vm && vmc_state[sel] != 2) snprintf(a, sizeof(a), L("Memory card virtual", "Virtual memory card")), snprintf(b, sizeof(b), L("LEYENDO...", "READING..."));
+		if (vm && vmc_state[sel] != 2) snprintf(a, sizeof(a), _("Virtual memory card")), snprintf(b, sizeof(b), _("READING..."));
 		else sc = save_info(sel, a, b, sizeof(a));
 		int cw = 18 + 64 + 14 + (gfx_text_width(&gfx_font_ui, a) > gfx_text_width(&gfx_font_mono, b) ?
 		                         gfx_text_width(&gfx_font_ui, a) : gfx_text_width(&gfx_font_mono, b)) + 18;
@@ -308,16 +307,16 @@ void home(int sel, float s, float k, int toast, int opt, const char *overlay, fl
 		static const int src_icon[SRC_N] = {UI_USB_18, UI_HDD_18, UI_HDD_18, UI_MX4SIO_18, UI_ILINK_18, UI_MMCE_18,
 		                                    UI_NET_18, UI_NET_18};
 		int st = src[(int)cv[sel].src].type;
-		const char *src_txt = cv[sel].kind == K_DISC ? L("UNIDAD", "DRIVE") : st == SRC_HDL ? "HDL" : src_label[st];
+		const char *src_txt = cv[sel].kind == K_DISC ? _("DRIVE") : st == SRC_HDL ? "HDL" : src_label[st];
 		x = tag(x, src_txt, cv[sel].kind == K_DISC ? UI_DVD_18 : src_icon[st], ACID, ACID, 0); // the source: acid
-		if (cv[sel].kind == K_PS2) x = tag(x, vid_label[game_video(sel)], UI_CHIP_18, EDGE, TEXT, 0); // what Neutrino forces
+		if (cv[sel].kind == K_PS2) x = tag(x, vid_label(game_video(sel)), UI_CHIP_18, EDGE, TEXT, 0); // what Neutrino forces
 		if (ra_game_ok(sel)) { // achievements tag (phase 16): "LOGROS" with a spinner while asking, none without a set
 			if (!ra_state[sel] && ra_sema >= 0) ra_want = sel, SignalSema(ra_sema); // coalesced: max_count 1
 			int st = ra_state[sel];
 			if (st <= 1 || st == RA_SET) {
 				char t[24];
-				if (st == RA_SET) snprintf(t, sizeof(t), L("LOGROS %d", "ACHIEVEMENTS %d"), ra_count[sel]);
-				else snprintf(t, sizeof(t), L("LOGROS", "ACHIEVEMENTS"));
+				if (st == RA_SET) snprintf(t, sizeof(t), _("ACHIEVEMENTS %d"), ra_count[sel]);
+				else snprintf(t, sizeof(t), _("ACHIEVEMENTS"));
 				int x0 = x;
 				x = tag(x, t, st == RA_SET ? UI_TROPHY_18 : -2, ACID, st == RA_SET ? ACID : TEXT2, 0);
 				if (st != RA_SET) { // asking: a spinner of 8 dots, the bright one going round (one turn per 0.8 s)
@@ -351,32 +350,32 @@ void home(int sel, float s, float k, int toast, int opt, const char *overlay, fl
 				tx += kw + 6;
 				continue;
 			}
-			int pw = gfx_text_width(&gfx_font_mono, filter_name[fl]) + 18, on = fl == filter;
+			int pw = gfx_text_width(&gfx_font_mono, filter_name(fl)) + 18, on = fl == filter;
 			if (on) gfx_rect(tx, 655, pw, 22, ACID);
-			gfx_text(&gfx_font_mono, tx + 9, 658, filter_name[fl], on ? INV : TEXT2);
+			gfx_text(&gfx_font_mono, tx + 9, 658, filter_name(fl), on ? INV : TEXT2);
 			tx += pw + 6;
 		}
 	}
 	if (wiz >= 0) {
 		wiz_panel();
-		if (w_done != 2 && w_job != 3) hint(hint(GFX_W - 64, UI_CIRCLE_14, NULL, L("Cerrar", "Close")), UI_CROSS_14, NULL, L("Cambiar", "Change"));
+		if (w_done != 2 && w_job != 3) hint(hint(GFX_W - 64, UI_CIRCLE_14, NULL, _("Close")), UI_CROSS_14, NULL, _("Change"));
 	} else if (opt >= 0) {
 		options_panel(sel, opt);
-		hint(hint(GFX_W - 64, UI_TRIANGLE_14, NULL, L("Guardar", "Save")), UI_CROSS_14, NULL, L("Cambiar", "Change"));
+		hint(hint(GFX_W - 64, UI_TRIANGLE_14, NULL, _("Save")), UI_CROSS_14, NULL, _("Change"));
 	} else if (ach_row >= 0) {
 		ach_panel(sel, ach_row);
-		hint(GFX_W - 64, UI_CIRCLE_14, NULL, L("Cerrar", "Close"));
+		hint(GFX_W - 64, UI_CIRCLE_14, NULL, _("Close"));
 	} else if (ncv) { // "Datos" (not "Datos técnicos"): the filters need the room on the left
 		int logros = ra_game_ok(sel) && ra_state[sel] == RA_SET; // phase 16: its hint takes the room of "Datos" (still on SELECT)
-		int x = hint(logros ? GFX_W - 64 : hint(GFX_W - 64, -1, "SELECT", L("Datos", "Data")), UI_SQUARE_14, NULL, L("Vista", "View"));
-		if (cv[sel].kind == K_PS2) x = hint(x, UI_TRIANGLE_14, NULL, L("Opciones", "Options")); // Neutrino options only
-		if (logros) x = hint(x, UI_CIRCLE_14, NULL, L("Logros", "Achievements"));
-		hint(x, UI_CROSS_14, NULL, L("Jugar", "Play"));
-	} else hint(GFX_W - 64, -1, "SELECT", L("Datos", "Data"));
+		int x = hint(logros ? GFX_W - 64 : hint(GFX_W - 64, -1, "SELECT", _("Data")), UI_SQUARE_14, NULL, _("View"));
+		if (cv[sel].kind == K_PS2) x = hint(x, UI_TRIANGLE_14, NULL, _("Options")); // Neutrino options only
+		if (logros) x = hint(x, UI_CIRCLE_14, NULL, _("Achievements"));
+		hint(x, UI_CROSS_14, NULL, _("Play"));
+	} else hint(GFX_W - 64, -1, "SELECT", _("Data"));
 	if (vlabel > 0) { // the view's or filter's name, an acid-framed tag centred over the footer, ~1 s after a change
 		float va = vlabel > 50 ? ease((70 - vlabel) / 20.f) : vlabel / 50.f;
-		if (label_filter) snprintf(a, sizeof(a), L("MOSTRAR  %s", "SHOW  %s"), filter_name[filter]);
-		else snprintf(a, sizeof(a), L("VISTA  %s", "VIEW  %s"), view_name[view]);
+		if (label_filter) snprintf(a, sizeof(a), _("SHOW  %s"), filter_name(filter));
+		else snprintf(a, sizeof(a), _("VIEW  %s"), view_name(view));
 		gfx_tracking(3);
 		int w = 18 + 18 + 10 + gfx_text_width(&gfx_font_mono, a) + 20, x = (GFX_W - w) / 2, y = 590 + (int)(8 * (1 - va));
 		gfx_alpha((int)(0x80 * va));
@@ -391,16 +390,16 @@ void home(int sel, float s, float k, int toast, int opt, const char *overlay, fl
 	if (dl_state && (dl_state != 3 || dl_fade > 0)) { // cover download status, left side of the toast row
 		char st[80];
 		switch (dl_state) {
-		case 1: snprintf(st, sizeof(st), L("PORTADAS: CONECTANDO A LA RED", "COVERS: CONNECTING TO THE NETWORK")); break;
-		case 2: snprintf(st, sizeof(st), L("PORTADAS: DESCARGANDO  %d / %d", "COVERS: DOWNLOADING  %d / %d"), dl_done, dl_total); break;
-		case 3: snprintf(st, sizeof(st), L("PORTADAS: %d NUEVAS DE %d", "COVERS: %d NEW OF %d"), dl_got, dl_total); break;
-		case NET_ERR_LINK: snprintf(st, sizeof(st), L("PORTADAS: SIN ENLACE DE RED (CABLE?)", "COVERS: NO NETWORK LINK (CABLE?)")); break;
-		case NET_ERR_DHCP: snprintf(st, sizeof(st), L("PORTADAS: SIN DIRECCIÓN IP (DHCP)", "COVERS: NO IP ADDRESS (DHCP)")); break;
-		case NET_ERR_DNS: snprintf(st, sizeof(st), L("PORTADAS: SIN DNS (¿HAY INTERNET?)", "COVERS: NO DNS (INTERNET?)")); break;
-		case NET_ERR_CONNECT: snprintf(st, sizeof(st), L("PORTADAS: GITHUB INALCANZABLE", "COVERS: GITHUB UNREACHABLE")); break;
-		case NET_ERR_TLS: snprintf(st, sizeof(st), L("PORTADAS: ERROR TLS", "COVERS: TLS ERROR")); break;
-		case NET_ERR_BUSY: snprintf(st, sizeof(st), L("PORTADAS: LA RED LA USAN LOS JUEGOS (UDP)", "COVERS: THE GAMES USE THE NETWORK (UDP)")); break;
-		default: snprintf(st, sizeof(st), L("PORTADAS: ERROR DE RED (%d)", "COVERS: NETWORK ERROR (%d)"), dl_state);
+		case 1: snprintf(st, sizeof(st), _("COVERS: CONNECTING TO THE NETWORK")); break;
+		case 2: snprintf(st, sizeof(st), _("COVERS: DOWNLOADING  %d / %d"), dl_done, dl_total); break;
+		case 3: snprintf(st, sizeof(st), _("COVERS: %d NEW OF %d"), dl_got, dl_total); break;
+		case NET_ERR_LINK: snprintf(st, sizeof(st), _("COVERS: NO NETWORK LINK (CABLE?)")); break;
+		case NET_ERR_DHCP: snprintf(st, sizeof(st), _("COVERS: NO IP ADDRESS (DHCP)")); break;
+		case NET_ERR_DNS: snprintf(st, sizeof(st), _("COVERS: NO DNS (INTERNET?)")); break;
+		case NET_ERR_CONNECT: snprintf(st, sizeof(st), _("COVERS: GITHUB UNREACHABLE")); break;
+		case NET_ERR_TLS: snprintf(st, sizeof(st), _("COVERS: TLS ERROR")); break;
+		case NET_ERR_BUSY: snprintf(st, sizeof(st), _("COVERS: THE GAMES USE THE NETWORK (UDP)")); break;
+		default: snprintf(st, sizeof(st), _("COVERS: NETWORK ERROR (%d)"), dl_state);
 		}
 		gfx_alpha(dl_state == 3 && dl_fade < 30 ? dl_fade * 0x80 / 30 : 0x80);
 		gfx_tracking(2);

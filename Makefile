@@ -10,7 +10,7 @@ SFX = splash torres move edge confirm panel # assets/sfx/*.wav from tools/sfx.py
 EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini $(if $(filter launcher,$(APP)),ps2dev9 netman smap ata_bd ps2hdd_bdm mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman)
 LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
-	gfx splash torres themes logo_data iso ini lang_pt net net_io fmcb update update_sig achievements achievements_io \
+	gfx splash torres themes logo_data iso ini lang net net_io fmcb update update_sig achievements achievements_io \
 	sources vmc cover cover_img icon combo font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop $(IRX_FILES:=_irx)
 EE_OBJS = $(OBJS:%=$(B)/%.o)
@@ -48,7 +48,7 @@ $(B)/%_irx.c: | $(B)
 
 T = /tmp/nuld_test
 test:
-	python3 tools/lang_check.py # every English text has its Portuguese one (lang_pt.c)
+	python3 tools/po.py check # every text translated in po/*.po, src/data/lang_tab.h up to date
 	mkdir -p $(T)
 	cd src && cc -std=c99 -Wall -I. -Idata -DSELFTEST gfx.c data/font_data.c -o $(T)/gfx && $(T)/gfx
 	cd src && cc -std=gnu99 -Wall -DSELFTEST iso.c -o $(T)/iso && $(T)/iso

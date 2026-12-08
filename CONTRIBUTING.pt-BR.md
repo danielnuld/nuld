@@ -33,8 +33,9 @@ conta: vários bugs da história do NULD só apareceram no hardware real (`docs/
 
 ## Textos e traduções
 
-Todo texto na tela existe em espanhol, inglês e português (Brasil). Escreva-o como `L("español", "English")` e
-acrescente o português em `src/lang_pt.c`. O `./build.sh test` falha se faltar algum.
+Todo texto na tela existe em espanhol, inglês e português (Brasil). Escreva-o em inglês como `_("English")`,
+rode `python3 tools/po.py update` e preencha as entradas novas de `po/es.po` e `po/pt_BR.po` (qualquer editor de PO,
+como o Poedit, serve). O `./build.sh test` falha se faltar algum.
 
 ## Idiomas da documentação
 

@@ -12,9 +12,7 @@ static const char w_chip[] = {SRC_USB, SRC_HDD, SRC_MX4SIO, SRC_ILINK, SRC_MMCE,
 #define W_NCHIP (int)sizeof(w_chip)
 static int w_cur; // the source checkbox under the cursor; w_val[W_SRC] is the mask (1 << SRC_*)
 static const char *const w_mcm[3] = {"juego", "compartida", "fisica"}, *const w_vid[3] = {"nativo", "480p", "1080i"};
-static const char *const w_lk[] = {"Auto", "R1", "L1", "R2", "L2", "Triangle", "Circle", "Square", "Cross", "Start", "Select"};
-static const char *const w_lk_es[] = {"Auto", "R1", "L1", "R2", "L2", "Triángulo", "Círculo", "Cuadrado", "X", "Start", "Select"};
-static const char *const w_lk_pt[] = {"Auto", "R1", "L1", "R2", "L2", "Triângulo", "Círculo", "Quadrado", "X", "Start", "Select"};
+static const char *const w_lk[] = {"Auto", "R1", "L1", "R2", "L2", N_("Triangle"), N_("Circle"), N_("Square"), N_("Cross"), "Start", "Select"};
 #define W_NLK 11 // w_val[W_FMCB]: 0 no change, 1 autoboot, 2..W_NLK a button, W_NLK + 1 an item in FMCB's menu
 #define W_STUB "mc?:/BOOT/NULD.ELF"
 #define FMCB_ROOM 1024
@@ -67,7 +65,7 @@ static void wiz_save(void) // icon thread
 	FILE *f = n > 0 ? fopen(CONFIG, "wb") : NULL;
 	int ok = f && fwrite(out, 1, n, f) == (size_t)n;
 	if (f) ok &= fclose(f) == 0;
-	snprintf(w_sum[0], 100, "%s: %s", CONFIG, ok ? L("guardado", "saved") : L("ERROR al guardar", "ERROR saving"));
+	snprintf(w_sum[0], 100, "%s: %s", CONFIG, ok ? _("saved") : _("ERROR saving"));
 	w_nsum = 1;
 	w_quiet = ok && !w_restart && !w_val[W_FMCB];
 	int c = w_val[W_CARD], stub = c >= 0 && stub_write(c), v = w_val[W_FMCB], fp = w_fmcb_card();
@@ -81,7 +79,7 @@ static void wiz_save(void) // icon thread
 		snprintf(key, sizeof(key), "LK_%s_E1", w_lk[v <= W_NLK ? v - 1 : 0]);
 		ok = ok && (v <= W_NLK ? cnf_set(t, max, key, W_STUB) : cnf_menu_add(t, max, "NULD", W_STUB) > 0);
 		ok = ok && mc_write(fp, "/SYS-CONF/FREEMCB.CNF", t, strlen(t));
-		snprintf(w_sum[w_nsum++], 100, "mc%d:/SYS-CONF/FREEMCB.CNF: %s", fp, ok ? (v <= W_NLK ? key : L("menú + NULD", "menu + NULD")) : "ERROR");
+		snprintf(w_sum[w_nsum++], 100, "mc%d:/SYS-CONF/FREEMCB.CNF: %s", fp, ok ? (v <= W_NLK ? key : _("menu + NULD")) : "ERROR");
 	}
 }
 
@@ -109,20 +107,20 @@ static void wiz_value(int r, char *a, int n) // the row's choice in words
 	switch (r) {
 	case W_LANG: snprintf(a, n, "%s", v == LANG_EN ? "English" : v == LANG_PT ? "Português" : "Español"); break;
 	case W_THEME: snprintf(a, n, "%s", themes[v].name); break;
-	case W_MC: snprintf(a, n, "%s", v == 0 ? L("Virtual por juego", "Per-game virtual") : v == 1 ? L("Virtual compartida", "Shared virtual") : L("Física", "Physical")); break;
-	case W_VIDEO: snprintf(a, n, "%s", v == 0 ? L("Nativo", "Native") : w_vid[v]); break;
+	case W_MC: snprintf(a, n, "%s", v == 0 ? _("Per-game virtual") : v == 1 ? _("Shared virtual") : _("Physical")); break;
+	case W_VIDEO: snprintf(a, n, "%s", v == 0 ? _("Native") : w_vid[v]); break;
 	case W_NET: snprintf(a, n, "%s", v ? w_ip : "DHCP"); break;
-	case W_CARD: if (v < 0) snprintf(a, n, L("Sin memory card", "No memory card")); else snprintf(a, n, "MC%d", v + 1); break;
+	case W_CARD: if (v < 0) snprintf(a, n, _("No memory card")); else snprintf(a, n, "MC%d", v + 1); break;
 	case W_FMCB:
-		if (w_done < 1) snprintf(a, n, L("Leyendo...", "Reading..."));
-		else if (fp < 0 || w_val[W_CARD] < 0) snprintf(a, n, L("FreeMcBoot no encontrado", "FreeMcBoot not found"));
-		else if (!v) snprintf(a, n, L("Sin cambios (auto: %s)", "No change (auto: %s)"), cnf_get(fmcb_txt[fp], "LK_Auto_E1", cur, sizeof(cur)) ? cur : "-");
-		else if (v == 1) snprintf(a, n, L("Autoarranque", "Autoboot"));
-		else if (v <= W_NLK) snprintf(a, n, L("Botón %s", "Button %s"), (lang == LANG_EN ? w_lk : lang == LANG_PT ? w_lk_pt : w_lk_es)[v - 1]);
-		else snprintf(a, n, L("Entrada en el menú de FMCB", "Item in FMCB's menu"));
+		if (w_done < 1) snprintf(a, n, _("Reading..."));
+		else if (fp < 0 || w_val[W_CARD] < 0) snprintf(a, n, _("FreeMcBoot not found"));
+		else if (!v) snprintf(a, n, _("No change (auto: %s)"), cnf_get(fmcb_txt[fp], "LK_Auto_E1", cur, sizeof(cur)) ? cur : "-");
+		else if (v == 1) snprintf(a, n, _("Autoboot"));
+		else if (v <= W_NLK) snprintf(a, n, _("Button %s"), _(w_lk[v - 1]));
+		else snprintf(a, n, _("Item in FMCB's menu"));
 		break;
-	case W_UPD: snprintf(a, n, L("Actualizar NULD a %s", "Update NULD to %s"), upd.version); break;
-	default: snprintf(a, n, "%s", L("Guardar", "Save"));
+	case W_UPD: snprintf(a, n, _("Update NULD to %s"), upd.version); break;
+	default: snprintf(a, n, "%s", _("Save"));
 	}
 }
 
@@ -169,12 +167,12 @@ void wiz_panel(void) // design: the △ options panel
 	char a[128];
 	int r0 = upd_avail ? W_UPD : W_LANG, x = 270, y = upd_avail ? 74 : 96, w = 740, h = 70 + (W_ROWS - r0) * 46 + 40;
 	panel_dim = wiz == W_THEME ? 0x20 : 0x60; // on the theme's row the home stays in sight: it is the preview
-	panel(x, y, w, h, UI_GEAR_18, L("Configuración de NULD", "NULD setup"));
+	panel(x, y, w, h, UI_GEAR_18, _("NULD setup"));
 	panel_dim = 0x60;
 	int ry = y + 70;
 	if (w_done == 2 || w_job == 3) { // the summary (an update fills it as it goes)
 		for (int k = 0; k < w_nsum; k++, ry += 40) gfx_text(&gfx_font_mono, x + 28, ry + 10, w_sum[k], TEXT);
-		if (w_job != 3) gfx_text(&gfx_font_ui, x + 28, y + h - 50, w_restart ? L("X: reiniciar NULD", "X: restart NULD") : L("X: cerrar", "X: close"), ACID);
+		if (w_job != 3) gfx_text(&gfx_font_ui, x + 28, y + h - 50, w_restart ? _("X: restart NULD") : _("X: close"), ACID);
 		else if (upd_phase && upd_k >= 0) { // the current file: its download, then its write to the USB
 			int size = upd.f[upd_k].size, got = upd_phase == 1 ? net_got : upd_done, pct = size > 0 ? (int)(100LL * got / size) : 0;
 			pct = pct > 100 ? 100 : pct;
@@ -186,22 +184,20 @@ void wiz_panel(void) // design: the △ options panel
 		}
 		return;
 	}
-	static const char *const lab[LANG_N][W_ROWS] = {
-		{"", "Idioma", "Tema", "Juegos desde", "Memory card", "Vídeo", "Red", "Arrancador en", "FreeMcBoot", ""},
-		{"", "Language", "Theme", "Games from", "Memory card", "Video", "Network", "Boot stub on", "FreeMcBoot", ""},
-		{"", "Idioma", "Tema", "Jogos de", "Memory card", "Vídeo", "Rede", "Inicializador em", "FreeMcBoot", ""}};
+	static const char *const lab[W_ROWS] = {"", N_("Language"), N_("Theme"), N_("Games from"), "Memory card", N_("Video"),
+	                                        N_("Network"), N_("Boot stub on"), "FreeMcBoot", ""};
 	for (int r = r0; r < W_ROWS; r++, ry += 46) {
 		if (r == wiz) sel_row(x + 12, ry, w - 24, 40);
-		if (r == W_SRC) { gfx_text(&gfx_font_ui, x + 28, ry + 8, lab[lang][r], r == wiz ? TEXT : TEXT2), wiz_chips(x + w - 24, ry, r == wiz); continue; }
+		if (r == W_SRC) { gfx_text(&gfx_font_ui, x + 28, ry + 8, _(lab[r]), r == wiz ? TEXT : TEXT2), wiz_chips(x + w - 24, ry, r == wiz); continue; }
 		wiz_value(r, a, sizeof(a));
 		if (r == W_SAVE || r == W_UPD) { gfx_text(&gfx_font_ui, x + (w - gfx_text_width(&gfx_font_ui, a)) / 2, ry + 8, a, r == wiz ? TEXT : ACID); continue; }
-		gfx_text(&gfx_font_ui, x + 28, ry + 8, lab[lang][r], r == wiz ? TEXT : TEXT2);
+		gfx_text(&gfx_font_ui, x + 28, ry + 8, _(lab[r]), r == wiz ? TEXT : TEXT2);
 		value_tag(x + w - 24, ry, a, r == wiz, 1, 1);
 	}
 	if (wiz == W_FMCB && w_val[W_FMCB] > 1 && w_val[W_FMCB] <= W_NLK && w_fmcb_card() >= 0) { // what that button runs now
 		char key[24], cur[64];
 		snprintf(key, sizeof(key), "LK_%s_E1", w_lk[w_val[W_FMCB] - 1]);
-		snprintf(a, sizeof(a), L("Ahora ese botón abre: %s", "That button now runs: %s"), cnf_get(fmcb_txt[w_fmcb_card()], key, cur, sizeof(cur)) ? cur : "-");
+		snprintf(a, sizeof(a), _("That button now runs: %s"), cnf_get(fmcb_txt[w_fmcb_card()], key, cur, sizeof(cur)) ? cur : "-");
 		gfx_text(&gfx_font_mono, x + 28, y + h - 30, a, LABEL);
 	}
 }

@@ -30,7 +30,7 @@ The toolchain is ps2dev v2.0 with the wolfSSL and libjpeg ports, on Linux or WSL
 
 ```
 ./build.sh            # launcher.elf (objects in build/)
-./build.sh test       # host self-tests + every English UI text has its Portuguese
+./build.sh test       # host self-tests + every UI text translated in po/*.po
 ./build.sh nuld_hash  # the game server's helper
 tools/build_neutrino.sh
 ```
@@ -58,8 +58,9 @@ leaves a **draft** release signed with the `NULD_UPDATE_KEY` secret.
   pair next to `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `docs/themes.md`, and every user wiki page (and Contributing) with its `-es` and
   `-pt` twin. English is the source: a change to it updates the other two in the same PR. Developer notes and pages
   (`docs/sources.md`, `docs/image-quality.md`, this file, skills, agents) are English only.
-- UI text is written as `L("español", "English")`; the Portuguese goes in
-  `src/lang_pt.c`, keyed by the English text (`make test` checks it).
+- UI text is written in English as `_("English")` (`N_("English")` in a static table, `_()` where it is shown). The
+  Spanish and Portuguese go in `po/es.po` and `po/pt_BR.po`; `python3 tools/po.py update` adds new texts to them and
+  regenerates `src/data/lang_tab.h` (`make test` checks both).
 - Settings are read from `config.ini`, created at first boot from the template in `src/config.c`. A new key goes
   in the template with a comment, in the three languages.
 - Keep a change to one topic. Changes go to `master` by PR (protected; squash merge; conversations resolved).
