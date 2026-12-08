@@ -357,7 +357,7 @@ edit(U + "udpfs_fhi.c", "    if (!udpfs_core_is_connected())\n        return 0;\
 # 7. ZSO (LZ4-compressed ISO, OPL / maxcso format) from any FHI device: USB, MX4SIO, HDD exFAT, MMCE, udpfs. zso.c
 #    is NULD's src/zso.c (build_neutrino.sh copies it). The loader reads the image's PVD, layer size and SYSTEM.CNF
 #    through img.c; cdvdman_emu finds the ZSO header on its first read of file 0 (the game) and decompresses every
-#    read of it, one 2048-byte block at a time. Other files (VMC, the ones the game opens) pass through.
+#    read of it, one 2048-byte block at a time (2048-byte ZSO blocks only, as OPL). Other files (VMC, the ones the game opens) pass through.
 L = "ee/loader/src/"
 edit("ee/loader/Makefile", "tomlc17.o iso_cnf.o\n", "tomlc17.o iso_cnf.o img.o zso.o # NULD: ZSO\n")
 IMG = ("int img_open(int fd); // NULD: ZSO (img.c)\n"
@@ -382,19 +382,23 @@ edit(C + "Makefile", "device-fhi.o imports.o", "device-fhi.o zso.o imports.o")
 edit(C + "src/device-fhi.c", '#include "ioplib.h"\n', '#include "ioplib.h"\n#include "zso.h"\n')
 edit(C + "src/device-fhi.c", "static uint32_t iso_lsn = 0;\n",
      "static uint32_t iso_lsn = 0;\n\n"
-     "// NULD: the game as a ZSO (zso.h); its reads come from the read thread and the bounce path, one at a time (sema)\n"
-     "static zso z;\nstatic int is_zso, zso_sema = -1;\n\n"
+     "// NULD: the game as a ZSO (zso.h). Only cdvdman_read_thread reads (cdvdman_read.c, bounce path included)\n"
+     "static zso z;\nstatic int is_zso;\n\n"
      "static int fhi_raw(void *f, uint64_t off, void *buf, unsigned n)\n{\n"
      "    (void)f;\n    return fp_fhi_read(FHI_FID_CDVD, buf, off / 512, n / 512) == (int)(n / 512);\n}\n")
+# ZSO or not is decided from a header actually read: udpfs / MMCE report a size before their link answers, and a
+# failed first read taken as "not a ZSO" would hand the game compressed bytes. iso_lsn is set last: other threads
+# (sceCdSeek, the TOC) take it as the disc size
 edit(C + "src/device-fhi.c", "    iso_lsn = (iso_size + 3) / 4;\n",
-     "    iso_lsn = (iso_size + 3) / 4;\n"
-     "    if (zso_open(&z, fhi_raw, NULL)) { // NULD\n"
-     "        iop_sema_t s = {.initial = 1, .max = 1, .option = 0, .attr = 0};\n"
-     "        zso_sema = CreateSema(&s);\n        is_zso = 1;\n        iso_lsn = z.nblk;\n"
-     "        M_DEBUG(\"ZSO: %u blocks, index shift %d\\n\", (unsigned int)z.nblk, z.shift);\n    }\n")
+     "    uint32_t lsn = (iso_size + 3) / 4;\n"
+     "    for (int i = 0; i < 50 && fp_fhi_read(FHI_FID_CDVD, z.in, 0, 1) != 1; i++) // NULD: up to 5 s\n"
+     "        DelayThread(100 * 1000);\n"
+     "    if (zso_open(&z, fhi_raw, NULL)) {\n"
+     "        is_zso = 1;\n        lsn = z.nblk;\n"
+     "        M_DEBUG(\"ZSO: %u blocks, index shift %d\\n\", (unsigned int)z.nblk, z.shift);\n    }\n"
+     "    iso_lsn = lsn;\n")
 edit(C + "src/device-fhi.c", "    if (fp_fhi_read(fid, buffer, lsn * 4, sectors * 4) != (sectors * 4)) {",
-     "    if (is_zso && fid == FHI_FID_CDVD) { // NULD\n"
-     "        WaitSema(zso_sema);\n        int ok = zso_read(&z, lsn, buffer, sectors * 2048);\n        SignalSema(zso_sema);\n"
-     "        return ok ? SCECdErNO : SCECdErREAD;\n    }\n\n"
+     "    if (is_zso && fid == FHI_FID_CDVD) // NULD\n"
+     "        return zso_read(&z, lsn, buffer, sectors * 2048) ? SCECdErNO : SCECdErREAD;\n\n"
      "    if (fp_fhi_read(fid, buffer, lsn * 4, sectors * 4) != (sectors * 4)) {")
 print("patched")
