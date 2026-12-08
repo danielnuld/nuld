@@ -50,6 +50,11 @@ leaves a **draft** release signed with the `NULD_UPDATE_KEY` secret.
   costs about 3 ms.
 - Threads: loader, icon, cover, disc and render share state through `launcher.h`. Anything written by one thread
   and read by another is `volatile`, and handoffs keep their order (fill the data, then set the flag).
+- The Neutrino fork (`third_party/neutrino-igr/`, `patch_neutrino.py`) uses as little memory as it can. IOP RAM
+  comes first: every byte a module takes is a byte the game loses, and games near the limit break first. Then
+  ee_core's fixed region, which must end before 0x94000. Reuse the caller's buffers before adding static ones, keep
+  tables and windows as small as works, and keep nothing resident that only startup needs. A PR that touches the
+  fork gives the text and .bss size change of each module it rebuilds (`size` on the objects).
 
 ## Conventions
 
