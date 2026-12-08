@@ -481,6 +481,78 @@ msgstr ""
 msgid "Not updated"
 msgstr ""
 
+#: src/settings.c
+msgid "language of the interface and of these comments: es = Spanish (español), en = English, pt = Portuguese (português)"
+msgstr ""
+
+#: src/settings.c
+msgid "tema (theme): torres (prisms of light in a blue night), nuld (black and acid green, v1.2's), cristal, aurora,\nliquid, onda, orbit, techstep, wireframe, neuro, fosforo, papel. Also chosen in the setup panel (START);\nor the name of a folder in nuld/themes (a theme somebody made: docs/themes.md)"
+msgstr ""
+
+#: src/settings.c
+msgid "where to look for PS2 games (DVD and CD folders), comma-separated: usb, hdd, mx4sio, ilink, mmce,\nudpbd, udpfs. hdd = internal exFAT disk, or APA with HD Loader partitions. udpbd uses the fixed IP of [red];\nudpfs, the server below. mx4sio and mmce do not go together. Settings, covers, Neutrino, POPS\nand APPS stay on the USB."
+msgstr ""
+
+#: src/settings.c
+msgid "udpfs: IP of the game server running nuld_catalog (lists the games; covers and achievements keep working).\nEmpty = any udpfs server on the network (Server2PS2...), with the fixed IP of [red], no online covers/achievements"
+msgstr ""
+
+#: src/settings.c
+msgid "si = the PlayStation 2 logo before each game, as with a disc (a few seconds more). A game from another\nregion than the console (PAL on NTSC or the reverse) may not start this way: keep it at no"
+msgstr ""
+
+#: src/settings.c
+msgid "memory card for PS2 games: juego = a virtual card per game (VMC/<serial>.bin on the same\ndevice, created on first play), compartida = one virtual card for all (VMC/NULD.bin), fisica = the one in slot 1.\nEach game can change it with triangle. HD Loader only allows the physical one; an MMCE switches to the game's."
+msgstr ""
+
+#: src/settings.c
+msgid "video mode of the games: nativo, 480p or 1080i (each game can change it with triangle)"
+msgstr ""
+
+#: src/settings.c
+msgid "menu screen: 720p, or 480i for a CRT TV (with 480i the games run native, except the ones you change\nwith triangle). L2+R2 together switches it and saves it here, in case nothing shows"
+msgstr ""
+
+#: src/settings.c
+msgid "volume of the menu sounds, 0-100"
+msgstr ""
+
+#: src/settings.c
+msgid "ip = dhcp, or a fixed IP with its mascara (netmask), puerta (gateway) and dns; dns also works with dhcp (e.g. 1.1.1.1)"
+msgstr ""
+
+#: src/settings.c
+msgid "si = download the missing covers from the internet (github xlenore/ps2-covers), with the cable in"
+msgstr ""
+
+#: src/settings.c
+msgid "si = at boot, with the network cable in, check for a new NULD version (installed with START)"
+msgstr ""
+
+#: src/settings.c
+msgid "RetroAchievements: si = ask the home xeRAbora client whether the game has achievements (with the\nnetwork cable in), no = no achievements at all"
+msgstr ""
+
+#: src/settings.c
+msgid "IP of the client; empty = look for it on the network"
+msgstr ""
+
+#: src/settings.c
+msgid "home Jellyfin server for watching movies (http://IP:8096), with its usuario (user) and clave (password);\nempty = no Jellyfin"
+msgstr ""
+
+#: src/settings.c
+msgid "subtitles (text, not burned in): languages in order of preference (spa, eng, por...), no = no subtitles;\nduring the video, square changes the track"
+msgstr ""
+
+#: src/settings.c
+msgid "from a game (NULD's Neutrino): menu opens the menu over the paused game; reiniciar (restart) and\napagar (power off) act at once. Restart boots the console as when powered on: FMCB starts NULD again if\nits autoboot points to mc?:/BOOT/NULD.ELF (the launcher installs it).\nbuttons: L1 L2 R1 R2 L3 R3 START SELECT ARRIBA ABAJO IZQUIERDA DERECHA TRIANGULO CIRCULO X CUADRADO\n(up down left right triangle circle x square), joined with +; empty = off"
+msgstr ""
+
+#: src/settings.c
+msgid "configuration, read at boot"
+msgstr ""
+
 #: src/sources.c
 msgid "Could not load the hard disk driver"
 msgstr ""

@@ -1,4 +1,5 @@
 #include "wizard.h"
+#include "settings.h"
 #include "config.h"
 #include "saves.h"
 #include "games.h"
@@ -33,14 +34,14 @@ static int w_fmcb_card(void) // the FREEMCB.CNF to edit: the chosen card's, else
 
 void wiz_open(void)
 {
-	const char *o = ini_get(&cfg, "juegos", "origen", "usb"), *ip = ini_get(&cfg, "red", "ip", "dhcp");
+	const char *o = set_get(&cfg, "juegos", "origen"), *ip = set_get(&cfg, "red", "ip");
 	memset(w_val, 0, sizeof(w_val));
 	w_val[W_LANG] = lang, w_val[W_THEME] = theme_id, w_val[W_SRC] = src_mask(o), w_val[W_VIDEO] = 1, w_val[W_CARD] = mcn[0] >= 0 ? 0 : mcn[1] >= 0 ? 1 : -1;
 	if (!w_val[W_SRC]) w_val[W_SRC] = 1u << SRC_USB;
 	w_cur = 0;
 	for (int k = 0; k < 3; k++) {
-		if (!strcasecmp(ini_get(&cfg, "memorycard", "modo", "juego"), w_mcm[k])) w_val[W_MC] = k;
-		if (!strcasecmp(ini_get(&cfg, "video", "modo", "480p"), w_vid[k])) w_val[W_VIDEO] = k;
+		if (!strcasecmp(set_get(&cfg, "memorycard", "modo"), w_mcm[k])) w_val[W_MC] = k;
+		if (!strcasecmp(set_get(&cfg, "video", "modo"), w_vid[k])) w_val[W_VIDEO] = k;
 	}
 	snprintf(w_ip, sizeof(w_ip), "%s", strcasecmp(ip, "dhcp") ? ip : "");
 	w_val[W_NET] = *w_ip != 0;
@@ -56,12 +57,13 @@ static void wiz_save(void) // icon thread
 	char list[64] = ""; // hdd also covers HD Loader disks (src_mask)
 	for (int k = 0; k < W_NCHIP; k++)
 		if (w_val[W_SRC] & 1u << w_chip[k]) snprintf(list + strlen(list), sizeof(list) - strlen(list), "%s%s", *list ? ", " : "", src_key[(int)w_chip[k]]);
-	w_restart = src_mask(list) != src_want || strcasecmp(w_val[W_NET] ? w_ip : "dhcp", ini_get(&cfg, "red", "ip", "dhcp"));
+	w_restart = src_mask(list) != src_want || strcasecmp(w_val[W_NET] ? w_ip : "dhcp", set_get(&cfg, "red", "ip"));
 	ini_set(&cfg, "juegos", "origen", list);
 	ini_set(&cfg, "memorycard", "modo", w_mcm[w_val[W_MC]]);
 	ini_set(&cfg, "video", "modo", w_vid[w_val[W_VIDEO]]);
 	ini_set(&cfg, "red", "ip", w_val[W_NET] ? w_ip : "dhcp");
-	int n = ini_render(config_template[w_val[W_LANG]], &cfg, out, sizeof(out));
+	static char tpl[8192];
+	int n = config_text(w_val[W_LANG], tpl, sizeof(tpl)) > 0 ? ini_render(tpl, &cfg, out, sizeof(out)) : -1;
 	FILE *f = n > 0 ? fopen(CONFIG, "wb") : NULL;
 	int ok = f && fwrite(out, 1, n, f) == (size_t)n;
 	if (f) ok &= fclose(f) == 0;

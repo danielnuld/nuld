@@ -1,4 +1,5 @@
 #include "covers.h"
+#include "settings.h"
 #include "config.h"
 #include "games.h"
 #include "ra.h"
@@ -195,7 +196,7 @@ void art_import(void)
 			int st = 0, body, len;
 			for (int e = 0; e < 2 && st != 200; e++) {
 				snprintf(path, sizeof(path), "/art/%s_COV.%s", name, e ? "jpg" : "png");
-				st = http_get(ini_get(&cfg, "juegos", "servidor", ""), 18290, path, net, max, &body, &len);
+				st = http_get(set_get(&cfg, "juegos", "servidor"), 18290, path, net, max, &body, &len);
 			}
 			if (st == 200) {
 				int ok = cover_store(i, (unsigned char *)net + body, len);
@@ -220,7 +221,7 @@ void art_import(void)
 
 void download_covers(void)
 {
-	if (strcasecmp(ini_get(&cfg, "portadas", "descargar", "si"), "si")) return;
+	if (strcasecmp(set_get(&cfg, "portadas", "descargar"), "si")) return;
 	for (int i = 1; i < ncv; i++) dl_total += wants_cover(i); // not the disc entry: its covers come from the USB
 	if (!dl_total) return;
 	dl_state = 1;

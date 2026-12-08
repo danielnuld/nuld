@@ -7,9 +7,11 @@
 
 static int cmp(const void *key, const void *row) { return strcmp(key, ((const char *const *)row)[LANG_EN]); }
 
-const char *tr(const char *en)
+const char *tr_in(int l, const char *en) // in language l, not the interface's (config.ini's template)
 {
-	if (lang == LANG_EN) return en;
+	if (l == LANG_EN || l < 0 || l >= LANG_N) return en;
 	const char *const *r = bsearch(en, lang_tab, sizeof(lang_tab) / sizeof(lang_tab[0]), sizeof(lang_tab[0]), cmp);
-	return r ? r[lang] : en;
+	return r ? r[l] : en;
 }
+
+const char *tr(const char *en) { return tr_in(lang, en); }

@@ -13,8 +13,9 @@ description: Add or change text the launcher shows on screen, in Spanish, Englis
    `msgid`: update drops the old entry, so carry its translations over. Run update again to regenerate
    `src/data/lang_tab.h`.
 3. For a new `config.ini` key:
-   - add it with its comment to the template in `src/config.c`, in all three languages;
-   - read it with a default, so an older `config.ini` without the key keeps working.
+   - add a row to `settings[]` in `src/settings.c` (its help in English with `N_()`, line breaks as in the file),
+     then translate the help in `po/es.po` and `po/pt_BR.po` like any text, keeping the lines short;
+   - read it with `set_get(&cfg, sec, key)`: the model's default covers an older `config.ini` without the key.
 4. Run `make test`: `tools/po.py check` fails on an untranslated or fuzzy entry, different printf arguments, or
    an out-of-date `lang_tab.h`.
 5. Check the text fits on screen: run it in PCSX2 at 1280x720 with `[ui] idioma = pt`. Long Portuguese and Spanish

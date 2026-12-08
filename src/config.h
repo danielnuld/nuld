@@ -7,7 +7,7 @@ enum { MC_DEFAULT, MC_GAME, MC_SHARED, MC_REAL, MC_N };
 #define vid_label(i) _(vid_labels[i])
 #define gc_names(i) _(gc_name_l[i])
 enum { OPT_VIDEO, OPT_COMPAT, OPT_MC, OPT_GC, OPT_ROWS = OPT_GC + 5 };
-extern const char *const config_template[LANG_N];
+// config.ini's template: config_text() in settings.h
 extern ini cfg, games;
 extern volatile int cfg_volume;
 extern const char *src_why; // the first source that did not come up: load_config, loader, catalog_load (loader)

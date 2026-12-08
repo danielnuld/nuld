@@ -1,4 +1,5 @@
 // NULD launcher (ORBIT until v1.1): loading screen + home screen in the NULD look (the canvas "NULD — identidad",
+#include "settings.h"
 // https://claude.ai/artifact/Nme3Y6XiWdQGTsMA2YbnbS; splash.c is link.elf's). Specs: openspec launcher-ui, cover-art.
 // A loader thread brings up the IOP/USB, reads the memory cards and the games; a cover thread loads the covers on screen
 // (mass0:/covers/<serial>.c16 256x368 + <serial>_s.c16 184x264, tools/covers.py) while the render thread animates;
@@ -70,8 +71,8 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 			fclose(f);
 		}
 		nsrc = 1, src[0].type = strcmp(homedev, "mass0:") ? SRC_MMCE : SRC_USB, strcpy(src[0].root, homedev); // the home
-		udpfs_cat = *ini_get(&cfg, "juegos", "servidor", "") != 0;
-		const char *why = src_init(src_want & ~(1u << src[0].type), ini_get(&cfg, "red", "ip", "dhcp"), NDIR, !udpfs_cat);
+		udpfs_cat = *set_get(&cfg, "juegos", "servidor") != 0;
+		const char *why = src_init(src_want & ~(1u << src[0].type), set_get(&cfg, "red", "ip"), NDIR, !udpfs_cat);
 		if (why && !src_why) src_why = why;
 		load_games();
 	}
@@ -215,7 +216,8 @@ int main(int argc, char *argv[])
 			gfx_crt(crt ^= 1);
 			ini_set(&cfg, "video", "pantalla", crt ? "480i" : "720p");
 			static char out[16384];
-			int len = usb ? ini_render(config_template[lang], &cfg, out, sizeof(out)) : 0;
+			static char tpl[8192];
+			int len = usb && config_text(lang, tpl, sizeof(tpl)) > 0 ? ini_render(tpl, &cfg, out, sizeof(out)) : 0;
 			FILE *cf = len > 0 ? fopen(CONFIG, "wb") : NULL;
 			if (cf) fwrite(out, 1, len, cf), fclose(cf);
 		}
@@ -250,8 +252,8 @@ int main(int argc, char *argv[])
 				if (pressed & PAD_LEFT) wiz_change(-1), play(S_MOVE, 70);
 				if (pressed & PAD_CROSS && wiz == W_SAVE && w_job == 0) w_job = 2, SignalSema(icon_sema), play(S_CONFIRM, 80);
 				if (pressed & (PAD_CIRCLE | PAD_START)) // closed unsaved: the language as config.ini has it
-					wiz = -1, lang = lang_of(ini_get(&cfg, "ui", "idioma", "es")), play(S_PANEL, 70);
-				if (wiz < 0 && theme_id != theme_of(ini_get(&cfg, "ui", "tema", "torres"))) theme_set(theme_of(ini_get(&cfg, "ui", "tema", "torres"))); // and the theme
+					wiz = -1, lang = lang_of(set_get(&cfg, "ui", "idioma")), play(S_PANEL, 70);
+				if (wiz < 0 && theme_id != theme_of(set_get(&cfg, "ui", "tema"))) theme_set(theme_of(set_get(&cfg, "ui", "tema"))); // and the theme
 			}
 		} else if (opt >= 0) { // options panel owns the pad until △/○
 			if (pressed & PAD_DOWN) { if (opt < OPT_ROWS - 1) opt++, play(S_MOVE, 70); else play(S_EDGE, 80); }

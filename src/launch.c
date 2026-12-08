@@ -1,4 +1,5 @@
 #include "launch.h"
+#include "settings.h"
 #include "config.h"
 #include "saves.h"
 #include "games.h"
@@ -30,7 +31,7 @@ static int vmc_ready(int i) // phase 14: the game's virtual card exists, or is c
 		int body, len;
 		vmc_name(i, name, sizeof(name)); // "VMC/<serial>.bin"
 		snprintf(path, sizeof(path), "/vmc/%.*s", (int)strlen(name) - 8, name + 4);
-		int st = net_ready() < 0 ? -1 : http_req("POST", ini_get(&cfg, "juegos", "servidor", ""), 18290, path, buf, sizeof(buf),
+		int st = net_ready() < 0 ? -1 : http_req("POST", set_get(&cfg, "juegos", "servidor"), 18290, path, buf, sizeof(buf),
 		                                       &body, &len);
 		printf("vmc on the server %s: %d\n", path, st);
 		return st == 200 || st == 201;
@@ -78,7 +79,7 @@ static const char *app_fetch(int i, char *file, int n)
 	char *buf = cv[i].size ? malloc(max) : NULL, path[180];
 	if (!buf) return _("Not enough memory to download the app");
 	snprintf(path, sizeof(path), "/app/%s", cv[i].path + 5);
-	st = http_get(ini_get(&cfg, "juegos", "servidor", ""), 18290, path, buf, max, &body, &len);
+	st = http_get(set_get(&cfg, "juegos", "servidor"), 18290, path, buf, max, &body, &len);
 	snprintf(file, n, "%s/%s/red.elf", homedev, home_dir);
 	FILE *f = st == 200 ? fopen(file, "wb") : NULL;
 	int ok = f && fwrite(buf + body, len, 1, f) == 1;
@@ -193,7 +194,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	if (neutrino_igr && igr_off) snprintf(igr[1], sizeof(igr[1]), "-igroff=0x%04x", igr_off), argv[argc++] = igr[1];
 	if (neutrino_lang && neutrino_menu && igr_menu && lang) argv[argc++] = lang == LANG_EN ? "-igrlang=en" : "-igrlang=pt"; // phase 18
 	if (ra) argv[argc++] = "-cfg=ra", argv[argc++] = ra_arg; // phase 16b: the achievements agent and its watch list
-	if (!strcasecmp(ini_get(&cfg, "juegos", "logo", "no"), "si")) argv[argc++] = "-logo"; // Neutrino runs the game through rom0:PS2LOGO
+	if (!strcasecmp(set_get(&cfg, "juegos", "logo"), "si")) argv[argc++] = "-logo"; // Neutrino runs the game through rom0:PS2LOGO
 	// HD Loader needs Neutrino's own load stage (hdlfs; nhddl neutrino.c); so do nuld games, whose network stack is
 	// Neutrino's own (the launcher's lwIP is shut down, phase 17)
 	if (st != SRC_HDL && st != SRC_UDPFS) argv[argc++] = "-qb";

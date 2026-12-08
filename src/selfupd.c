@@ -1,4 +1,5 @@
 #include "selfupd.h"
+#include "settings.h"
 #include "config.h"
 #include "games.h"
 #include "wizard.h"
@@ -12,7 +13,7 @@ static char upd_base[160];
 
 void update_check(void) // loader thread; the network is up for the covers anyway
 {
-	if (strcasecmp(ini_get(&cfg, "actualizaciones", "buscar", "si"), "si") || net_busy || net_ready() < 0) return;
+	if (strcasecmp(set_get(&cfg, "actualizaciones", "buscar"), "si") || net_busy || net_ready() < 0) return;
 	snprintf(upd_base, sizeof(upd_base), "%s", ini_get(&cfg, "actualizaciones", "url", UPD_URL)); // url: tests only
 	int max = 16 << 10, body, len, sbody, slen, st, ss = 0, sig = 0;
 	char *t = malloc(max), *g = malloc(max), url[200];

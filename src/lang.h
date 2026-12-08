@@ -6,5 +6,6 @@
 enum { LANG_ES, LANG_EN, LANG_PT, LANG_N };
 extern int lang;
 const char *tr(const char *en);
+const char *tr_in(int l, const char *en); // in language l
 #define _(en) tr(en)
 #define N_(en) en
