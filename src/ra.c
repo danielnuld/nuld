@@ -60,7 +60,10 @@ int ra_game(int i)
 	}
 	if (have != size) { // first time, or another ISO under the same serial
 		clock_t c0 = clock();
-		int ok = ra_hash(fx_read, &fd, hash, &exe);
+		static zso z;
+		void *ctx;
+		iso_read_fn rd = img_reader(&fd, &z, &ctx);
+		int ok = ra_hash(rd, ctx, hash, &exe);
 		ra_log("ra: %s hashed in %d ms: %s", cv[i].serial, (int)((clock() - c0) * 1000 / CLOCKS_PER_SEC), ok ? hash : "failed");
 		if (!ok) { fileXioClose(fd); return RA_FAIL; }
 		mkdir(RA_DIR, 0777);

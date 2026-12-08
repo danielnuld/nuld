@@ -7,6 +7,18 @@ int fx_read(void *ctx, unsigned lba, void *buf, unsigned n) // 64-bit seek: ISOs
 	return fileXioLseek64(fd, (s64)lba * 2048, FIO_SEEK_SET) >= 0 && fileXioRead(fd, buf, n) == (int)n;
 }
 
+static int fx_raw(void *ctx, uint64_t off, void *buf, unsigned n) // a ZSO's own bytes (its last sector may be short)
+{
+	int fd = *(int *)ctx;
+	return fileXioLseek64(fd, off, FIO_SEEK_SET) >= 0 && fileXioRead(fd, buf, n) > 0;
+}
+
+iso_read_fn img_reader(int *fd, zso *z, void **ctx) // an open ISO or ZSO, read as the ISO (iso.h)
+{
+	if (zso_open(z, fx_raw, fd)) return *ctx = z, zso_read;
+	return *ctx = fd, fx_read;
+}
+
 // VCD (POPStarter): a 1 MB header, then the disc's raw 2352-byte Mode 2 sectors, data 24 bytes in (cue2pops layout;
 // sources.md E). ponytail: Mode 2 assumed; Mode 1 PS1 data tracks would need offset 16
 static int vcd_read(void *ctx, unsigned lba, void *buf, unsigned n)
@@ -20,10 +32,10 @@ static int vcd_read(void *ctx, unsigned lba, void *buf, unsigned n)
 	return 1;
 }
 
-static int has_ext(const char *name, const char *ext)
+static int has_ext(const char *name, const char *ext) // ".iso" takes a ".zso" too (zso.h: the ISO inside)
 {
 	int n = strlen(name), e = strlen(ext);
-	return n > e && !strcasecmp(name + n - e, ext);
+	return n > e && (!strcasecmp(name + n - e, ext) || (!strcmp(ext, ".iso") && !strcasecmp(name + n - e, ".zso")));
 }
 
 int udpfs_cat; // [juegos] servidor set: udpfs games come from its catalog (phase 17), else udpfs is mounted (#10)
@@ -56,7 +68,10 @@ static int scan_dir(int s, int k, int n) // ISOs (k 0 DVD, 1 CD) or VCDs (2 POPS
 		snprintf(cv[n].path, sizeof(cv[n].path), "%s/%s", dirs[k], e->d_name);
 		snprintf(path, sizeof(path), "%s/%s", src[s].root, cv[n].path);
 		int fd = fileXioOpen(path, FIO_O_RDONLY);
-		int ok = fd >= 0 && iso_serial(ps1 ? vcd_read : fx_read, &fd, ps1, raw); // SYSTEM.CNF; the OPL name after
+		static zso z;
+		void *ctx = &fd;
+		iso_read_fn rd = fd < 0 ? NULL : ps1 ? vcd_read : img_reader(&fd, &z, &ctx);
+		int ok = rd && iso_serial(rd, ctx, ps1, raw); // SYSTEM.CNF; the OPL name after
 		if (fd >= 0) fileXioClose(fd);
 		if (!ok) ok = name_serial(e->d_name, raw);
 		done_n++;

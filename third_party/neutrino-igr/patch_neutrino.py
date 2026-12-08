@@ -354,4 +354,47 @@ edit(U + "udpfs_core.c",
      "    /* Build BWRITE_REQ */\n")
 # (fhi_read / fhi_write: no early return when disconnected, the core reconnects)
 edit(U + "udpfs_fhi.c", "    if (!udpfs_core_is_connected())\n        return 0;\n\n", "", count=2)
+# 7. ZSO (LZ4-compressed ISO, OPL / maxcso format) from any FHI device: USB, MX4SIO, HDD exFAT, MMCE, udpfs. zso.c
+#    is NULD's src/zso.c (build_neutrino.sh copies it). The loader reads the image's PVD, layer size and SYSTEM.CNF
+#    through img.c; cdvdman_emu finds the ZSO header on its first read of file 0 (the game) and decompresses every
+#    read of it, one 2048-byte block at a time. Other files (VMC, the ones the game opens) pass through.
+L = "ee/loader/src/"
+edit("ee/loader/Makefile", "tomlc17.o iso_cnf.o\n", "tomlc17.o iso_cnf.o img.o zso.o # NULD: ZSO\n")
+IMG = ("int img_open(int fd); // NULD: ZSO (img.c)\n"
+       "int64_t img_seek(int fd, int64_t off, int whence);\nint img_read(int fd, void *buf, int n);\n")
+edit(L + "main.c", "_off64_t lseek64 (int __filedes, _off64_t __offset, int __whence); // should be defined in unistd.h ???\n",
+     "_off64_t lseek64 (int __filedes, _off64_t __offset, int __whence); // should be defined in unistd.h ???\n" + IMG)
+edit(L + "main.c", "    *out_iso_size = lseek64(fd, 0, SEEK_END);\n",
+     "    if (img_open(fd))\n        printf(\"- ZSO\\n\");\n    *out_iso_size = img_seek(fd, 0, SEEK_END);\n")
+edit(L + "main.c", "    lseek64(fd, 16 * 2048, SEEK_SET);\n    if (read(fd, buffer, sizeof(buffer)) != sizeof(buffer)) {",
+     "    img_seek(fd, 16 * 2048, SEEK_SET);\n    if (img_read(fd, buffer, sizeof(buffer)) != sizeof(buffer)) {")
+edit(L + "main.c", "    lseek64(fd, 16 * 2048 + 80, SEEK_SET);\n    if (read(fd, &layer0_lba_size, sizeof(layer0_lba_size))",
+     "    img_seek(fd, 16 * 2048 + 80, SEEK_SET);\n    if (img_read(fd, &layer0_lba_size, sizeof(layer0_lba_size))")
+edit(L + "main.c", "    lseek64(fd, (uint64_t)layer0_lba_size * 2048, SEEK_SET);\n    if (read(fd, buffer, sizeof(buffer)) == sizeof(buffer)) {",
+     "    img_seek(fd, (uint64_t)layer0_lba_size * 2048, SEEK_SET);\n    if (img_read(fd, buffer, sizeof(buffer)) == sizeof(buffer)) {")
+edit(L + "iso_cnf.c", "_off64_t lseek64(int __filedes, _off64_t __offset, int __whence);\n",
+     "_off64_t lseek64(int __filedes, _off64_t __offset, int __whence);\n" + IMG)
+edit(L + "iso_cnf.c", "lseek64(fd, ", "img_seek(fd, ", count=3)
+edit(L + "iso_cnf.c", "read(fd, ", "img_read(fd, ", count=3)
+edit(L + "iso_cnf.c", "        return fd;\n    }\n", "        return fd;\n    }\n    img_open(fd);\n")
+C = "iop/cdvdman_emu/"
+edit(C + "Makefile", "device-fhi.o imports.o", "device-fhi.o zso.o imports.o")
+edit(C + "src/device-fhi.c", '#include "ioplib.h"\n', '#include "ioplib.h"\n#include "zso.h"\n')
+edit(C + "src/device-fhi.c", "static uint32_t iso_lsn = 0;\n",
+     "static uint32_t iso_lsn = 0;\n\n"
+     "// NULD: the game as a ZSO (zso.h); its reads come from the read thread and the bounce path, one at a time (sema)\n"
+     "static zso z;\nstatic int is_zso, zso_sema = -1;\n\n"
+     "static int fhi_raw(void *f, uint64_t off, void *buf, unsigned n)\n{\n"
+     "    (void)f;\n    return fp_fhi_read(FHI_FID_CDVD, buf, off / 512, n / 512) == (int)(n / 512);\n}\n")
+edit(C + "src/device-fhi.c", "    iso_lsn = (iso_size + 3) / 4;\n",
+     "    iso_lsn = (iso_size + 3) / 4;\n"
+     "    if (zso_open(&z, fhi_raw, NULL)) { // NULD\n"
+     "        iop_sema_t s = {.initial = 1, .max = 1, .option = 0, .attr = 0};\n"
+     "        zso_sema = CreateSema(&s);\n        is_zso = 1;\n        iso_lsn = z.nblk;\n"
+     "        M_DEBUG(\"ZSO: %u blocks, index shift %d\\n\", (unsigned int)z.nblk, z.shift);\n    }\n")
+edit(C + "src/device-fhi.c", "    if (fp_fhi_read(fid, buffer, lsn * 4, sectors * 4) != (sectors * 4)) {",
+     "    if (is_zso && fid == FHI_FID_CDVD) { // NULD\n"
+     "        WaitSema(zso_sema);\n        int ok = zso_read(&z, lsn, buffer, sectors * 2048);\n        SignalSema(zso_sema);\n"
+     "        return ok ? SCECdErNO : SCECdErREAD;\n    }\n\n"
+     "    if (fp_fhi_read(fid, buffer, lsn * 4, sectors * 4) != (sectors * 4)) {")
 print("patched")

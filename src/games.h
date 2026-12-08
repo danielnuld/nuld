@@ -3,7 +3,11 @@
 // network (net_ready) and the SELECT overlay's status
 #include "launcher.h"
 
+#include "iso.h"
+#include "zso.h"
+
 int fx_read(void *ctx, unsigned lba, void *buf, unsigned n);
+iso_read_fn img_reader(int *fd, zso *z, void **ctx); // loader and ra threads: each with its own z
 extern int udpfs_cat;     // loader thread, before load_games
 int on_catalog(int i);
 extern unsigned src_want; // load_config (loader); read by the wizard and the overlay

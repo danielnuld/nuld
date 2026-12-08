@@ -52,7 +52,8 @@ compartilhado.
 ## Início rápido
 
 1. **Copie** o conteúdo do zip da versão para a raiz de uma USB em FAT32 ou exFAT: `launcher.elf` e `neutrino/`.
-   Coloque seus ISOs de PS2 em `DVD/` (e os jogos de CD em `CD/`).
+   Coloque seus ISOs de PS2 em `DVD/` (e os jogos de CD em `CD/`). Arquivos ZSO (`maxcso --format=zso`) também
+   servem e ocupam menos espaço.
 2. **Abra** `mass0:/launcher.elf` pelo uLaunchELF ou pelo FreeMcBoot (por exemplo, como inicialização automática do
    FMCB).
 3. **Configure**: a primeira inicialização abre o assistente de configuração (START o abre de novo): idioma, origens

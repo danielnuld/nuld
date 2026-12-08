@@ -44,7 +44,8 @@ Called ORBIT until v1.1. Upgrading keeps everything: the first boot moves `orbit
 ## Quick start
 
 1. **Copy** the release zip's contents to the root of a FAT32 or exFAT USB drive: `launcher.elf` and `neutrino/`.
-   Put your PS2 ISOs in `DVD/` (and CD games in `CD/`).
+   Put your PS2 ISOs in `DVD/` (and CD games in `CD/`). ZSO files (`maxcso --format=zso`) work too, and take less
+   space.
 2. **Start** `mass0:/launcher.elf` from uLaunchELF or FreeMcBoot (for example as FMCB's autoboot).
 3. **Set up**: the first boot opens the setup wizard (START reopens it): language, game sources, memory card,
    video, network, the memory card for `BOOT/NULD.ELF` and how FreeMcBoot 1.966 starts it (autoboot, a button or
