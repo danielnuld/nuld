@@ -228,6 +228,7 @@ int main(int argc, char *argv[])
 			disc_new = 0;
 		}
 		refilter();
+		if (!nord && filter != F_ALL) filter = F_ALL, refilter(); // the last favourite went: back to all
 		if (nord && pos[sel] < 0) sel = order[0]; // e.g. the disc changed kind under a PS1 filter
 		if (stub_new) stub_new = 0, toast = 240, toast_msg = _("Boot stub installed on the memory card: BOOT/NULD.ELF");
 		static char upd_msg[96];
@@ -254,20 +255,20 @@ int main(int argc, char *argv[])
 				if (wiz < 0 && theme_id != theme_of(ini_get(&cfg, "ui", "tema", "torres"))) theme_set(theme_of(ini_get(&cfg, "ui", "tema", "torres"))); // and the theme
 			}
 		} else if (opt >= 0) { // options panel owns the pad until △/○
-			if (pressed & PAD_DOWN) { if (opt < OPT_ROWS - 1) opt++, play(S_MOVE, 70); else play(S_EDGE, 80); }
+			if (pressed & PAD_DOWN) { if (opt < opt_rows(sel) - 1) opt++, play(S_MOVE, 70); else play(S_EDGE, 80); }
 			if (pressed & PAD_UP) { if (opt > 0) opt--, play(S_MOVE, 70); else play(S_EDGE, 80); }
 			if (pressed & (PAD_RIGHT | PAD_CROSS)) opt_change(sel, opt, 1), play(S_MOVE, 70);
 			if (pressed & PAD_LEFT) opt_change(sel, opt, -1), play(S_MOVE, 70);
 			if (pressed & (PAD_TRIANGLE | PAD_CIRCLE)) {
 				play(S_PANEL, 70);
 				opt = -1;
-				if (game_mc(sel) != opt_mc) { // another memory card: list it again (phase 14)
+				if (cv[sel].kind == K_PS2 && game_mc(sel) != opt_mc) { // another memory card: list it again (phase 14)
 					if (vmc_state[sel] == 2) free(vdir[sel]), vdir[sel] = NULL, vmc_state[sel] = 0; // 1: in flight, ponytail
 					if (gicon_state[sel] == 2) gicon_state[sel] = 0, gicon[sel] = NULL; // ponytail: the old icon leaks
 				}
 				if (usb && !ini_save(&games, GAMES_INI, _("; NULD - per-game options (triangle menu)\n"
 				                     "; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n"
-				                     "; mc = juego | compartida | fisica\n")))
+				                     "; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n")))
 					toast = 180, toast_msg = _("Could not save the options to the USB");
 			}
 		} else if (ach_row >= 0) { // Logros panel owns the pad until ○/△ (phase 16)
@@ -322,7 +323,7 @@ int main(int argc, char *argv[])
 			}
 			if (pressed & PAD_SELECT) overlay ^= 1, play(S_PANEL, 70);
 			if (pressed & PAD_START && usb) wiz_open(), play(S_PANEL, 70); // setup wizard (#15)
-			if (pressed & PAD_TRIANGLE && ncv && cv[sel].kind == K_PS2) opt = 0, opt_mc = game_mc(sel), play(S_PANEL, 70);
+			if (pressed & PAD_TRIANGLE && ncv && cv[sel].kind != K_DISC) opt = 0, opt_mc = game_mc(sel), play(S_PANEL, 70);
 			if (pressed & PAD_CROSS && ncv) {
 				const char *why = launch_problem(sel);
 				play(why ? S_EDGE : S_CONFIRM, 85);

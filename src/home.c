@@ -178,12 +178,12 @@ static void fit(const gfx_font *f, const char *s, int max_w, char *out, int n) /
 static void options_panel(int i, int row) // △ menu: the game's Neutrino options
 {
 	char a[96];
-	int x = 300, y = 130, w = 680, h = 70 + 3 * 46 + 34 + 5 * 46 + 16;
+	int rows = opt_rows(i), x = 300, y = 130, w = 680, h = rows > 1 ? 70 + 4 * 46 + 34 + 5 * 46 + 16 : 70 + 46 + 16;
 	fit(&gfx_font_ui, cv[i].title, w - 220, a, sizeof(a));
 	panel(x, y, w, h, UI_GEAR_18, a);
 	gfx_text(&gfx_font_mono, x + w - 24 - gfx_text_width(&gfx_font_mono, cv[i].serial), y + 24, cv[i].serial, TEXT2);
 	int ry = y + 70;
-	for (int r = 0; r < OPT_ROWS; r++) {
+	for (int r = 0; r < rows; r++) {
 		if (r == OPT_GC) { // section label
 			gfx_tracking(3);
 			gfx_text(&gfx_font_mono, x + 28, ry + 8, _("COMPATIBILITY MODES (NEUTRINO -GC)"), LABEL);
@@ -191,7 +191,7 @@ static void options_panel(int i, int row) // △ menu: the game's Neutrino optio
 			ry += 34;
 		}
 		if (r == row) sel_row(x + 12, ry, w - 24, 40);
-		const char *label = r == OPT_VIDEO ? _("Video") : r == OPT_COMPAT ? _("Video compatibility") :
+		const char *label = r == OPT_FAV ? _("Favorite") : r == OPT_VIDEO ? _("Video") : r == OPT_COMPAT ? _("Video compatibility") :
 		                    r == OPT_MC ? "Memory card" : gc_names(r - OPT_GC);
 		gfx_text(&gfx_font_ui, x + 28, ry + 8, label, r == row ? TEXT : TEXT2);
 		opt_value(i, r, a, sizeof(a));
@@ -310,6 +310,7 @@ void home(int sel, float s, float k, int toast, int opt, const char *overlay, fl
 		const char *src_txt = cv[sel].kind == K_DISC ? _("DRIVE") : st == SRC_HDL ? "HDL" : src_label[st];
 		x = tag(x, src_txt, cv[sel].kind == K_DISC ? UI_DVD_18 : src_icon[st], ACID, ACID, 0); // the source: acid
 		if (cv[sel].kind == K_PS2) x = tag(x, vid_label(game_video(sel)), UI_CHIP_18, EDGE, TEXT, 0); // what Neutrino forces
+		if (game_fav(sel)) x = tag(x, "FAV", -1, ACID, ACID, 1);
 		if (ra_game_ok(sel)) { // achievements tag (phase 16): "LOGROS" with a spinner while asking, none without a set
 			if (!ra_state[sel] && ra_sema >= 0) ra_want = sel, SignalSema(ra_sema); // coalesced: max_count 1
 			int st = ra_state[sel];
@@ -368,7 +369,7 @@ void home(int sel, float s, float k, int toast, int opt, const char *overlay, fl
 	} else if (ncv) { // "Datos" (not "Datos técnicos"): the filters need the room on the left
 		int logros = ra_game_ok(sel) && ra_state[sel] == RA_SET; // phase 16: its hint takes the room of "Datos" (still on SELECT)
 		int x = hint(logros ? GFX_W - 64 : hint(GFX_W - 64, -1, "SELECT", _("Data")), UI_SQUARE_14, NULL, _("View"));
-		if (cv[sel].kind == K_PS2) x = hint(x, UI_TRIANGLE_14, NULL, _("Options")); // Neutrino options only
+		if (cv[sel].kind != K_DISC) x = hint(x, UI_TRIANGLE_14, NULL, _("Options")); // favourite; PS2: Neutrino's too
 		if (logros) x = hint(x, UI_CIRCLE_14, NULL, _("Achievements"));
 		hint(x, UI_CROSS_14, NULL, _("Play"));
 	} else hint(GFX_W - 64, -1, "SELECT", _("Data"));

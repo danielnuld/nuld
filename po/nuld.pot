@@ -50,11 +50,7 @@ msgid "Physical (slot 1)"
 msgstr ""
 
 #: src/config.c
-msgid "Default (%s)"
-msgstr ""
-
-#: src/config.c
-msgid "Physical (HD Loader)"
+msgid "Yes"
 msgstr ""
 
 #: src/config.c
@@ -62,7 +58,11 @@ msgid "No"
 msgstr ""
 
 #: src/config.c
-msgid "Yes"
+msgid "Default (%s)"
+msgstr ""
+
+#: src/config.c
+msgid "Physical (HD Loader)"
 msgstr ""
 
 #: src/disc.c src/games.c
@@ -147,6 +147,10 @@ msgstr ""
 
 #: src/home.c
 msgid "COMPATIBILITY MODES (NEUTRINO -GC)"
+msgstr ""
+
+#: src/home.c
+msgid "Favorite"
 msgstr ""
 
 #: src/home.c src/wizard.c
@@ -374,7 +378,7 @@ msgid "Setup saved"
 msgstr ""
 
 #: src/launcher.c
-msgid "; NULD - per-game options (triangle menu)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n; mc = juego | compartida | fisica\n"
+msgid "; NULD - per-game options (triangle menu)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n"
 msgstr ""
 
 #: src/launcher.c

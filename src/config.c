@@ -230,6 +230,9 @@ int game_mc(int i) // effective memory card mode (phase 14); HD Loader games onl
 	if (!m) m = mc_index(ini_get(&cfg, "memorycard", "modo", "juego"));
 	return m ? m : MC_GAME;
 }
+const char *game_key(int i) { return *cv[i].serial ? cv[i].serial : cv[i].title; } // ini_set cuts it to INI_SEC
+int game_fav(int i) { return cv[i].kind != K_DISC && !strcasecmp(ini_get(&games, game_key(i), "favorito", ""), "si"); }
+int opt_rows(int i) { return cv[i].kind == K_PS2 ? OPT_ROWS : 1; }
 int game_compat(int i) { return atoi(ini_get(&games, cv[i].serial, "compat", "0")) & 3; }
 int game_gc(int i, int k) { return strchr(ini_get(&games, cv[i].serial, "gc", ""), gc_modes[k]) != NULL; }
 
@@ -237,7 +240,8 @@ void opt_change(int i, int row, int dir)
 {
 	const char *s = cv[i].serial;
 	char v[8];
-	if (row == OPT_VIDEO) ini_set(&games, s, "video", vid_key[(game_vid(i) + dir + 4) % 4]); // NULL = default
+	if (row == OPT_FAV) ini_set(&games, game_key(i), "favorito", game_fav(i) ? NULL : "si");
+	else if (row == OPT_VIDEO) ini_set(&games, s, "video", vid_key[(game_vid(i) + dir + 4) % 4]); // NULL = default
 	else if (row == OPT_MC) {
 		if (src[(int)cv[i].src].type != SRC_HDL) ini_set(&games, s, "mc", mc_key[(game_mcv(i) + dir + MC_N) % MC_N]);
 	}
@@ -256,7 +260,8 @@ void opt_change(int i, int row, int dir)
 
 void opt_value(int i, int row, char *out, int n)
 {
-	if (row == OPT_VIDEO) {
+	if (row == OPT_FAV) snprintf(out, n, "%s", game_fav(i) ? _("Yes") : _("No"));
+	else if (row == OPT_VIDEO) {
 		int v = game_vid(i);
 		if (v) snprintf(out, n, "%s", vid_label(v));
 		else snprintf(out, n, _("Default (%s)"), vid_label(game_video(i)));
