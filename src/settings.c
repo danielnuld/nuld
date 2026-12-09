@@ -127,6 +127,11 @@ int main(void)
 		}
 		for (char *p = t; *p; p += strcspn(p, "\n") + 1) assert(strcspn(p, "\n") <= 128); // comment lines stay short
 	}
+	for (int sec = 0; sec < SET_N; sec++) { // the setup panel's tab holds 6 rows (plus its own 2 in MEMORY CARD, SYSTEM)
+		int k = 0;
+		for (int i = 0; i < settings_n; i++) k += settings[i].section == sec;
+		assert(k <= 6 - 2 * (sec == SET_CARDS || sec == SET_UPDATES));
+	}
 	assert(!strncmp(t, "; NULD - configura", 18)); // the language line load_config reads
 	assert(config_text(1, t, 100) == -1);           // too small: refused, not cut
 	static ini e;

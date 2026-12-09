@@ -212,7 +212,7 @@ int main(int argc, char *argv[])
 		unsigned b = pad_buttons(), pressed = b & ~prev;
 		prev = b;
 		frame_n++;
-		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2)) { // blind: 720p <-> 480i
+		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2) && w_job != 2) { // not mid-save: both write config.ini // blind: 720p <-> 480i
 			gfx_crt(crt ^= 1);
 			ini_set(&cfg, "video", "pantalla", crt ? "480i" : "720p");
 			if (wiz >= 0) ini_set(&w_cfg, "video", "pantalla", crt ? "480i" : "720p"); // or the panel's save undoes it

@@ -9,13 +9,13 @@
 ini cfg, games;
 volatile int cfg_volume = 100;
 const char *src_why; // the first source that did not come up (toast after the splash)
-int ra_on;           // [logros] activos (phase 16)
+volatile int ra_on;  // [logros] activos (phase 16); the setup panel's save (icon thread) rewrites it
 int lang;                   // [ui] idioma: LANG_ES / EN / PT (phase 18, lang.h)
 const char *const lang_key[LANG_N] = {"es", "en", "pt"};
 int lang_of(const char *s) { return !strcasecmp(s, "en") ? LANG_EN : !strcasecmp(s, "pt") ? LANG_PT : LANG_ES; }
 int w_first;         // no config.ini at boot: the setup wizard opens by itself (#15)
 int crt;             // [video] pantalla = 480i: menu in 480i / 576i, games native by default
-unsigned igr_exit, igr_off, igr_menu; // libpad masks from config.ini [igr]; 0 = off
+volatile unsigned igr_exit, igr_off, igr_menu; // libpad masks from config.ini [igr]; 0 = off; also the panel's save
 
 void load_config(void) // loader thread, before the splash sound
 {

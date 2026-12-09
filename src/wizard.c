@@ -7,6 +7,7 @@
 #include "home.h"
 #include "sound.h"
 #include "combo.h"
+#include "ra.h"
 
 // ---- setup panel (#15, roadmap v1.4): one tab per section of the settings model (settings.c), L1 / R1 between them;
 // every config.ini key is a row. The panel edits a copy of cfg (w_cfg) and START saves it; the memory card rows
@@ -24,7 +25,7 @@ static const char *const w_lk[] = {"Auto", "R1", "L1", "R2", "L2", N_("Triangle"
 int wiz = -1;               // the selected row of the tab, -1 closed
 ini w_cfg;                  // render thread while open; the icon thread reads it to save
 static int w_tab, w_row[12], w_n; // the tab's rows: >= 0 an index of settings[], < 0 R_*
-static int w_cur, w_card, w_card0, w_fmcb; // the source checkbox under the cursor; the card for the stub (and at open); FreeMcBoot's choice
+static int w_cur, w_card, w_card0, w_fmcb, w_lang0; // the source checkbox under the cursor; the stub's card (and at open); FMCB's choice; lang at open
 volatile int w_job, w_done;       // for the icon thread (libmc): 1 read the FMCB configs, 2 save; w_done when over
 static char *fmcb_txt[2];         // each card's FREEMCB.CNF with FMCB_ROOM bytes to grow, NULL if none
 static int fmcb_len[2];
@@ -47,7 +48,7 @@ static void w_tab_set(int t)
 {
 	w_tab = t, w_n = 0, wiz = 0, w_cur = 0;
 	if (t == SET_UPDATES && upd_avail) w_row[w_n++] = R_UPD;
-	for (int i = 0; i < settings_n; i++)
+	for (int i = 0; i < settings_n && w_n < 9; i++) // the layout holds 6 (settings selftest), w_row 12
 		if (settings[i].section == t) w_row[w_n++] = i;
 	if (t == SET_CARDS) w_row[w_n++] = R_CARD, w_row[w_n++] = R_FMCB;
 	if (t == SET_UPDATES) w_row[w_n++] = R_VER;
@@ -55,7 +56,7 @@ static void w_tab_set(int t)
 
 void wiz_open(void)
 {
-	w_cfg = cfg;
+	w_cfg = cfg, w_lang0 = lang;
 	const char *ip = set_get(&cfg, "red", "ip");
 	snprintf(w_ip, sizeof(w_ip), "%s", strcasecmp(ip, "dhcp") ? ip : "");
 	w_card0 = w_card = mcn[0] >= 0 ? 0 : mcn[1] >= 0 ? 1 : -1, w_fmcb = 0;
@@ -73,7 +74,9 @@ static void wiz_save(void) // icon thread
 		char v[INI_VAL];
 		snprintf(v, sizeof(v), "%s", set_get(&w_cfg, s->sec, s->key));
 		if (!strcmp(v, set_get(&cfg, s->sec, s->key))) continue;
-		w_restart |= is(s, "juegos", "origen") || is(s, "juegos", "servidor") || !strcmp(s->sec, "red"); // read at boot
+		// read at boot: the sources (a mask: "usb,hdd" = "usb, hdd"), the network, and the achievements worker if it is off
+		w_restart |= is(s, "juegos", "origen") ? src_mask(v) != src_want : is(s, "juegos", "servidor") || !strcmp(s->sec, "red") ||
+		             (is(s, "logros", "activos") && ra_sema < 0 && !strcasecmp(v, "si"));
 		ini_set(&cfg, s->sec, s->key, v);
 	}
 	int vol = atoi(set_get(&cfg, "sonido", "volumen")); // what applies at once (load_config's)
@@ -232,9 +235,10 @@ void wiz_input(unsigned pressed) // render thread, while open and not saving
 	else if (pressed & PAD_CROSS && k == R_UPD) { if (w_job == 0) w_job = 3, SignalSema(icon_sema), play(S_CONFIRM, 80); }
 	else if (pressed & (PAD_RIGHT | PAD_CROSS)) play(wiz_change(1) ? S_MOVE : S_EDGE, 70);
 	else if (pressed & PAD_LEFT) play(wiz_change(-1) ? S_MOVE : S_EDGE, 70);
-	else if (pressed & PAD_START && w_job == 0) w_job = 2, SignalSema(icon_sema), play(S_CONFIRM, 80);
+	else if (pressed & PAD_START && w_job) play(S_EDGE, 80); // still reading the memory cards
+	else if (pressed & PAD_START) w_job = 2, SignalSema(icon_sema), play(S_CONFIRM, 80);
 	else if (pressed & PAD_CIRCLE) { // closed unsaved: the language and the theme as config.ini has them
-		wiz = -1, lang = lang_of(set_get(&cfg, "ui", "idioma")), play(S_PANEL, 70);
+		wiz = -1, lang = w_lang0, play(S_PANEL, 70);
 		if (theme_id != theme_of(set_get(&cfg, "ui", "tema"))) theme_set(theme_of(set_get(&cfg, "ui", "tema")));
 	}
 }
@@ -340,7 +344,12 @@ void wiz_panel(void) // design: the claude.ai canvas of roadmap v1.5-1 (TV board
 	}
 	if (help) {
 		static char lines[6][128];
-		int n = wrap(_(help), w - 56, lines, 6), hy = y + h - 20 - n * 20;
+		static const char *last;
+		static int n, last_lang = -1, last_fmcb = -1;
+		int key = w_fmcb * 4 + w_card + 1; // the FMCB line changes with these
+		if (help != last || lang != last_lang || key != last_fmcb) // wrapped once, not every frame
+			n = wrap(_(help), w - 56, lines, 6), last = help, last_lang = lang, last_fmcb = key;
+		int hy = y + h - 20 - n * 20;
 		gfx_rect(x + 24, hy - 12, w - 48, 1, ROW);
 		for (int i = 0; i < n; i++) gfx_text(&gfx_font_mono, x + 28, hy + i * 20, lines[i], LABEL);
 	}
