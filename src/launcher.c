@@ -215,6 +215,7 @@ int main(int argc, char *argv[])
 		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2)) { // blind: 720p <-> 480i
 			gfx_crt(crt ^= 1);
 			ini_set(&cfg, "video", "pantalla", crt ? "480i" : "720p");
+			if (wiz >= 0) ini_set(&w_cfg, "video", "pantalla", crt ? "480i" : "720p"); // or the panel's save undoes it
 			static char out[16384];
 			static char tpl[8192];
 			int len = usb && config_text(lang, tpl, sizeof(tpl)) > 0 ? ini_render(tpl, &cfg, out, sizeof(out)) : 0;
@@ -237,24 +238,15 @@ int main(int argc, char *argv[])
 			snprintf(upd_msg, sizeof(upd_msg), _("NULD %s available: START to update"), upd.version);
 		static int ra_told; // phase 16: once per boot
 		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") : _("Achievements: no server");
-		if (w_first && usb && booted) w_first = 0, wiz_open(), play(S_PANEL, 70); // first boot (#15)
+		if (w_first && usb && booted) wiz_open(), w_first = 0, play(S_PANEL, 70); // first boot (#15)
 		if (wiz >= 0) { // setup wizard owns the pad until ○ / Save (#15)
 			if (w_done == 2) { // saved: NULD starts again only if the sources or the network changed
+				int c = !strcasecmp(set_get(&cfg, "video", "pantalla"), "480i"); // the menu screen applies at once
+				if (c != crt) gfx_crt(crt = c);
 				if (w_quiet) wiz = -1, toast = 180, toast_msg = _("Setup saved");
 				else if (pressed & PAD_CROSS) { if (w_restart) restart_self(); else wiz = -1, play(S_PANEL, 70); }
 			}
-			else if (w_job != 2) {
-				if (pressed & PAD_DOWN) { if (wiz < W_ROWS - 1) wiz++, play(S_MOVE, 70); else play(S_EDGE, 80); }
-				if (pressed & PAD_UP) { if (wiz > (upd_avail ? W_UPD : W_LANG)) wiz--, play(S_MOVE, 70); else play(S_EDGE, 80); }
-				if (pressed & PAD_CROSS && wiz == W_SRC) play(wiz_toggle() ? S_MOVE : S_EDGE, 70);
-				else if (pressed & PAD_CROSS && wiz == W_UPD && w_job == 0) w_job = 3, SignalSema(icon_sema), play(S_CONFIRM, 80);
-				else if (pressed & PAD_RIGHT || (pressed & PAD_CROSS && wiz != W_SAVE)) wiz_change(1), play(S_MOVE, 70);
-				if (pressed & PAD_LEFT) wiz_change(-1), play(S_MOVE, 70);
-				if (pressed & PAD_CROSS && wiz == W_SAVE && w_job == 0) w_job = 2, SignalSema(icon_sema), play(S_CONFIRM, 80);
-				if (pressed & (PAD_CIRCLE | PAD_START)) // closed unsaved: the language as config.ini has it
-					wiz = -1, lang = lang_of(set_get(&cfg, "ui", "idioma")), play(S_PANEL, 70);
-				if (wiz < 0 && theme_id != theme_of(set_get(&cfg, "ui", "tema"))) theme_set(theme_of(set_get(&cfg, "ui", "tema"))); // and the theme
-			}
+			else if (w_job != 2) wiz_input(pressed);
 		} else if (opt >= 0) { // options panel owns the pad until △/○
 			if (pressed & PAD_DOWN) { if (opt < OPT_ROWS - 1) opt++, play(S_MOVE, 70); else play(S_EDGE, 80); }
 			if (pressed & PAD_UP) { if (opt > 0) opt--, play(S_MOVE, 70); else play(S_EDGE, 80); }

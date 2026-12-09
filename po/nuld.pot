@@ -57,11 +57,11 @@ msgstr ""
 msgid "Physical (HD Loader)"
 msgstr ""
 
-#: src/config.c
+#: src/config.c src/wizard.c
 msgid "No"
 msgstr ""
 
-#: src/config.c
+#: src/config.c src/wizard.c
 msgid "Yes"
 msgstr ""
 
@@ -149,7 +149,7 @@ msgstr ""
 msgid "COMPATIBILITY MODES (NEUTRINO -GC)"
 msgstr ""
 
-#: src/home.c src/wizard.c
+#: src/home.c
 msgid "Video"
 msgstr ""
 
@@ -181,8 +181,12 @@ msgstr ""
 msgid "ACHIEVEMENTS %d"
 msgstr ""
 
-#: src/home.c
+#: src/home.c src/wizard.c
 msgid "ACHIEVEMENTS"
+msgstr ""
+
+#: src/home.c
+msgid "Save"
 msgstr ""
 
 #: src/home.c
@@ -191,10 +195,6 @@ msgstr ""
 
 #: src/home.c
 msgid "Change"
-msgstr ""
-
-#: src/home.c src/wizard.c
-msgid "Save"
 msgstr ""
 
 #: src/home.c
@@ -482,7 +482,15 @@ msgid "Not updated"
 msgstr ""
 
 #: src/settings.c
+msgid "Language"
+msgstr ""
+
+#: src/settings.c
 msgid "language of the interface and of these comments: es = Spanish (español), en = English, pt = Portuguese (português)"
+msgstr ""
+
+#: src/settings.c
+msgid "Theme"
 msgstr ""
 
 #: src/settings.c
@@ -490,7 +498,15 @@ msgid "tema (theme): torres (prisms of light in a blue night), nuld (black and a
 msgstr ""
 
 #: src/settings.c
+msgid "Games from"
+msgstr ""
+
+#: src/settings.c
 msgid "where to look for PS2 games (DVD and CD folders), comma-separated: usb, hdd, mx4sio, ilink, mmce,\nudpbd, udpfs. hdd = internal exFAT disk, or APA with HD Loader partitions. udpbd uses the fixed IP of [red];\nudpfs, the server below. mx4sio and mmce do not go together. Settings, covers, Neutrino, POPS\nand APPS stay on the USB."
+msgstr ""
+
+#: src/settings.c
+msgid "Game server"
 msgstr ""
 
 #: src/settings.c
@@ -498,7 +514,15 @@ msgid "udpfs: IP of the game server running nuld_catalog (lists the games; cover
 msgstr ""
 
 #: src/settings.c
+msgid "PS2 logo"
+msgstr ""
+
+#: src/settings.c
 msgid "si = the PlayStation 2 logo before each game, as with a disc (a few seconds more). A game from another\nregion than the console (PAL on NTSC or the reverse) may not start this way: keep it at no"
+msgstr ""
+
+#: src/settings.c
+msgid "Memory card"
 msgstr ""
 
 #: src/settings.c
@@ -506,7 +530,15 @@ msgid "memory card for PS2 games: juego = a virtual card per game (VMC/<serial>.
 msgstr ""
 
 #: src/settings.c
+msgid "Games' video"
+msgstr ""
+
+#: src/settings.c
 msgid "video mode of the games: nativo, 480p or 1080i (each game can change it with triangle)"
+msgstr ""
+
+#: src/settings.c
+msgid "Menu screen"
 msgstr ""
 
 #: src/settings.c
@@ -514,7 +546,15 @@ msgid "menu screen: 720p, or 480i for a CRT TV (with 480i the games run native, 
 msgstr ""
 
 #: src/settings.c
+msgid "Volume"
+msgstr ""
+
+#: src/settings.c
 msgid "volume of the menu sounds, 0-100"
+msgstr ""
+
+#: src/settings.c
+msgid "IP address"
 msgstr ""
 
 #: src/settings.c
@@ -522,7 +562,23 @@ msgid "ip = dhcp, or a fixed IP with its mascara (netmask), puerta (gateway) and
 msgstr ""
 
 #: src/settings.c
+msgid "Netmask"
+msgstr ""
+
+#: src/settings.c
+msgid "Gateway"
+msgstr ""
+
+#: src/settings.c
+msgid "Download covers"
+msgstr ""
+
+#: src/settings.c
 msgid "si = download the missing covers from the internet (github xlenore/ps2-covers), with the cable in"
+msgstr ""
+
+#: src/settings.c
+msgid "Check for updates"
 msgstr ""
 
 #: src/settings.c
@@ -534,7 +590,15 @@ msgid "RetroAchievements: si = ask the home xeRAbora client whether the game has
 msgstr ""
 
 #: src/settings.c
+msgid "Achievements client"
+msgstr ""
+
+#: src/settings.c
 msgid "IP of the client; empty = look for it on the network"
+msgstr ""
+
+#: src/settings.c
+msgid "Server"
 msgstr ""
 
 #: src/settings.c
@@ -542,11 +606,35 @@ msgid "home Jellyfin server for watching movies (http://IP:8096), with its usuar
 msgstr ""
 
 #: src/settings.c
+msgid "User"
+msgstr ""
+
+#: src/settings.c
+msgid "Password"
+msgstr ""
+
+#: src/settings.c
+msgid "Subtitles"
+msgstr ""
+
+#: src/settings.c
 msgid "subtitles (text, not burned in): languages in order of preference (spa, eng, por...), no = no subtitles;\nduring the video, square changes the track"
 msgstr ""
 
 #: src/settings.c
+msgid "In-game menu"
+msgstr ""
+
+#: src/settings.c
 msgid "from a game (NULD's Neutrino): menu opens the menu over the paused game; reiniciar (restart) and\napagar (power off) act at once. Restart boots the console as when powered on: FMCB starts NULD again if\nits autoboot points to mc?:/BOOT/NULD.ELF (the launcher installs it).\nbuttons: L1 L2 R1 R2 L3 R3 START SELECT ARRIBA ABAJO IZQUIERDA DERECHA TRIANGULO CIRCULO X CUADRADO\n(up down left right triangle circle x square), joined with +; empty = off"
+msgstr ""
+
+#: src/settings.c
+msgid "Restart from a game"
+msgstr ""
+
+#: src/settings.c
+msgid "Power off from a game"
 msgstr ""
 
 #: src/settings.c
@@ -630,6 +718,22 @@ msgid "ALL"
 msgstr ""
 
 #: src/wizard.c
+msgid "GAMES"
+msgstr ""
+
+#: src/wizard.c
+msgid "DISPLAY"
+msgstr ""
+
+#: src/wizard.c
+msgid "NETWORK"
+msgstr ""
+
+#: src/wizard.c
+msgid "SYSTEM"
+msgstr ""
+
+#: src/wizard.c
 msgid "Triangle"
 msgstr ""
 
@@ -694,6 +798,10 @@ msgid "NULD setup"
 msgstr ""
 
 #: src/wizard.c
+msgid "Saving..."
+msgstr ""
+
+#: src/wizard.c
 msgid "X: restart NULD"
 msgstr ""
 
@@ -702,23 +810,11 @@ msgid "X: close"
 msgstr ""
 
 #: src/wizard.c
-msgid "Language"
-msgstr ""
-
-#: src/wizard.c
-msgid "Theme"
-msgstr ""
-
-#: src/wizard.c
-msgid "Games from"
-msgstr ""
-
-#: src/wizard.c
-msgid "Network"
-msgstr ""
-
-#: src/wizard.c
 msgid "Boot stub on"
+msgstr ""
+
+#: src/wizard.c
+msgid "Version"
 msgstr ""
 
 #: src/wizard.c

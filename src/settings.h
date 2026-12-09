@@ -4,12 +4,13 @@
 // default from it, and the setup panel (and later the web config) lists it.
 #include "ini.h"
 
-enum { SET_GAMES, SET_DISPLAY, SET_NETWORK, SET_CARDS, SET_ACH, SET_UPDATES, SET_N }; // the panel's sections
+enum { SET_GAMES, SET_DISPLAY, SET_NETWORK, SET_JELLYFIN, SET_CARDS, SET_ACH, SET_UPDATES, SET_N }; // the panel's tabs
 typedef struct {
 	const char *sec, *key, *def; // def: English template's; ldef[lang] instead when set (idioma, subtitulos)
 	const char *vals;            // "a|b|c" one of, "a,b,c" a list of, "0-100" a number; NULL free text
 	int section;                 // SET_*
 	const char *ldef[3];
+	const char *label;           // the setup panel's row, N_()
 	const char *help;            // English, N_(); NULL: the previous key's help covers it. Lines of the file's comment
 } setting;
 extern const setting settings[];
