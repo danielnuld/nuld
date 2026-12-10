@@ -19,8 +19,8 @@ compartilhado.
 
 ## Recursos
 
-- **Três vistas** da sua biblioteca (carrossel, grade, lista) a 60 quadros por segundo, com filtros (Tudo, PS2, PS1,
-  Apps) e uma tela de abertura animada. Medido no console: um quadro mediano leva menos de 5 ms dos 16,7 ms
+- **Três vistas** da sua biblioteca (carrossel, grade, lista) a 60 quadros por segundo, com filtros (Tudo, Favoritos, PS2,
+  PS1, Apps) e uma tela de abertura animada. Medido no console: um quadro mediano leva menos de 5 ms dos 16,7 ms
   disponíveis.
 - **Capas baixadas pelo PS2**, por HTTPS de [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers),
   decodificadas e com dithering no console, salvas na USB. Sem passar pelo PC.
@@ -33,6 +33,11 @@ compartilhado.
 - **Opções por jogo** (△): modo de vídeo forçado para 480p ou 1080i, modos de compatibilidade, memory card. Sem 720p:
   o GS só escala as linhas por números inteiros, então as ~448 linhas de um jogo sairiam achatadas ou cortadas; 1080i é
   o que melhor preenche uma HDTV.
+- **Favoritos**: marque um jogo no painel △ (jogos de PS1 e apps também) e o filtro FAV junta todos.
+- **Ajustes pelo celular ou PC**: a aba CELULAR do painel de configuração (START, com a rede conectada) mostra um
+  endereço e um código QR. Abra-o num celular ou PC da mesma rede para mudar qualquer ajuste, marcar favoritos e
+  escolher as opções de cada jogo; as mudanças aparecem na TV e são salvas na hora. Veja
+  [Configuração web](https://github.com/danielnuld/nuld/wiki/Web-Config-pt) na wiki.
 - **TVs CRT**: o menu é 720p, que uma CRT mostra como tela preta. Aperte **L2+R2** juntos (funciona sem imagem) para
   mudá-lo para 480i (576i em consoles PAL) e de volta; isso fica salvo como `[video] pantalla` no `config.ini`. Em
   480i, os jogos também passam a usar o modo nativo por padrão.

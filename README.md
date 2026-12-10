@@ -18,8 +18,8 @@ Called ORBIT until v1.1. Upgrading keeps everything: the first boot moves `orbit
 
 ## Features
 
-- **Three views** of your library (carousel, grid, list) at 60 frames per second, with filters (All, PS2, PS1, Apps)
-  and an animated splash. Measured on the console: a median frame takes under 5 ms of the 16.7 ms budget.
+- **Three views** of your library (carousel, grid, list) at 60 frames per second, with filters (All, Favourites, PS2, PS1,
+  Apps) and an animated splash. Measured on the console: a median frame takes under 5 ms of the 16.7 ms budget.
 - **Covers downloaded by the PS2**, over HTTPS from [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers),
   decoded and dithered on the console, saved to the USB. No PC step.
 - **3D save icons**: the newest save of each game, read from the memory card, spinning on the detail card.
@@ -28,6 +28,11 @@ Called ORBIT until v1.1. Upgrading keeps everything: the first boot moves `orbit
 - **Virtual memory cards**, one per game (or one shared), created on first play, on the game's own device.
 - **Per-game options** (△): video mode forced to 480p or 1080i, compatibility modes, memory card. No 720p: the GS
   only scales lines by whole numbers, so a game's ~448 lines would come out squashed or cropped; 1080i fills an HDTV best.
+- **Favourites**: mark a game from its △ panel (PS1 games and apps too) and the FAV filter lists them.
+- **Settings from your phone or PC**: the setup panel's PHONE tab (START, with the network up) shows an address
+  and a QR code. Open it on a phone or PC on the same network to change every setting, mark favourites and set
+  each game's options; changes show on the TV and are saved at once. See the wiki's
+  [Web config](https://github.com/danielnuld/nuld/wiki/Web-Config).
 - **CRT TVs**: the menu is 720p, which a CRT shows as a black screen. Press **L2+R2** together (it works blind) to
   switch it to 480i (576i on PAL consoles) and back; it is saved as `[video] pantalla` in `config.ini`. In 480i the
   games default to their native mode too.
