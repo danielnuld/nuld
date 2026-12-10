@@ -112,12 +112,28 @@ int config_text(int l, char *out, int max)
 #undef PUT
 }
 
+static int ip4(const char *v) // a dotted quad, each part 0-255
+{
+	for (int k = 0; k < 4; k++) {
+		int x = 0, d = 0;
+		for (; *v >= '0' && *v <= '9' && d < 4; v++, d++) x = x * 10 + *v - '0';
+		if (!d || x > 255 || *v != (k < 3 ? '.' : 0)) return 0;
+		v += k < 3;
+	}
+	return 1;
+}
+
 int set_valid(const setting *s, const char *v)
 {
 	int n = strlen(v);
 	if (n >= INI_VAL) return 0;
 	for (const char *p = v; *p; p++)
 		if ((unsigned char)*p < 0x20 || *p == ';' || *p == '#') return 0; // one line, and not a comment in config.ini
+	// addresses: a typo from the phone would leave the console off the network, and the pad cannot fix text
+	if (!strcmp(s->sec, "red") || (!strcmp(s->key, "servidor") && strcmp(s->sec, "jellyfin"))) {
+		if (!strcmp(s->key, "ip")) return !strcasecmp(v, "dhcp") || ip4(v);
+		return !*v || ip4(v);
+	}
 	if (!s->vals) return 1;
 	if (strchr(s->vals, '|') || strchr(s->vals, ',')) { // one of "a|b", or a non-empty list of "a,b"
 		int list = strchr(s->vals, ',') != NULL, k = 0;
@@ -175,6 +191,11 @@ int main(void)
 	assert(!set_valid(o, "") && !set_valid(o, "usb,floppy") && !set_valid(o, "us"));
 	assert(set_valid(vol, "0") && set_valid(vol, "100") && !set_valid(vol, "101") && !set_valid(vol, "5x") && !set_valid(vol, ""));
 	assert(set_valid(set_find("red", "dns"), "") && set_valid(set_find("red", "dns"), "1.1.1.1"));
+	const setting *ip = set_find("red", "ip"), *gs = set_find("juegos", "servidor");
+	assert(set_valid(ip, "dhcp") && set_valid(ip, "192.168.1.20") && !set_valid(ip, "") && !set_valid(ip, "192.168.1"));
+	assert(!set_valid(ip, "192.168.1.256") && !set_valid(ip, "192.168.1.2.3") && !set_valid(ip, "a.b.c.d") && !set_valid(ip, "1..2.3"));
+	assert(set_valid(gs, "") && set_valid(gs, "10.0.0.5") && !set_valid(gs, "nas.local"));
+	assert(set_valid(set_find("jellyfin", "servidor"), "http://10.0.0.5:8096")); // a URL there
 	assert(!set_valid(set_find("red", "dns"), "a\nb") && !set_valid(set_find("red", "dns"), "x ; y"));
 	printf("settings selftest ok\n");
 	return 0;

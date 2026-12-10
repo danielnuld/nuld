@@ -61,6 +61,13 @@ void jb_str(jbuf *j, const char *s)
 	char e[8];
 	jb_raw(j, "\"");
 	for (; *s; s++) {
+		int l = 0; // a run of plain characters in one copy (a title's worth, not a call per character)
+		while ((unsigned char)s[l] >= 0x20 && s[l] != '"' && s[l] != '\\') l++;
+		if (l) {
+			if (j->n + l >= j->max) { j->full = 1; return; }
+			memcpy(j->b + j->n, s, l), j->n += l, j->b[j->n] = 0, s += l - 1;
+			continue;
+		}
 		unsigned char c = *s;
 		if (c == '"' || c == '\\') e[0] = '\\', e[1] = c, e[2] = 0;
 		else if (c == '\n') strcpy(e, "\\n");
@@ -107,6 +114,10 @@ int main(void)
 	jbuf j = {b, 0, sizeof(b), 0};
 	jb_raw(&j, "{"), jb_str(&j, "a\"b\\\n\x01"), jb_fmt(&j, ":%d}", 42);
 	assert(!j.full && !strcmp(b, "{\"a\\\"b\\\\\\n\\u0001\":42}"));
+	j = (jbuf){b, 0, sizeof(b), 0}, jb_str(&j, "Ok\xC3\xA1mi");
+	assert(!j.full && !strcmp(b, "\"Ok\xC3\xA1mi\""));
+	j = (jbuf){b, 0, 6, 0}, jb_str(&j, "abcdef");
+	assert(j.full && strlen(b) < 6);
 	jb_raw(&j, "0123456789abcdef");
 	assert(j.full && j.n < (int)sizeof(b));
 	j = (jbuf){b, 0, 8, 0}, jb_fmt(&j, "%s", "0123456789");

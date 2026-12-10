@@ -60,7 +60,7 @@ let st,t,tab="S",flt=-1,q="",open=-1;
 const $=(s,p=document)=>p.querySelector(s);
 const el=(tag,a={},...k)=>{const e=document.createElement(tag);for(const n in a)n.startsWith("on")?e.addEventListener(n.slice(2),a[n]):n=="cls"?e.className=a[n]:e.setAttribute(n,a[n]);for(const c of k)e.append(c);return e};
 let tt;function toast(m,err){const e=$("#toast");e.textContent=m;e.className="show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className=err?"err":"",2200)}
-async function post(path){try{const r=await fetch(BASE+path,{method:"POST"});const j=await r.json();if(!j.ok)throw 0;return j}catch(e){toast(t.err,1);throw e}}
+async function post(path){try{const r=await fetch(BASE+path,{method:"POST"});const j=await r.json();if(!j.ok)throw 0;return j}catch(e){toast(t.err,1);render();throw e}}
 async function set(s,v){const j=await post("api/set?sec="+encodeURIComponent(s.sec)+"&key="+encodeURIComponent(s.key)+"&val="+encodeURIComponent(v));
  if(s.key!="clave")s.v=v;else s.pw=v?1:s.pw;toast(j.boot?t.saved+" — "+t.boot:t.saved);
  if(s.sec=="ui")load();else render()}
@@ -106,7 +106,7 @@ function list(){
  const gs=st.g.filter(g=>(flt<0||(flt==9?g.f:g.k==flt))&&(!qq||g.t.toLowerCase().includes(qq)||g.s.toLowerCase().includes(qq)));
  if(!gs.length)L.append(el("div",{cls:"help"},t.none));
  for(const g of gs.slice(0,300)){const r=el("div",{cls:"row"}),
-  hd=el("div",{cls:"game"},el("div",{cls:"t",onclick:()=>{if(g.k==0){open=open==g.i?-1:g.i;list()}}},el("div",{},g.t),el("small",{},[g.s,["PS2","PS1","APP"][g.k]].filter(x=>x).join(" · "))),
+  hd=el("div",{cls:"game"},el("div",{cls:"t",onclick:()=>{if(g.k==0){open=open==g.i?-1:g.i;load()}}},el("div",{},g.t),el("small",{},[g.s,["PS2","PS1","APP"][g.k]].filter(x=>x).join(" · "))),
    el("button",{cls:"star"+(g.f?" on":""),"aria-label":t.fav,onclick:()=>game(g,"fav",g.f?0:1)},g.f?"★":"☆"));
   r.append(hd);if(open==g.i)r.append(opts(g));L.append(r)}}
 function render(){
@@ -114,7 +114,7 @@ function render(){
  $("#tS").textContent=t.S;$("#tG").textContent=t.G;$("#tS").className=tab=="S"?"on":"";$("#tG").className=tab=="G"?"on":"";
  const r=document.documentElement.style;for(const k in st.theme)r.setProperty("--"+k,st.theme[k]);
  const m=$("#m"),y=scrollY;m.textContent="";tab=="S"?settings(m):games(m);scrollTo(0,y)}
-async function load(){try{const r=await fetch(BASE+"api/state");if(!r.ok)throw 0;st=await r.json();render()}catch(e){toast((t||T.en).off,1)}}
+async function load(){try{const r=await fetch(BASE+"api/state"+(open>0?"?open="+open:""));if(!r.ok)throw 0;st=await r.json();render()}catch(e){toast((t||T.en).off,1)}}
 $("#tS").onclick=()=>{tab="S";render()};$("#tG").onclick=()=>{tab="G";render()};
 load();
 </script>

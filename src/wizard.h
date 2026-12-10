@@ -13,7 +13,7 @@ void wiz_open(void);
 void wiz_job(void);
 void wiz_input(unsigned pressed, unsigned rep); // rep: the held direction repeating this frame (no edge sound)
 void wiz_panel(void);
-// the web config (web_srv.c), render thread: its tab is open; a change from the phone; queue the save of config.ini
+extern volatile int cfg_write_req; // set it (then SignalSema(icon_sema)): the icon thread writes config.ini from cfg
+// the web config (web_srv.c), render thread: its tab is open; a change from the phone (into cfg at once)
 int wiz_web(void);
 int wiz_web_set(const setting *s, const char *v);
-int wiz_web_save(void);

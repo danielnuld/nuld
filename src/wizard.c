@@ -72,36 +72,52 @@ void wiz_open(void)
 	SignalSema(icon_sema);
 }
 
-static void wiz_save(int all) // icon thread; all = 0: config.ini alone (the web config's saves)
+volatile int cfg_write_req; // config.ini to be written from cfg (the phone's changes, L2+R2): the icon thread does it
+static int w_boot;          // render thread: the phone changed a key read at boot (the next save asks for a restart)
+
+static int boot_key(const setting *s, const char *v) // read at boot: changing it needs a restart
+{ // the sources (a mask: "usb,hdd" = "usb, hdd"), the network, and the achievements worker if it is off
+	return is(s, "juegos", "origen") ? src_mask(v) != src_want : is(s, "juegos", "servidor") || !strcmp(s->sec, "red") ||
+	       (is(s, "logros", "activos") && ra_sema < 0 && !strcasecmp(v, "si"));
+}
+
+static void cfg_live(void) // what applies at once (load_config's)
 {
-	static char out[16384];
-	w_restart = 0;
-	for (int i = 0; i < settings_n; i++) { // only what changed: other threads read cfg meanwhile
-		const setting *s = &settings[i];
-		char v[INI_VAL];
-		snprintf(v, sizeof(v), "%s", set_get(&w_cfg, s->sec, s->key));
-		if (!strcmp(v, set_get(&cfg, s->sec, s->key))) continue;
-		// read at boot: the sources (a mask: "usb,hdd" = "usb, hdd"), the network, and the achievements worker if it is off
-		w_restart |= is(s, "juegos", "origen") ? src_mask(v) != src_want : is(s, "juegos", "servidor") || !strcmp(s->sec, "red") ||
-		             (is(s, "logros", "activos") && ra_sema < 0 && !strcasecmp(v, "si"));
-		ini_set(&cfg, s->sec, s->key, v);
-	}
-	int vol = atoi(set_get(&cfg, "sonido", "volumen")); // what applies at once (load_config's)
+	int vol = atoi(set_get(&cfg, "sonido", "volumen"));
 	cfg_volume = vol < 0 ? 0 : vol > 100 ? 100 : vol;
 	igr_menu = combo_mask(set_get(&cfg, "igr", "menu"));
 	igr_exit = combo_mask(set_get(&cfg, "igr", "reiniciar"));
 	igr_off = combo_mask(set_get(&cfg, "igr", "apagar"));
 	ra_on = !strcasecmp(set_get(&cfg, "logros", "activos"), "si");
-	static char tpl[8192];
+}
+
+static int cfg_write(void) // icon thread: config.ini from cfg, in its own language; 1 if written
+{
+	static char out[16384], tpl[8192];
 	int n = config_text(lang_of(set_get(&cfg, "ui", "idioma")), tpl, sizeof(tpl)) > 0 ? ini_render(tpl, &cfg, out, sizeof(out)) : -1;
-	FILE *f = n > 0 ? fopen(CONFIG, "wb") : NULL;
+	FILE *f = n > 0 && usb ? fopen(CONFIG, "wb") : NULL;
 	int ok = f && fwrite(out, 1, n, f) == (size_t)n;
 	if (f) ok &= fclose(f) == 0;
+	return ok;
+}
+
+static void wiz_save(void) // icon thread
+{
+	w_restart = w_boot;
+	for (int i = 0; i < settings_n; i++) { // only what changed: other threads read cfg meanwhile
+		const setting *s = &settings[i];
+		char v[INI_VAL];
+		snprintf(v, sizeof(v), "%s", set_get(&w_cfg, s->sec, s->key));
+		if (!strcmp(v, set_get(&cfg, s->sec, s->key))) continue;
+		w_restart |= boot_key(s, v);
+		ini_set(&cfg, s->sec, s->key, v);
+	}
+	cfg_live();
+	int ok = cfg_write();
 	snprintf(w_sum[0], 100, "%s: %s", CONFIG, ok ? _("saved") : _("ERROR saving"));
 	w_nsum = 1;
 	w_quiet = ok && !w_restart && !w_fmcb;
 	// the stub only when its rows changed: checking it on the card takes seconds, and the boot installs it anyway
-	if (!all) return;
 	int c = w_card != w_card0 || w_fmcb ? w_card : -1, stub = c >= 0 && stub_write(c), v = w_fmcb, fp = w_fmcb_card();
 	if (c >= 0) snprintf(w_sum[w_nsum++], 100, "mc%d:/BOOT/NULD.ELF: %s", c, stub ? "ok" : "ERROR"), w_quiet &= stub;
 	if (v > 0 && fp >= 0 && stub) {
@@ -117,8 +133,9 @@ static void wiz_save(int all) // icon thread; all = 0: config.ini alone (the web
 	}
 }
 
-void wiz_job(void) // icon thread, woken by wiz_open and by Save
+void wiz_job(void) // icon thread, woken by wiz_open, by Save and by cfg_write_req
 {
+	if (cfg_write_req) cfg_write_req = 0, cfg_write(); // cleared first: a change made meanwhile asks again
 	int job = w_job;
 	if (job == 1)
 		for (int p = 0; p < 2; p++) {
@@ -128,8 +145,7 @@ void wiz_job(void) // icon thread, woken by wiz_open and by Save
 			if (b && (fmcb_txt[p] = malloc(n + FMCB_ROOM))) memcpy(fmcb_txt[p], b, n), fmcb_txt[p][n] = 0, fmcb_len[p] = n;
 			free(b);
 		}
-	else if (job == 2) wiz_save(1);
-	else if (job == 4) wiz_save(0);
+	else if (job == 2) wiz_save();
 	else if (job == 3) update_install(), w_restart = 1, w_quiet = 0, job = 2; // its summary, like a save
 	if (job) w_job = 0, w_done = job;
 }
@@ -287,20 +303,18 @@ static int wrap(const char *t, int w, char lines[][128], int max) // greedy word
 
 int wiz_web(void) { return wiz >= 0 && w_tab == W_WEB && w_job != 2 && w_done != 2; }
 
-int wiz_web_set(const setting *s, const char *v) // render thread (web_poll): as the panel's own change, then saved
+int wiz_web_set(const setting *s, const char *v) // render thread (web_poll): into cfg and the panel's copy at once
 {
-	if (!set_valid(s, v) || (is(s, "ui", "tema") && strcasecmp(themes[theme_of(v)].key, v))) return 0; // a theme NULD has
+	if (!set_valid(s, v) || (is(s, "ui", "tema") && strcasecmp(themes[theme_of(v)].key, v)) || // a theme NULD has
+	    (!strcmp(s->sec, "igr") && *v && !combo_mask(v)))
+		return 0;
 	if (is(s, "jellyfin", "clave") && !*v) return 1; // the page never has the password: empty = keep it
-	ini_set(&w_cfg, s->sec, s->key, v);
+	w_boot |= boot_key(s, v); // before cfg changes: it compares with what NULD booted with
+	ini_set(&w_cfg, s->sec, s->key, v), ini_set(&cfg, s->sec, s->key, v); // a later circle or START keeps it
 	if (is(s, "ui", "tema")) theme_set(theme_of(v));
-	if (is(s, "ui", "idioma")) lang = w_lang0 = lang_of(v); // saved: closing with circle keeps it
-	return 1;
-}
-
-int wiz_web_save(void) // render thread: queue the save of config.ini; 0 while the icon thread is busy (try later)
-{
-	if (w_job) return 0;
-	w_job = 4, SignalSema(icon_sema);
+	if (is(s, "ui", "idioma")) lang = w_lang0 = lang_of(v);
+	if (is(s, "video", "pantalla") && crt != !strcasecmp(v, "480i")) gfx_crt(crt = !crt);
+	cfg_live();
 	return 1;
 }
 

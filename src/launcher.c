@@ -219,15 +219,11 @@ int main(int argc, char *argv[])
 		if (hold > 20 && hold % (hold > 80 ? 2 : 4) == 0) rep = dir, pressed |= dir;
 		prev = b;
 		frame_n++;
-		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2) && w_job != 2) { // not mid-save: both write config.ini // blind: 720p <-> 480i
+		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2) && w_job != 2) { // not mid-save (it would undo it) // blind: 720p <-> 480i
 			gfx_crt(crt ^= 1);
 			ini_set(&cfg, "video", "pantalla", crt ? "480i" : "720p");
 			if (wiz >= 0) ini_set(&w_cfg, "video", "pantalla", crt ? "480i" : "720p"); // or the panel's save undoes it
-			static char out[16384];
-			static char tpl[8192];
-			int len = usb && config_text(lang, tpl, sizeof(tpl)) > 0 ? ini_render(tpl, &cfg, out, sizeof(out)) : 0;
-			FILE *cf = len > 0 ? fopen(CONFIG, "wb") : NULL;
-			if (cf) fwrite(out, 1, len, cf), fclose(cf);
+			cfg_write_req = 1, SignalSema(icon_sema); // the icon thread writes it: one writer of config.ini
 		}
 		cover_evict();
 		if (disc_new) { // the disc thread staged a change: apply it between frames (the GS is done with the old covers)
