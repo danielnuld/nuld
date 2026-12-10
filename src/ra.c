@@ -1,4 +1,5 @@
 #include "ra.h"
+#include "settings.h"
 #include "config.h"
 #include "games.h"
 
@@ -72,7 +73,7 @@ int ra_game(int i)
 	fileXioClose(fd);
 query:
 	if ((r0 = net_ready()) < 0) { ra_down = 1; ra_log("ra: no network (%d)", r0); return RA_NOSERVER; }
-	int n = 0, r = ra_query(ini_get(&cfg, "logros", "servidor", ""), hash, ra_id(i), &n, title, sizeof(title));
+	int n = 0, r = ra_query(set_get(&cfg, "logros", "servidor"), hash, ra_id(i), &n, title, sizeof(title));
 	if (r == RA_NOSERVER) ra_down = 2;
 	ra_count[i] = n;
 	snprintf(cv[i].hash, sizeof(cv[i].hash), "%s", hash);
@@ -130,7 +131,7 @@ int ra_prepare(int i, char *arg, int n)
 {
 	static unsigned char wl[RA_WATCH_MAX * 4 + 2048 + RA_TITLES * (4 + RA_TITLE) + 8];
 	char path[64], wlp[64];
-	int len = ra_watchlist(ini_get(&cfg, "logros", "servidor", ""), cv[i].hash, ra_id(i), wl, sizeof(wl) - RA_TITLES * (4 + RA_TITLE) - 8);
+	int len = ra_watchlist(set_get(&cfg, "logros", "servidor"), cv[i].hash, ra_id(i), wl, sizeof(wl) - RA_TITLES * (4 + RA_TITLE) - 8);
 	int wn = len > 0 ? ra_wl_check(wl, len) : 0;
 	if (wn > 0) len += ra_titles(i, wl + len);
 	snprintf(wlp, sizeof(wlp), "%s/%s.wl", RA_DIR, cv[i].serial);

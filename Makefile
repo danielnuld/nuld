@@ -10,7 +10,7 @@ SFX = splash torres move edge confirm panel # assets/sfx/*.wav from tools/sfx.py
 EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini $(if $(filter launcher,$(APP)),ps2dev9 netman smap ata_bd ps2hdd_bdm mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman)
 LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
-	gfx splash torres themes logo_data iso ini zso lang net net_io fmcb update update_sig achievements achievements_io \
+	gfx splash torres themes logo_data iso ini settings zso lang net net_io fmcb update update_sig achievements achievements_io \
 	sources vmc cover cover_img icon combo font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop $(IRX_FILES:=_irx)
 EE_OBJS = $(OBJS:%=$(B)/%.o)
@@ -54,6 +54,7 @@ test:
 	cd src && cc -std=gnu99 -Wall -DSELFTEST iso.c -o $(T)/iso && $(T)/iso
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST zso.c -o $(T)/zso && $(T)/zso
 	cd src && cc -std=gnu99 -Wall -DSELFTEST ini.c -o $(T)/ini && $(T)/ini
+	cd src && cc -std=gnu99 -Wall -I. -Idata -DSELFTEST settings.c lang.c ini.c -DSELFTEST_LIB -o $(T)/settings && $(T)/settings
 	cd src && cc -std=gnu99 -Wall -DSELFTEST net.c -o $(T)/net && $(T)/net
 	cd src && cc -std=gnu99 -Wall -Wno-deprecated-declarations -I.. -DSELFTEST achievements.c achievements_io.c iso.c -DSELFTEST_LIB -lcrypto -o $(T)/ra && RA_WL=$(RA_WL) RA_GAME=$(RA_GAME) $(T)/ra $(RA_CHECK) # RA_WL / RA_GAME: a real watch list / client /game answer
 	cd src && cc -std=gnu99 -Wall -DSELFTEST vmc.c -o $(T)/vmc && $(T)/vmc $(VMC_CHECK)

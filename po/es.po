@@ -50,11 +50,11 @@ msgstr "Virtual compartida"
 msgid "Physical (slot 1)"
 msgstr "Física (ranura 1)"
 
-#: src/config.c
+#: src/config.c src/wizard.c
 msgid "Yes"
 msgstr "Sí"
 
-#: src/config.c
+#: src/config.c src/wizard.c
 msgid "No"
 msgstr "No"
 
@@ -158,7 +158,7 @@ msgstr "MODOS DE COMPATIBILIDAD (NEUTRINO -GC)"
 msgid "Favorite"
 msgstr "Favorito"
 
-#: src/home.c src/wizard.c
+#: src/home.c
 msgid "Video"
 msgstr "Video"
 
@@ -190,9 +190,13 @@ msgstr "UNIDAD"
 msgid "ACHIEVEMENTS %d"
 msgstr "LOGROS %d"
 
-#: src/home.c
+#: src/home.c src/wizard.c
 msgid "ACHIEVEMENTS"
 msgstr "LOGROS"
+
+#: src/home.c
+msgid "Save"
+msgstr "Guardar"
 
 #: src/home.c
 msgid "Close"
@@ -201,10 +205,6 @@ msgstr "Cerrar"
 #: src/home.c
 msgid "Change"
 msgstr "Cambiar"
-
-#: src/home.c src/wizard.c
-msgid "Save"
-msgstr "Guardar"
 
 #: src/home.c
 msgid "Data"
@@ -490,6 +490,174 @@ msgstr "NULD %s instalado"
 msgid "Not updated"
 msgstr "No se actualizó"
 
+#: src/settings.c
+msgid "Language"
+msgstr "Idioma"
+
+#: src/settings.c
+msgid "language of the interface and of these comments: es = Spanish (español), en = English, pt = Portuguese (português)"
+msgstr "idioma de la interfaz y de estos comentarios: es = español, en = inglés (english), pt = portugués (português)"
+
+#: src/settings.c
+msgid "Theme"
+msgstr "Tema"
+
+#: src/settings.c
+msgid "tema (theme): torres (prisms of light in a blue night), nuld (black and acid green, v1.2's), cristal, aurora,\nliquid, onda, orbit, techstep, wireframe, neuro, fosforo, papel. Also chosen in the setup panel (START);\nor the name of a folder in nuld/themes (a theme somebody made: docs/themes.md)"
+msgstr "tema: torres (prismas de luz en una noche azul), nuld (negro y verde ácido, el de v1.2), cristal, aurora, liquid,\nonda, orbit, techstep, wireframe, neuro, fosforo, papel. También se elige en la configuración (START);\no el nombre de una carpeta de nuld/themes (un tema hecho por alguien: docs/themes.md)"
+
+#: src/settings.c
+msgid "Games from"
+msgstr "Juegos desde"
+
+#: src/settings.c
+msgid "where to look for PS2 games (DVD and CD folders), comma-separated: usb, hdd, mx4sio, ilink, mmce,\nudpbd, udpfs. hdd = internal exFAT disk, or APA with HD Loader partitions. udpbd uses the fixed IP of [red];\nudpfs, the server below. mx4sio and mmce do not go together. Settings, Neutrino, POPS and APPS stay\non the USB (covers: [portadas] carpeta)."
+msgstr "dónde buscar juegos de PS2 (carpetas DVD y CD), separados por comas: usb, hdd, mx4sio, ilink, mmce,\nudpbd, udpfs. hdd = disco interno exFAT, o APA con particiones de HD Loader. udpbd usa la IP fija de [red];\nudpfs, el servidor de abajo. mx4sio y mmce no van juntos. Configuración, Neutrino, POPS y APPS siguen\nen la USB (las portadas: [portadas] carpeta)."
+
+#: src/settings.c
+msgid "Game server"
+msgstr "Servidor de juegos"
+
+#: src/settings.c
+msgid "udpfs: IP of the game server running nuld_catalog (lists the games; covers and achievements keep working).\nEmpty = any udpfs server on the network (Server2PS2...), with the fixed IP of [red], no online covers/achievements"
+msgstr "udpfs: IP del servidor de juegos con nuld_catalog (da la lista; portadas y logros siguen). Vacío = cualquier\nservidor udpfs de la red (Server2PS2...), con la IP fija de [red], sin portadas ni logros por red"
+
+#: src/settings.c
+msgid "PS2 logo"
+msgstr "Logo de PS2"
+
+#: src/settings.c
+msgid "si = the PlayStation 2 logo before each game, as with a disc (a few seconds more). A game from another\nregion than the console (PAL on NTSC or the reverse) may not start this way: keep it at no"
+msgstr "si = el logo de PlayStation 2 antes de cada juego, como con un disco (unos segundos más). Un juego de otra\nregión que la consola (PAL en NTSC o al revés) puede no arrancar así: déjalo en no"
+
+#: src/settings.c
+msgid "Memory card"
+msgstr "Memory card"
+
+#: src/settings.c
+msgid "memory card for PS2 games: juego = a virtual card per game (VMC/<serial>.bin on the same\ndevice, created on first play), compartida = one virtual card for all (VMC/NULD.bin), fisica = the one in slot 1.\nEach game can change it with triangle. HD Loader only allows the physical one; an MMCE switches to the game's."
+msgstr "memory card de los juegos de PS2: juego = una virtual por juego (VMC/<serie>.bin en el mismo\ndispositivo, se crea al jugar), compartida = una virtual para todos (VMC/NULD.bin), fisica = la de la ranura 1.\nCada juego lo cambia con triángulo. HD Loader solo admite la física; un MMCE cambia solo a la del juego."
+
+#: src/settings.c
+msgid "Games' video"
+msgstr "Vídeo de los juegos"
+
+#: src/settings.c
+msgid "video mode of the games: nativo, 480p or 1080i (each game can change it with triangle)"
+msgstr "modo de video de los juegos: nativo, 480p o 1080i (cada juego lo cambia con triángulo)"
+
+#: src/settings.c
+msgid "Menu screen"
+msgstr "Pantalla del menú"
+
+#: src/settings.c
+msgid "menu screen: 720p, or 480i for a CRT TV (with 480i the games run native, except the ones you change\nwith triangle). L2+R2 together switches it and saves it here, in case nothing shows"
+msgstr "pantalla del menú: 720p, o 480i para una tele CRT (con 480i los juegos van en nativo, salvo los que cambies\ncon triángulo). L2+R2 a la vez la cambia y la guarda aquí, por si no se ve nada"
+
+#: src/settings.c
+msgid "Volume"
+msgstr "Volumen"
+
+#: src/settings.c
+msgid "volume of the menu sounds, 0-100"
+msgstr "volumen de los sonidos del menú, 0-100"
+
+#: src/settings.c
+msgid "IP address"
+msgstr "Dirección IP"
+
+#: src/settings.c
+msgid "ip = dhcp, or a fixed IP with its mascara (netmask), puerta (gateway) and dns; dns also works with dhcp (e.g. 1.1.1.1)"
+msgstr "ip = dhcp, o una IP fija con su mascara, puerta (de enlace) y dns; dns también vale con dhcp (p. ej. 1.1.1.1)"
+
+#: src/settings.c
+msgid "Netmask"
+msgstr "Máscara"
+
+#: src/settings.c
+msgid "Gateway"
+msgstr "Puerta de enlace"
+
+#: src/settings.c
+msgid "Download covers"
+msgstr "Descargar portadas"
+
+#: src/settings.c
+msgid "si = download the missing covers from the internet (github xlenore/ps2-covers), with the cable in"
+msgstr "si = descargar de internet (github xlenore/ps2-covers) las que falten, con el cable de red conectado"
+
+#: src/settings.c
+msgid "Covers on"
+msgstr "Portadas en"
+
+#: src/settings.c
+msgid "where to keep them: usb, or a source of [juegos] origen with a disk of its own (hdd, mx4sio, ilink, mmce,\nudpbd; on the internal disk they load faster). If it is not there, on the USB. The ones you have are not\nmoved: copy the covers folder over, or they are made again"
+msgstr "dónde guardarlas: usb, o una fuente de [juegos] origen con disco propio (hdd, mx4sio, ilink, mmce, udpbd;\nen el disco interno cargan más rápido). Si no está, en la USB. Las que ya hay no se mueven: copia la carpeta\ncovers, o se vuelven a hacer"
+
+#: src/settings.c
+msgid "Check for updates"
+msgstr "Buscar actualizaciones"
+
+#: src/settings.c
+msgid "si = at boot, with the network cable in, check for a new NULD version (installed with START)"
+msgstr "si = al arrancar, con el cable de red, mirar si hay una versión nueva de NULD (se instala con START)"
+
+#: src/settings.c
+msgid "RetroAchievements: si = ask the home xeRAbora client whether the game has achievements (with the\nnetwork cable in), no = no achievements at all"
+msgstr "RetroAchievements: si = preguntar al cliente xeRAbora de la casa si el juego tiene logros (con el cable\nde red conectado), no = nada de logros"
+
+#: src/settings.c
+msgid "Achievements client"
+msgstr "Cliente de logros"
+
+#: src/settings.c
+msgid "IP of the client; empty = look for it on the network"
+msgstr "IP del cliente; vacío = buscarlo en la red"
+
+#: src/settings.c
+msgid "Server"
+msgstr "Servidor"
+
+#: src/settings.c
+msgid "home Jellyfin server for watching movies (http://IP:8096), with its usuario (user) and clave (password);\nempty = no Jellyfin"
+msgstr "servidor Jellyfin de la casa para ver películas (http://IP:8096), con su usuario y clave;\nvacío = sin Jellyfin"
+
+#: src/settings.c
+msgid "User"
+msgstr "Usuario"
+
+#: src/settings.c
+msgid "Password"
+msgstr "Contraseña"
+
+#: src/settings.c
+msgid "Subtitles"
+msgstr "Subtítulos"
+
+#: src/settings.c
+msgid "subtitles (text, not burned in): languages in order of preference (spa, eng, por...), no = no subtitles;\nduring the video, square changes the track"
+msgstr "subtítulos (texto, no quemados): idiomas en orden de preferencia (spa, eng, por...), no = sin subtítulos;\ndurante el video, cuadrado cambia de pista"
+
+#: src/settings.c
+msgid "In-game menu"
+msgstr "Menú en el juego"
+
+#: src/settings.c
+msgid "from a game (NULD's Neutrino): menu opens the menu over the paused game; reiniciar (restart) and\napagar (power off) act at once. Restart boots the console as when powered on: FMCB starts NULD again if\nits autoboot points to mc?:/BOOT/NULD.ELF (the launcher installs it).\nbuttons: L1 L2 R1 R2 L3 R3 START SELECT ARRIBA ABAJO IZQUIERDA DERECHA TRIANGULO CIRCULO X CUADRADO\n(up down left right triangle circle x square), joined with +; empty = off"
+msgstr "desde un juego (Neutrino de NULD): menu abre el menu sobre el juego en pausa; reiniciar y apagar\nactuan directo. Reiniciar arranca la consola como al encenderla: FMCB vuelve a lanzar NULD si su\nautoarranque apunta a mc?:/BOOT/NULD.ELF (lo instala el launcher).\nbotones: L1 L2 R1 R2 L3 R3 START SELECT ARRIBA ABAJO IZQUIERDA DERECHA TRIANGULO CIRCULO X CUADRADO,\nunidos con +; vacio = desactivado"
+
+#: src/settings.c
+msgid "Restart from a game"
+msgstr "Reiniciar desde el juego"
+
+#: src/settings.c
+msgid "Power off from a game"
+msgstr "Apagar desde el juego"
+
+#: src/settings.c
+msgid "configuration, read at boot"
+msgstr "configuración, se lee al arrancar"
+
 #: src/sources.c
 msgid "Could not load the hard disk driver"
 msgstr "No se pudo cargar el driver del disco duro"
@@ -567,6 +735,22 @@ msgid "ALL"
 msgstr "TODO"
 
 #: src/wizard.c
+msgid "GAMES"
+msgstr "JUEGOS"
+
+#: src/wizard.c
+msgid "DISPLAY"
+msgstr "PANTALLA"
+
+#: src/wizard.c
+msgid "NETWORK"
+msgstr "RED"
+
+#: src/wizard.c
+msgid "SYSTEM"
+msgstr "SISTEMA"
+
+#: src/wizard.c
 msgid "Triangle"
 msgstr "Triángulo"
 
@@ -631,6 +815,10 @@ msgid "NULD setup"
 msgstr "Configuración de NULD"
 
 #: src/wizard.c
+msgid "Saving..."
+msgstr "Guardando..."
+
+#: src/wizard.c
 msgid "X: restart NULD"
 msgstr "X: reiniciar NULD"
 
@@ -639,24 +827,12 @@ msgid "X: close"
 msgstr "X: cerrar"
 
 #: src/wizard.c
-msgid "Language"
-msgstr "Idioma"
-
-#: src/wizard.c
-msgid "Theme"
-msgstr "Tema"
-
-#: src/wizard.c
-msgid "Games from"
-msgstr "Juegos desde"
-
-#: src/wizard.c
-msgid "Network"
-msgstr "Red"
-
-#: src/wizard.c
 msgid "Boot stub on"
 msgstr "Arrancador en"
+
+#: src/wizard.c
+msgid "Version"
+msgstr "Versión"
 
 #: src/wizard.c
 msgid "That button now runs: %s"

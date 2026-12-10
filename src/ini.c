@@ -146,7 +146,7 @@ int ini_render(const char *tpl, const ini *v, char *out, int max)
 	return k;
 }
 
-#ifdef SELFTEST // host check: `make test`
+#if defined(SELFTEST) && !defined(SELFTEST_LIB) // host check: `make test`
 #include <assert.h>
 int main(void)
 {

@@ -1,4 +1,5 @@
 #include "games.h"
+#include "settings.h"
 #include "config.h"
 
 int fx_read(void *ctx, unsigned lba, void *buf, unsigned n) // 64-bit seek: ISOs are up to 8 GB
@@ -109,13 +110,13 @@ int net_ready(void) // loader thread: the network up once, for the covers and th
 	int r = net_res;
 	// no link yet is not final: the next user (covers, achievements, update) waits for it again (#37)
 	if (r == 1 || r == NET_ERR_LINK)
-		net_res = r = net_up(ini_get(&cfg, "red", "ip", "dhcp"), ini_get(&cfg, "red", "mascara", "255.255.255.0"),
-		                     ini_get(&cfg, "red", "puerta", ""), ini_get(&cfg, "red", "dns", ""));
+		net_res = r = net_up(set_get(&cfg, "red", "ip"), set_get(&cfg, "red", "mascara"),
+		                     set_get(&cfg, "red", "puerta"), set_get(&cfg, "red", "dns"));
 	return r;
 }
 static int catalog_load(int s, int n)
 {
-	const char *host = ini_get(&cfg, "juegos", "servidor", ""), *why = NULL;
+	const char *host = set_get(&cfg, "juegos", "servidor"), *why = NULL;
 	static char detail[192];
 	int body, len, max = 256 << 10, got = 0, r = 0;
 	char *buf = malloc(max);
@@ -240,7 +241,7 @@ int status_text(char *b, int max)
 		else if (up) k += snprintf(b + k, max - k, _("%-7s OK, %d games\n"), src_label[t], games);
 		else k += snprintf(b + k, max - k, _("%-7s not found\n"), src_label[t]);
 	}
-	const char *ip = ini_get(&cfg, "red", "ip", "dhcp");
+	const char *ip = set_get(&cfg, "red", "ip");
 	if (k >= max) return max - 1;
 	if (net_busy) k += snprintf(b + k, max - k, _("NETWORK Neutrino's (UDPBD / UDPFS), IP %s\n"), ip);
 	else if (net_res == 1) k += snprintf(b + k, max - k, _("NETWORK not used\n"));

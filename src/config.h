@@ -7,16 +7,16 @@ enum { MC_DEFAULT, MC_GAME, MC_SHARED, MC_REAL, MC_N };
 #define vid_label(i) _(vid_labels[i])
 #define gc_names(i) _(gc_name_l[i])
 enum { OPT_FAV, OPT_VIDEO, OPT_COMPAT, OPT_MC, OPT_GC, OPT_ROWS = OPT_GC + 5 }; // a PS1 game or an app: OPT_FAV only
-extern const char *const config_template[LANG_N];
+// config.ini's template: config_text() in settings.h
 extern ini cfg, games;
 extern volatile int cfg_volume;
 extern const char *src_why; // the first source that did not come up: load_config, loader, catalog_load (loader)
-extern int ra_on;
+extern volatile int ra_on;
 extern const char *const lang_key[LANG_N];
 int lang_of(const char *s);
 extern int w_first;
 extern int crt; // load_config; the render thread toggles it (L2+R2)
-extern unsigned igr_exit, igr_off, igr_menu;
+extern volatile unsigned igr_exit, igr_off, igr_menu;
 void load_config(void);
 extern const char *const vid_labels[4];
 extern const char gc_modes[];

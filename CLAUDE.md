@@ -66,8 +66,9 @@ leaves a **draft** release signed with the `NULD_UPDATE_KEY` secret.
 - UI text is written in English as `_("English")` (`N_("English")` in a static table, `_()` where it is shown). The
   Spanish and Portuguese go in `po/es.po` and `po/pt_BR.po`; `python3 tools/po.py update` adds new texts to them and
   regenerates `src/data/lang_tab.h` (`make test` checks both).
-- Settings are read from `config.ini`, created at first boot from the template in `src/config.c`. A new key goes
-  in the template with a comment, in the three languages.
+- Settings live in one model, `src/settings.c`: a row per `config.ini` key (section, key, default, allowed values,
+  setup-panel section, help). `config.ini`'s template is made from it, with the help as comments translated through
+  `po/`, and code reads a key with `set_get(&cfg, sec, key)`. A new key is a new row; run `tools/po.py update`.
 - Keep a change to one topic. Changes go to `master` by PR (protected; squash merge; conversations resolved).
 - Commit messages: what changed and why, and how it was tested (PCSX2, console, or both). No co-author or tool
   attribution lines.

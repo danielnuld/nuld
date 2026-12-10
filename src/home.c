@@ -359,7 +359,7 @@ void home(int sel, float s, float k, int toast, int opt, const char *overlay, fl
 	}
 	if (wiz >= 0) {
 		wiz_panel();
-		if (w_done != 2 && w_job != 3) hint(hint(GFX_W - 64, UI_CIRCLE_14, NULL, _("Close")), UI_CROSS_14, NULL, _("Change"));
+		if (w_done != 2 && w_job < 2) hint(hint(hint(GFX_W - 64, -1, "START", _("Save")), UI_CIRCLE_14, NULL, _("Close")), UI_CROSS_14, NULL, _("Change"));
 	} else if (opt >= 0) {
 		options_panel(sel, opt);
 		hint(hint(GFX_W - 64, UI_TRIANGLE_14, NULL, _("Save")), UI_CROSS_14, NULL, _("Change"));

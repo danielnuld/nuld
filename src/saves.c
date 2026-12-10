@@ -1,4 +1,5 @@
 #include "saves.h"
+#include "settings.h"
 #include "config.h"
 #include "games.h"
 #include "views.h"
@@ -59,7 +60,7 @@ static void *vmc_remote(int i, const char *what, int *size) // icon thread: GET 
 		if (*s == ' ') memmove(s + 3, s + 1, strlen(s)), memcpy(s, "%20", 3); // save names may hold spaces
 	FILE *lf = fopen(LOG_TXT, "a"); // before the request: a hang here shows as the last line (v1.2.6 froze once)
 	if (lf) fprintf(lf, "nuld vmc remote: %s (network %d)\n", path, net_res), fclose(lf);
-	int st = buf ? http_get(ini_get(&cfg, "juegos", "servidor", ""), 18290, path, buf, 256 << 10, &body, &len) : -1;
+	int st = buf ? http_get(set_get(&cfg, "juegos", "servidor"), 18290, path, buf, 256 << 10, &body, &len) : -1;
 	if (st == 200 && (out = memalign(64, len + 1))) memcpy(out, buf + body, len), out[len] = 0, *size = len;
 	if ((lf = fopen(LOG_TXT, "a"))) fprintf(lf, "nuld vmc remote: %s -> %d, %d bytes\n", path, st, out ? len : 0), fclose(lf);
 	free(buf);
