@@ -20,8 +20,14 @@ def header():
 
 if __name__ == "__main__":
     h = header()
-    if sys.argv[1:] == ["check"]:
-        ok = OUT.exists() and OUT.read_text() == h
+    if sys.argv[1:] == ["check"]:  # the page inside, not the bytes: another zlib compresses the same page differently
+        import re
+        old = OUT.read_text() if OUT.exists() else ""
+        body = bytes(int(x) for x in re.findall(r"\b\d+\b", old.split("{", 1)[-1]))
+        try:
+            ok = gzip.decompress(body) == SRC.read_bytes()
+        except (OSError, EOFError):
+            ok = False
         print("web page up to date" if ok else "src/data/web_page.h is stale: python3 tools/web_page.py")
         sys.exit(0 if ok else 1)
     OUT.write_text(h, newline="\n")
