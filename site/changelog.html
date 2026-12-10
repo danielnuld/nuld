@@ -25,6 +25,21 @@
     <p>Newest first. Called ORBIT until v1.1. Each version's zip and checksums are on its release page.</p>
   </header>
 
+  <section class="chapter" id="v1.4">
+    <header><b>1.4</b><h2 class="mono">not released yet</h2></header>
+    <div>
+      <p>Your settings from a phone or PC, favourites, ZSO games, and a setup panel in tabs.</p>
+      <h3>New</h3>
+      <ul><li><b>Settings from your phone or PC.</b> START, then the new <b>PHONE</b> tab (with the network cable in): scan the QR code, or open the address it shows, on a phone or PC on the same network. From there you can: - change every setting, including the ones the pad cannot type, such as IPs, servers and in-game menu buttons; - mark favourites; - set each PS2 game's options.</li></ul>
+      <p>Every change shows on the TV and is saved at once. The address carries a code that changes each time you open the tab, and the page only works while the tab is open. The guide is in the <a href="https://github.com/danielnuld/nuld/wiki/Web-Config">wiki</a>.</p>
+      <ul><li><b>Favourites.</b> Mark any game, PS1 games and apps too, from its △ panel (the first row) or from the phone. The home gets a <b>FAV</b> filter after ALL, and a favourite shows a FAV tag. Saved in <code>juegos.ini</code>.</li><li><b>Setup panel in tabs.</b> Every <code>config.ini</code> key is now in the panel, grouped in tabs (GAMES, DISPLAY, NETWORK, JELLYFIN, MEMORY CARD, ACHIEVEMENTS, SYSTEM), moved through with <b>L1 / R1</b>, with each key's help at the bottom. START saves.</li><li><b>ZSO games</b> (compressed ISOs, the maxcso / OPL format), from USB, MX4SIO, HDD and MMCE, and from the home game server. They list, show their covers and achievements, and start like any ISO.</li><li><b>Faster scrolling.</b> Holding a direction repeats it. <b>L2 / R2</b> jump to the previous or next letter.</li><li><b>PS1 titles from OPL.</b> VCDs with odd file names show the title from OPL's <code>conf_apps.cfg</code>.</li><li><b>Covers on a game source.</b> <code>[portadas] carpeta</code> keeps the covers on the internal HDD, MX4SIO, iLink, MMCE or UDPBD instead of the USB (they load faster from the internal disk).</li><li><b>The network waits longer for the cable.</b> Some consoles take a few seconds more to bring the link up. NULD now waits 20 s, and tries again when covers, achievements or the update need the network.</li><li><b>Translations in <code>.po</code> files</b>: Spanish and Portuguese (Brazil) can now be edited with Poedit or Weblate.</li></ul>
+      <h3>Fixed</h3>
+      <ul><li>A bad answer for one cover no longer stops the download of the others.</li></ul>
+      <h3>Known issues</h3>
+      <ul><li><b>The PS2 logo row moved.</b> The setup panel's <b>PS2 logo</b> row is now under DISPLAY.</li><li><b>No covers on the web page.</b> The phone's Games page lists titles without covers for now.</li><li><b>Long lists on the web page.</b> The page shows the first 300 games of a list; use the search or a filter to reach the rest.</li><li><b>ZSO is new.</b> ZSO games from USB, MX4SIO, HDD and MMCE have only run in an emulator so far, and they may load slower than the ISO. If one does not start or stutters, keep that game as an ISO and tell us which one.</li></ul>
+    </div>
+  </section>
+
   <section class="chapter" id="v1.3">
     <header><b>1.3</b><h2 class="mono">2026-11-19 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.3">download</a></h2></header>
     <div>
