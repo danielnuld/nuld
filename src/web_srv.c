@@ -97,7 +97,14 @@ static void server(void *arg) // its own thread, while run
 			struct timeval tv = {0, 200000}; // run is looked at five times a second
 			if (select(ls + 1, &fs, NULL, NULL, &tv) <= 0) continue;
 			int c = accept(ls, NULL, NULL);
-			if (c >= 0) serve(c), close(c);
+			if (c < 0) continue;
+			serve(c);
+			// the browser closes first (it has the whole body by Content-Length): the side that closes first keeps the
+			// connection 2 minutes in TIME_WAIT, and lwIP's few TCP slots are the console's, for achievements and Neutrino
+			static char sink[64];
+			for (int ms = 0, r; ms < 2000 && run && (r = recv(c, sink, sizeof(sink), 0x08)) != 0; ms += 10)
+				if (r < 0) usleep(10000);
+			close(c);
 		}
 	if (ls >= 0) close(ls);
 	BARRIER();
@@ -180,6 +187,12 @@ static void handle(void) // render thread: rq_* -> out, out_st
 		else out_st = 400, jb_raw(&out, "{\"ok\":0}");
 	} else out_st = 404, jb_raw(&out, "{\"ok\":0}");
 	if (out.full) out_st = 500, out.n = 0, jb_raw(&out, "{\"ok\":0}");
+}
+
+void web_stop(void) // render thread, before a launch: no server thread or socket left when the network goes down
+{
+	run = 0;
+	for (int t = 0; t < 300 && alive; t++) usleep(10000); // it looks at run every 200 ms; a send gives up within 5 s
 }
 
 void web_poll(int want) // render thread

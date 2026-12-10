@@ -4,3 +4,4 @@
 extern volatile int web_hits; // requests served this session (the tab shows it)
 const char *web_url(void);   // "http://<ip>/<token>", "" while the server is off
 void web_poll(int want);     // render thread, every frame: want = the tab is open (wiz_web)
+void web_stop(void);         // render thread, before launching: the server is off and its thread gone (or 3 s passed)

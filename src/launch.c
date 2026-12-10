@@ -1,4 +1,5 @@
 #include "launch.h"
+#include "web_srv.h"
 #include "settings.h"
 #include "config.h"
 #include "saves.h"
@@ -61,6 +62,7 @@ char self_path[128]; // this ELF as it was started (argv[0]), for restart_self
 void restart_self(void) // the setup wizard saved (#15): start NULD again, as launch() leaves for an app
 {
 	char *argv[2] = {self_path, ""};
+	web_stop(); // the web config's server: its sockets closed before the network goes down (v1.5-1)
 	ra_launching = 1, ra_abort = 1;
 	for (int t = 0; t < 150 && ra_busy; t++) usleep(10000);
 	if (!ra_busy && dl_state != 1 && dl_state != 2) net_down();
@@ -115,6 +117,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	if (cv[i].kind == K_PS2 && uses_vmc(i) && !vmc_ready(i)) { launch_err = _("Could not create the virtual memory card"); return; }
 	// no ISO read nor socket call of the achievements worker left half-way under the IOP reset (phase 16: the game
 	// hung when launched while its hash was being computed); the render thread sleeps so the worker can stop
+	web_stop(); // the web config's server: its sockets closed before the network goes down (v1.5-1)
 	ra_launching = 1, ra_abort = 1;
 	for (int t = 0; t < 150 && ra_busy; t++) usleep(10000);
 	// phase 16b: the watch list and the agent's config, while the network is still up (the worker takes no new work)
