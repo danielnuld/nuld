@@ -1,1 +1,3 @@
 *.sh text eol=lf
+# packed byte for byte into src/data/web_page.h
+assets/web/index.html text eol=lf
