@@ -344,10 +344,11 @@ static void wiz_web_panel(int x, int y, int w, int h) // the address and its QR 
 	gfx_text(&gfx_font_ui, tx, ty, _("Settings from your phone or PC"), TEXT);
 	gfx_text(&gfx_font_ui, tx, ty + 44, *url ? url : _("Starting..."), ACID);
 	static char lines[6][128];
-	static int n, last_lang = -1;
-	if (lang != last_lang)
+	static int n, last_lang = -1, last_w;
+	int tw = x + w - 28 - tx; // it changes once the QR is there (not in the first frames): wrapped again then
+	if (lang != last_lang || tw != last_w)
 		n = wrap(_("Scan the code, or open the address in a browser on the same network. It works while this tab is "
-		           "open; every change is saved at once."), x + w - 28 - tx, lines, 6), last_lang = lang;
+		           "open; every change is saved at once."), tw, lines, 6), last_lang = lang, last_w = tw;
 	for (int i = 0; i < n; i++) gfx_text(&gfx_font_mono, tx, ty + 96 + i * 20, lines[i], TEXT2);
 	char a[64];
 	snprintf(a, sizeof(a), _("Requests: %d"), web_hits);
