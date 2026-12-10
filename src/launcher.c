@@ -17,6 +17,7 @@
 #include "ra.h"
 #include "selfupd.h"
 #include "wizard.h"
+#include "web_srv.h"
 #include "home.h"
 #include "launch.h"
 
@@ -236,6 +237,7 @@ int main(int argc, char *argv[])
 			if (gicon_state[0] == 2) gicon_state[0] = 0, gicon[0] = NULL; // ponytail: the old icon leaks (rare, small)
 			disc_new = 0;
 		}
+		web_poll(wiz_web()); // the web config (v1.5-1): its requests, saves, and the server on / off with the PHONE tab
 		refilter();
 		if (!nord && filter != F_ALL) filter = F_ALL, refilter(); // the last favourite went: back to all
 		if (nord && pos[sel] < 0) sel = order[0]; // e.g. the disc changed kind under a PS1 filter
@@ -266,9 +268,7 @@ int main(int argc, char *argv[])
 					if (vmc_state[sel] == 2) free(vdir[sel]), vdir[sel] = NULL, vmc_state[sel] = 0; // 1: in flight, ponytail
 					if (gicon_state[sel] == 2) gicon_state[sel] = 0, gicon[sel] = NULL; // ponytail: the old icon leaks
 				}
-				if (usb && !ini_save(&games, GAMES_INI, _("; NULD - per-game options (triangle menu)\n"
-				                     "; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n"
-				                     "; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n")))
+				if (usb && !games_save())
 					toast = 180, toast_msg = _("Could not save the options to the USB");
 			}
 		} else if (ach_row >= 0) { // Logros panel owns the pad until ○/△ (phase 16)

@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NULD</title>
+<!-- The web config (roadmap v1.5-1), served by the console (src/web_srv.c). tools/web_page.py packs it into
+     src/data/web_page.h. Its colours come from the console's theme; its texts are in es / en / pt below. -->
+<style>
+:root{--bg:#000;--panel:#0a0a0a;--row:#1a1a1a;--edge:#333;--dim:#666;--text:#eee;--text2:#bbb;--label:#888;--accent:#b6ff00;--inv:#000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--panel);border-bottom:1px solid var(--edge);padding:12px 16px 0}
+h1{margin:0 0 10px;font-size:18px;letter-spacing:.12em}h1 b{color:var(--accent)}
+nav{display:flex;gap:8px}
+nav button{flex:1;padding:12px;border:0;border-bottom:3px solid transparent;background:none;color:var(--text2);font:inherit;font-weight:600}
+nav button.on{color:var(--text);border-color:var(--accent)}
+main{padding:8px 16px 96px;max-width:720px;margin:0 auto}
+h2{font-size:13px;letter-spacing:.14em;color:var(--label);margin:24px 0 8px;text-transform:uppercase}
+.row{background:var(--panel);border:1px solid var(--row);border-radius:10px;padding:14px;margin:8px 0}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.lab{font-weight:600}
+.help{color:var(--label);font-size:13px;margin-top:6px}
+select,input[type=text],input[type=password],input[type=search]{width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);color:var(--text);font:inherit;margin-top:8px}
+input[type=range]{width:100%;margin-top:10px;accent-color:var(--accent)}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;margin:0;position:absolute;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:15px;background:var(--edge);transition:.15s}
+.sw span:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--text);transition:.15s}
+.sw input:checked+span{background:var(--accent)}.sw input:checked+span:after{left:25px;background:var(--inv)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:40px;padding:8px 12px;border-radius:20px;border:1px solid var(--edge);background:none;color:var(--text2);font:inherit;font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--inv);font-weight:600}
+.game{display:flex;align-items:center;gap:10px}
+.game .t{flex:1;min-width:0}.game .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game small{color:var(--label)}
+.star{width:44px;height:44px;flex:none;border:0;background:none;font-size:26px;color:var(--dim)}
+.star.on{color:var(--accent)}
+.more{margin-top:10px;border-top:1px solid var(--row);padding-top:4px}
+.more label{display:block;color:var(--text2);font-size:14px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:var(--inv);padding:10px 18px;border-radius:20px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1}#toast.err{background:#e33;color:#fff}
+.note{color:var(--accent);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><h1><b>NULD</b> <span id="ver"></span></h1>
+<nav><button id="tS" class="on"></button><button id="tG"></button></nav></header>
+<main id="m"></main>
+<div id="toast"></div>
+<script>
+"use strict";
+const T={
+es:{S:"Ajustes",G:"Juegos",tabs:["Juegos","Pantalla","Red","Jellyfin","Memory card","Logros","Sistema"],saved:"Guardado",err:"No se pudo guardar",boot:"Se aplica al reiniciar NULD",off:"Sin conexión con la consola: ¿sigue abierta la pestaña MÓVIL?",search:"Buscar",all:"Todos",fav:"Favoritos",apps:"Apps",video:"Video",mc:"Memory card",compat:"Modo de compatibilidad",gc:"Modos de Neutrino",def:"Por defecto",no:"No",pwset:"(guardada; escribe otra para cambiarla)",none:"Ningún juego",yes:"Sí"},
+en:{S:"Settings",G:"Games",tabs:["Games","Display","Network","Jellyfin","Memory card","Achievements","System"],saved:"Saved",err:"Could not save",boot:"Applies when NULD restarts",off:"No answer from the console: is the PHONE tab still open?",search:"Search",all:"All",fav:"Favourites",apps:"Apps",video:"Video",mc:"Memory card",compat:"Compatibility mode",gc:"Neutrino modes",def:"Default",no:"No",pwset:"(saved; type another to change it)",none:"No games",yes:"Yes"},
+pt:{S:"Ajustes",G:"Jogos",tabs:["Jogos","Tela","Rede","Jellyfin","Memory card","Conquistas","Sistema"],saved:"Salvo",err:"Não foi possível salvar",boot:"Vale ao reiniciar o NULD",off:"Sem resposta do console: a aba CELULAR continua aberta?",search:"Buscar",all:"Todos",fav:"Favoritos",apps:"Apps",video:"Vídeo",mc:"Memory card",compat:"Modo de compatibilidade",gc:"Modos do Neutrino",def:"Padrão",no:"Não",pwset:"(salva; digite outra para mudar)",none:"Nenhum jogo",yes:"Sim"}};
+const BTN=["L1","L2","R1","R2","L3","R3","START","SELECT","ARRIBA","ABAJO","IZQUIERDA","DERECHA","TRIANGULO","CIRCULO","X","CUADRADO"];
+const BASE=location.pathname.replace(/\/?$/,"/");
+let st,t,tab="S",flt=-1,q="",open=-1;
+const $=(s,p=document)=>p.querySelector(s);
+const el=(tag,a={},...k)=>{const e=document.createElement(tag);for(const n in a)n.startsWith("on")?e.addEventListener(n.slice(2),a[n]):n=="cls"?e.className=a[n]:e.setAttribute(n,a[n]);for(const c of k)e.append(c);return e};
+let tt;function toast(m,err){const e=$("#toast");e.textContent=m;e.className="show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className=err?"err":"",2200)}
+async function post(path){try{const r=await fetch(BASE+path,{method:"POST"});const j=await r.json();if(!j.ok)throw 0;return j}catch(e){toast(t.err,1);throw e}}
+async function set(s,v){const j=await post("api/set?sec="+encodeURIComponent(s.sec)+"&key="+encodeURIComponent(s.key)+"&val="+encodeURIComponent(v));
+ if(s.key!="clave")s.v=v;else s.pw=v?1:s.pw;toast(j.boot?t.saved+" — "+t.boot:t.saved);
+ if(s.sec=="ui")load();else render()}
+async function game(g,k,v){await post("api/game?i="+g.i+"&k="+k+"&v="+encodeURIComponent(v));toast(t.saved);load()}
+const val=(sec,key)=>(st.s.find(s=>s.sec==sec&&s.key==key)||{}).v||"";
+function shown(s){
+ if(s.sec=="red"&&s.key!="ip"&&s.key!="dns")return val("red","ip").toLowerCase()!="dhcp";
+ if(s.sec=="jellyfin"&&s.key!="servidor")return !!val("jellyfin","servidor");
+ if(s.sec=="logros"&&s.key=="servidor")return val("logros","activos")=="si";
+ return true}
+function name(v){return v=="si"?t.yes:v=="no"?t.no:v}
+function ctl(s){
+ const vs=s.vals,box=el("div",{cls:"row"}),top=el("div",{cls:"top"},el("div",{cls:"lab"},s.label));box.append(top);
+ if(vs=="si|no"){const c=el("input",{type:"checkbox",onchange:e=>set(s,e.target.checked?"si":"no")});c.checked=s.v=="si";top.append(el("label",{cls:"sw"},c,el("span")))}
+ else if(s.key=="tema"){const se=el("select",{onchange:e=>set(s,e.target.value)});for(const[k,n]of st.themes)se.append(el("option",{value:k},n));se.value=s.v;box.append(se)}
+ else if(vs.includes("|")){const se=el("select",{onchange:e=>set(s,e.target.value)});for(const o of vs.split("|"))se.append(el("option",{value:o},name(o)));se.value=s.v;box.append(se)}
+ else if(vs.includes(",")){const on=new Set(s.v.split(",").map(x=>x.trim()).filter(x=>x)),ch=el("div",{cls:"chips"});
+  for(const o of vs.split(","))ch.append(el("button",{cls:"chip"+(on.has(o)?" on":""),onclick:()=>{on.has(o)?on.delete(o):on.add(o);
+   if(o=="mx4sio"&&on.has(o))on.delete("mmce");if(o=="mmce"&&on.has(o))on.delete("mx4sio");if(!on.size)return render();
+   set(s,vs.split(",").filter(x=>on.has(x)).join(", "))}},o));box.append(ch)}
+ else if(vs.includes("-")){const[lo,hi]=vs.split("-").map(Number),out=el("span",{},s.v);top.append(out);
+  box.append(el("input",{type:"range",min:lo,max:hi,step:5,value:s.v,oninput:e=>out.textContent=e.target.value,onchange:e=>set(s,e.target.value)}))}
+ else if(s.sec=="igr"){const on=new Set(s.v.split("+").filter(x=>x)),ch=el("div",{cls:"chips"});
+  for(const b of BTN)ch.append(el("button",{cls:"chip"+(on.has(b)?" on":""),onclick:()=>{on.has(b)?on.delete(b):on.add(b);set(s,BTN.filter(x=>on.has(x)).join("+"))}},b));box.append(ch)}
+ else{const pw=s.key=="clave",i=el("input",{type:pw?"password":"text",autocomplete:"off",autocapitalize:"off",spellcheck:"false",placeholder:pw&&s.pw>0?"••••":"",onchange:e=>{set(s,e.target.value);if(pw)e.target.value=""}});
+  if(!pw)i.value=s.v;box.append(i);if(pw&&s.pw>0)box.append(el("div",{cls:"help"},t.pwset))}
+ if(s.help)box.append(el("div",{cls:"help"},s.help.replace(/\n/g," ")));
+ return box}
+function settings(m){for(let k=0;k<t.tabs.length;k++){const rows=st.s.filter(s=>s.tab==k&&shown(s));if(!rows.length)continue;m.append(el("h2",{},t.tabs[k]));for(const s of rows)m.append(ctl(s))}}
+function games(m){
+ const sr=el("input",{type:"search",placeholder:t.search,value:q,oninput:e=>{q=e.target.value;list()}});m.append(sr);
+ const ch=el("div",{cls:"chips"});for(const[f,n]of[[-1,t.all],[9,"★ "+t.fav],[0,"PS2"],[1,"PS1"],[2,t.apps]])ch.append(el("button",{cls:"chip"+(flt==f?" on":""),onclick:()=>{flt=f;render()}},n));m.append(ch);
+ const L=el("div",{id:"gl"});m.append(L);list()}
+function opts(g){
+ const d=el("div",{cls:"more"}),sel=(lab,arr,cur,dflt,k)=>{const se=el("select",{onchange:e=>game(g,k,e.target.value)});arr.forEach((n,i)=>se.append(el("option",{value:i},i?n:n+" ("+arr[dflt]+")")));se.value=cur;d.append(el("label",{},lab),se)};
+ sel(t.video,st.vid,g.v,g.ev,"video");
+ if(!g.hdl)sel(t.mc,st.mc,g.m,g.em,"mc");
+ const c=el("select",{onchange:e=>game(g,"compat",e.target.value)});["0","1","2","3"].forEach(x=>c.append(el("option",{value:x},x=="0"?t.no:x)));c.value=g.c;d.append(el("label",{},t.compat),c);
+ const on=new Set(g.gc),ch=el("div",{cls:"chips"});"02357".split("").forEach((x,k)=>ch.append(el("button",{cls:"chip"+(on.has(x)?" on":""),onclick:()=>{on.has(x)?on.delete(x):on.add(x);game(g,"gc",[...on].join(""))}},st.gc[k])));
+ d.append(el("label",{},t.gc),ch);return d}
+function list(){
+ const L=$("#gl");if(!L)return;L.textContent="";const qq=q.toLowerCase();
+ const gs=st.g.filter(g=>(flt<0||(flt==9?g.f:g.k==flt))&&(!qq||g.t.toLowerCase().includes(qq)||g.s.toLowerCase().includes(qq)));
+ if(!gs.length)L.append(el("div",{cls:"help"},t.none));
+ for(const g of gs.slice(0,300)){const r=el("div",{cls:"row"}),
+  hd=el("div",{cls:"game"},el("div",{cls:"t",onclick:()=>{if(g.k==0){open=open==g.i?-1:g.i;list()}}},el("div",{},g.t),el("small",{},[g.s,["PS2","PS1","APP"][g.k]].filter(x=>x).join(" · "))),
+   el("button",{cls:"star"+(g.f?" on":""),"aria-label":t.fav,onclick:()=>game(g,"fav",g.f?0:1)},g.f?"★":"☆"));
+  r.append(hd);if(open==g.i)r.append(opts(g));L.append(r)}}
+function render(){
+ t=T[st.lang]||T.en;document.documentElement.lang=st.lang;$("#ver").textContent=st.ver;
+ $("#tS").textContent=t.S;$("#tG").textContent=t.G;$("#tS").className=tab=="S"?"on":"";$("#tG").className=tab=="G"?"on":"";
+ const r=document.documentElement.style;for(const k in st.theme)r.setProperty("--"+k,st.theme[k]);
+ const m=$("#m"),y=scrollY;m.textContent="";tab=="S"?settings(m):games(m);scrollTo(0,y)}
+async function load(){try{const r=await fetch(BASE+"api/state");if(!r.ok)throw 0;st=await r.json();render()}catch(e){toast((t||T.en).off,1)}}
+$("#tS").onclick=()=>{tab="S";render()};$("#tG").onclick=()=>{tab="G";render()};
+load();
+</script>
+</body>
+</html>

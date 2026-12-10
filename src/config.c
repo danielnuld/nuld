@@ -86,8 +86,7 @@ const char gc_modes[] = "02357";
 const char *const gc_name_l[5] = {N_("Fast reads (0)"), N_("Synchronous reads (2)"), N_("No syscall hooks (3)"),
                                   N_("Emulate DVD-DL (5)"), N_("Fix buffer overrun (7)")};
 static const char *mc_key[MC_N] = {NULL, "juego", "compartida", "fisica"};
-static const char *const mc_labels[MC_N] = {N_("Default"), N_("Per-game virtual"), N_("Shared virtual"), N_("Physical (slot 1)")};
-#define mc_label(i) _(mc_labels[i])
+const char *const mc_labels[MC_N] = {N_("Default"), N_("Per-game virtual"), N_("Shared virtual"), N_("Physical (slot 1)")};
 
 static int vid_index(const char *s)
 {
@@ -95,7 +94,7 @@ static int vid_index(const char *s)
 		if (!strcasecmp(s, vid_key[v])) return v;
 	return 0;
 }
-static int game_vid(int i) { return vid_index(ini_get(&games, cv[i].serial, "video", "")); }
+int game_vid(int i) { return vid_index(ini_get(&games, cv[i].serial, "video", "")); }
 int game_video(int i) // effective mode, 1..3
 {
 	int v = game_vid(i);
@@ -108,7 +107,7 @@ static int mc_index(const char *s)
 		if (!strcasecmp(s, mc_key[m])) return m;
 	return 0;
 }
-static int game_mcv(int i) { return mc_index(ini_get(&games, cv[i].serial, "mc", "")); }
+int game_mcv(int i) { return mc_index(ini_get(&games, cv[i].serial, "mc", "")); }
 int game_mc(int i) // effective memory card mode (phase 14); HD Loader games only have the real one
 {
 	if (cv[i].kind == K_PS2 && src[(int)cv[i].src].type == SRC_HDL) return MC_REAL;
@@ -142,6 +141,36 @@ void opt_change(int i, int row, int dir)
 		v[n] = 0;
 		ini_set(&games, s, "gc", n ? v : NULL);
 	}
+}
+
+int game_set(int i, const char *k, const char *v)
+{
+	if (i <= 0 || i >= ncv || cv[i].kind == K_DISC) return 0;
+	int x = atoi(v);
+	const char *s = cv[i].serial;
+	char b[8];
+	if (!strcmp(k, "fav")) return ini_set(&games, game_key(i), "favorito", x ? "si" : NULL), 1;
+	if (cv[i].kind != K_PS2 || x < 0 || x > 3) return 0;
+	if (!strcmp(k, "video")) ini_set(&games, s, "video", vid_key[x]);
+	else if (!strcmp(k, "mc") && src[(int)cv[i].src].type != SRC_HDL) ini_set(&games, s, "mc", mc_key[x]);
+	else if (!strcmp(k, "compat")) snprintf(b, sizeof(b), "%d", x), ini_set(&games, s, "compat", x ? b : NULL);
+	else if (!strcmp(k, "gc")) { // the modes in gc_modes' order, whatever order they came in
+		int n = 0;
+		for (const char *p = v; *p; p++)
+			if (!strchr(gc_modes, *p)) return 0;
+		for (int m = 0; m < 5; m++)
+			if (strchr(v, gc_modes[m])) b[n++] = gc_modes[m];
+		b[n] = 0;
+		ini_set(&games, s, "gc", n ? b : NULL);
+	} else return 0;
+	return 1;
+}
+
+int games_save(void)
+{
+	return usb && ini_save(&games, GAMES_INI, _("; NULD - per-game options (triangle menu)\n"
+	                       "; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n"
+	                       "; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n"));
 }
 
 void opt_value(int i, int row, char *out, int n)

@@ -19,3 +19,4 @@ extern const int settings_n;
 const setting *set_find(const char *sec, const char *key);
 const char *set_get(const ini *c, const char *sec, const char *key); // the value, or the model's default
 int config_text(int lang, char *out, int max); // config.ini's template in that language; its length, -1 if too big
+int set_valid(const setting *s, const char *v); // a value config.ini may hold for s: one of its vals, a number in range, one line of text

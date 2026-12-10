@@ -21,6 +21,8 @@ void load_config(void);
 extern const char *const vid_labels[4];
 extern const char gc_modes[];
 extern const char *const gc_name_l[5];
+extern const char *const mc_labels[MC_N];
+#define mc_label(i) _(mc_labels[i])
 int game_video(int i);
 int game_mc(int i);
 int game_compat(int i);
@@ -30,3 +32,7 @@ int game_fav(int i);
 int opt_rows(int i);
 void opt_change(int i, int row, int dir);
 void opt_value(int i, int row, char *out, int n);
+int game_vid(int i);  // the game's own choice, 0 = the default: video 0-3, mc 0-3 (vid_labels, MC_*)
+int game_mcv(int i);
+int game_set(int i, const char *k, const char *v); // the web config: fav 0|1, video / mc / compat 0-3, gc "0237"; 1 if set
+int games_save(void); // juegos.ini to the USB; 0 if it failed (or no USB)

@@ -49,6 +49,10 @@ msgstr ""
 msgid "Physical (slot 1)"
 msgstr ""
 
+#: src/config.c
+msgid "; NULD - per-game options (triangle menu)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n"
+msgstr ""
+
 #: src/config.c src/wizard.c
 msgid "Yes"
 msgstr ""
@@ -379,10 +383,6 @@ msgstr ""
 
 #: src/launcher.c
 msgid "Setup saved"
-msgstr ""
-
-#: src/launcher.c
-msgid "; NULD - per-game options (triangle menu)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n"
 msgstr ""
 
 #: src/launcher.c
@@ -750,6 +750,10 @@ msgid "SYSTEM"
 msgstr ""
 
 #: src/wizard.c
+msgid "PHONE"
+msgstr ""
+
+#: src/wizard.c
 msgid "Triangle"
 msgstr ""
 
@@ -807,6 +811,22 @@ msgstr ""
 
 #: src/wizard.c
 msgid "Update NULD to %s"
+msgstr ""
+
+#: src/wizard.c
+msgid "Settings from your phone or PC"
+msgstr ""
+
+#: src/wizard.c
+msgid "Starting..."
+msgstr ""
+
+#: src/wizard.c
+msgid "Scan the code, or open the address in a browser on the same network. It works while this tab is open; every change is saved at once."
+msgstr ""
+
+#: src/wizard.c
+msgid "Requests: %d"
 msgstr ""
 
 #: src/wizard.c

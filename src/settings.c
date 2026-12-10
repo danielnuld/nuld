@@ -1,5 +1,6 @@
 // The settings model (settings.h). Pure: the host self-test checks the template it makes.
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include "settings.h"
@@ -111,6 +112,33 @@ int config_text(int l, char *out, int max)
 #undef PUT
 }
 
+int set_valid(const setting *s, const char *v)
+{
+	int n = strlen(v);
+	if (n >= INI_VAL) return 0;
+	for (const char *p = v; *p; p++)
+		if ((unsigned char)*p < 0x20 || *p == ';' || *p == '#') return 0; // one line, and not a comment in config.ini
+	if (!s->vals) return 1;
+	if (strchr(s->vals, '|') || strchr(s->vals, ',')) { // one of "a|b", or a non-empty list of "a,b"
+		int list = strchr(s->vals, ',') != NULL, k = 0;
+		for (const char *p = v;; k++) {
+			while (*p == ' ') p++;
+			int l = strcspn(p, list ? ", " : "");
+			if (!l) return 0;
+			const char *a = s->vals;
+			while (*a && !(!strncasecmp(a, p, l) && (!a[l] || a[l] == '|' || a[l] == ','))) a += strcspn(a, "|,"), a += !!*a;
+			if (!*a) return 0;
+			p += l;
+			while (*p == ' ') p++;
+			if (!*p) return 1;
+			if (!list || *p++ != ',') return 0;
+		}
+	}
+	char *e;
+	long x = strtol(v, &e, 10), lo = atol(s->vals), hi = atol(strchr(s->vals, '-') + 1);
+	return n && !*e && x >= lo && x <= hi; // "lo-hi"
+}
+
 #ifdef SELFTEST // host check: make test (ini.c and lang.c linked in, ini.c built with SELFTEST_LIB)
 #include <assert.h>
 int lang;
@@ -141,6 +169,13 @@ int main(void)
 	static ini e;
 	lang = 0, assert(!strcmp(set_get(&e, "ui", "idioma"), "es")), lang = 2, assert(!strcmp(set_get(&e, "ui", "idioma"), "pt"));
 	assert(!strcmp(set_get(&e, "video", "modo"), "480p") && !*set_get(&e, "nada", "nada"));
+	const setting *o = set_find("juegos", "origen"), *m = set_find("memorycard", "modo"), *vol = set_find("sonido", "volumen");
+	assert(set_valid(m, "fisica") && set_valid(m, "Juego") && !set_valid(m, "jueg") && !set_valid(m, "") && !set_valid(m, "juego|x"));
+	assert(set_valid(o, "usb") && set_valid(o, "usb, hdd,udpfs") && !set_valid(o, "usb,") && !set_valid(o, "usb,,hdd"));
+	assert(!set_valid(o, "") && !set_valid(o, "usb,floppy") && !set_valid(o, "us"));
+	assert(set_valid(vol, "0") && set_valid(vol, "100") && !set_valid(vol, "101") && !set_valid(vol, "5x") && !set_valid(vol, ""));
+	assert(set_valid(set_find("red", "dns"), "") && set_valid(set_find("red", "dns"), "1.1.1.1"));
+	assert(!set_valid(set_find("red", "dns"), "a\nb") && !set_valid(set_find("red", "dns"), "x ; y"));
 	printf("settings selftest ok\n");
 	return 0;
 }

@@ -8,14 +8,20 @@
 #include "sound.h"
 #include "combo.h"
 #include "ra.h"
+#include "web_srv.h"
+#include "net.h"
+#include "qrcodegen.h"
 
 // ---- setup panel (#15, roadmap v1.4): one tab per section of the settings model (settings.c), L1 / R1 between them;
 // every config.ini key is a row. The panel edits a copy of cfg (w_cfg) and START saves it; the memory card rows
 // put the boot stub on a chosen card and set how FreeMcBoot 1.966 starts it (fmcb.c). Opens by itself on the first
 // boot (no config.ini) and with START; saving restarts NULD only when the sources or the network changed (read at
 // boot). ponytail: free text (IPs, servers, combos) is shown, not edited: no keyboard on the pad (v1.5 web config) ----
-enum { R_CARD = -1, R_FMCB = -2, R_UPD = -3, R_VER = -4 }; // the panel's own rows, after (or before) the model's
-static const char *const w_tabs[SET_N] = {N_("GAMES"), N_("DISPLAY"), N_("NETWORK"), "JELLYFIN", "MEMORY CARD", N_("ACHIEVEMENTS"), N_("SYSTEM")};
+enum { R_CARD = -1, R_FMCB = -2, R_UPD = -3, R_VER = -4, R_WEB = -5 }; // the panel's own rows, after (or before) the model's
+static const char *const w_tabs[SET_N + 1] = {N_("GAMES"), N_("DISPLAY"), N_("NETWORK"), "JELLYFIN", "MEMORY CARD", N_("ACHIEVEMENTS"), N_("SYSTEM"),
+	N_("PHONE")};
+#define W_WEB SET_N // the web config's tab (roadmap v1.5-1): only with the network up, the server runs while it is open
+static int w_ntabs(void) { return SET_N + (*net_ip() && !net_busy); }
 static const char w_chip[] = {SRC_USB, SRC_HDD, SRC_MX4SIO, SRC_ILINK, SRC_MMCE, SRC_UDPBD, SRC_UDPFS}; // checkboxes
 #define W_NCHIP (int)sizeof(w_chip)
 static const char *const w_lk[] = {"Auto", "R1", "L1", "R2", "L2", N_("Triangle"), N_("Circle"), N_("Square"), N_("Cross"), "Start", "Select"};
@@ -47,6 +53,7 @@ static int is(const setting *s, const char *sec, const char *key) { return !strc
 static void w_tab_set(int t)
 {
 	w_tab = t, w_n = 0, wiz = 0, w_cur = 0;
+	if (t == W_WEB) { w_row[w_n++] = R_WEB; return; }
 	if (t == SET_UPDATES && upd_avail) w_row[w_n++] = R_UPD;
 	for (int i = 0; i < settings_n && w_n < 9; i++) // the layout holds 6 (settings selftest), w_row 12
 		if (settings[i].section == t) w_row[w_n++] = i;
@@ -65,7 +72,7 @@ void wiz_open(void)
 	SignalSema(icon_sema);
 }
 
-static void wiz_save(void) // icon thread
+static void wiz_save(int all) // icon thread; all = 0: config.ini alone (the web config's saves)
 {
 	static char out[16384];
 	w_restart = 0;
@@ -94,6 +101,7 @@ static void wiz_save(void) // icon thread
 	w_nsum = 1;
 	w_quiet = ok && !w_restart && !w_fmcb;
 	// the stub only when its rows changed: checking it on the card takes seconds, and the boot installs it anyway
+	if (!all) return;
 	int c = w_card != w_card0 || w_fmcb ? w_card : -1, stub = c >= 0 && stub_write(c), v = w_fmcb, fp = w_fmcb_card();
 	if (c >= 0) snprintf(w_sum[w_nsum++], 100, "mc%d:/BOOT/NULD.ELF: %s", c, stub ? "ok" : "ERROR"), w_quiet &= stub;
 	if (v > 0 && fp >= 0 && stub) {
@@ -120,7 +128,8 @@ void wiz_job(void) // icon thread, woken by wiz_open and by Save
 			if (b && (fmcb_txt[p] = malloc(n + FMCB_ROOM))) memcpy(fmcb_txt[p], b, n), fmcb_txt[p][n] = 0, fmcb_len[p] = n;
 			free(b);
 		}
-	else if (job == 2) wiz_save();
+	else if (job == 2) wiz_save(1);
+	else if (job == 4) wiz_save(0);
 	else if (job == 3) update_install(), w_restart = 1, w_quiet = 0, job = 2; // its summary, like a save
 	if (job) w_job = 0, w_done = job;
 }
@@ -228,7 +237,7 @@ void wiz_input(unsigned pressed, unsigned rep) // render thread, while open and 
 	if (wiz < 0 || wiz >= w_n) return;
 	const setting *s = w_set();
 	int k = w_row[wiz], src_row = s && s->vals && strchr(s->vals, ',');
-	if (pressed & (PAD_L1 | PAD_R1)) w_tab_set((w_tab + (pressed & PAD_R1 ? 1 : SET_N - 1)) % SET_N), play(S_MOVE, 70);
+	if (pressed & (PAD_L1 | PAD_R1)) w_tab_set((w_tab + (pressed & PAD_R1 ? 1 : w_ntabs() - 1)) % w_ntabs()), play(S_MOVE, 70);
 	else if (pressed & PAD_DOWN) { if (wiz < w_n - 1) wiz++, w_cur = 0, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
 	else if (pressed & PAD_UP) { if (wiz > 0) wiz--, w_cur = 0, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
 	else if (pressed & PAD_CROSS && src_row) play(wiz_toggle() ? S_MOVE : S_EDGE, 70);
@@ -276,6 +285,62 @@ static int wrap(const char *t, int w, char lines[][128], int max) // greedy word
 	return n;
 }
 
+int wiz_web(void) { return wiz >= 0 && w_tab == W_WEB && w_job != 2 && w_done != 2; }
+
+int wiz_web_set(const setting *s, const char *v) // render thread (web_poll): as the panel's own change, then saved
+{
+	if (!set_valid(s, v) || (is(s, "ui", "tema") && strcasecmp(themes[theme_of(v)].key, v))) return 0; // a theme NULD has
+	if (is(s, "jellyfin", "clave") && !*v) return 1; // the page never has the password: empty = keep it
+	ini_set(&w_cfg, s->sec, s->key, v);
+	if (is(s, "ui", "tema")) theme_set(theme_of(v));
+	if (is(s, "ui", "idioma")) lang = w_lang0 = lang_of(v); // saved: closing with circle keeps it
+	return 1;
+}
+
+int wiz_web_save(void) // render thread: queue the save of config.ini; 0 while the icon thread is busy (try later)
+{
+	if (w_job) return 0;
+	w_job = 4, SignalSema(icon_sema);
+	return 1;
+}
+
+static void wiz_web_panel(int x, int y, int w, int h) // the address and its QR code
+{
+	static uint8_t qr[qrcodegen_BUFFER_LEN_FOR_VERSION(4)];
+	static char url[48];
+	static int ok;
+	if (strcmp(url, web_url())) { // a new session (token): encoded once, not every frame
+		uint8_t tmp[sizeof(qr)];
+		snprintf(url, sizeof(url), "%s", web_url());
+		ok = *url && qrcodegen_encodeText(url, tmp, qr, qrcodegen_Ecc_MEDIUM, 1, 4, qrcodegen_Mask_AUTO, 1);
+	}
+	int qs = ok ? qrcodegen_getSize(qr) : 0, m = qs ? 232 / (qs + 8) : 0, side = m * (qs + 8); // 4 modules of quiet zone
+	int qx = x + 28, qy = y + 4;
+	if (qs) {
+		gfx_rect(qx, qy, side, side, 0xFFFFFF);
+		for (int r = 0; r < qs; r++) // dark runs of a row as one rectangle each
+			for (int c = 0; c < qs;) {
+				int e = c;
+				while (e < qs && qrcodegen_getModule(qr, e, r)) e++;
+				if (e > c) gfx_rect(qx + (4 + c) * m, qy + (4 + r) * m, (e - c) * m, m, 0x000000), c = e;
+				else c++;
+			}
+	}
+	int tx = qx + side + 36, ty = qy + 8;
+	gfx_text(&gfx_font_ui, tx, ty, _("Settings from your phone or PC"), TEXT);
+	gfx_text(&gfx_font_ui, tx, ty + 44, *url ? url : _("Starting..."), ACID);
+	static char lines[6][128];
+	static int n, last_lang = -1;
+	if (lang != last_lang)
+		n = wrap(_("Scan the code, or open the address in a browser on the same network. It works while this tab is "
+		           "open; every change is saved at once."), x + w - 28 - tx, lines, 6), last_lang = lang;
+	for (int i = 0; i < n; i++) gfx_text(&gfx_font_mono, tx, ty + 96 + i * 20, lines[i], TEXT2);
+	char a[64];
+	snprintf(a, sizeof(a), _("Requests: %d"), web_hits);
+	gfx_text(&gfx_font_mono, tx, qy + side - 20, a, LABEL);
+	(void)h;
+}
+
 void wiz_panel(void) // design: the claude.ai canvas of roadmap v1.5-1 (TV board)
 {
 	char a[128];
@@ -304,8 +369,8 @@ void wiz_panel(void) // design: the claude.ai canvas of roadmap v1.5-1 (TV board
 		return;
 	}
 	int tx = x + 24; // the tabs, as the home's filters: L1 [GAMES] DISPLAY ... R1
-	for (int t = -1; t <= SET_N; t++) {
-		if (t < 0 || t == SET_N) {
+	for (int t = -1, nt = w_ntabs(); t <= nt; t++) {
+		if (t < 0 || t == nt) {
 			const char *key = t < 0 ? "L1" : "R1";
 			int kw = gfx_text_width(&gfx_font_mono, key) + 12;
 			frame1(tx, ry + 4, kw, 22, LABEL);
@@ -319,6 +384,7 @@ void wiz_panel(void) // design: the claude.ai canvas of roadmap v1.5-1 (TV board
 		tx += pw + 6;
 	}
 	ry += 44;
+	if (w_tab == W_WEB) { wiz_web_panel(x, ry, w, y + h - ry); return; }
 	for (int r = 0; r < w_n; r++, ry += 46) {
 		int k = w_row[r], on;
 		const setting *s = k >= 0 ? &settings[k] : NULL;

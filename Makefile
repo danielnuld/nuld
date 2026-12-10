@@ -11,13 +11,13 @@ EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini $(if $(filter launcher,$(APP)),ps2dev9 netman smap ata_bd ps2hdd_bdm mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman)
 LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
 	gfx splash torres themes logo_data iso ini settings zso lang net net_io fmcb update update_sig achievements achievements_io \
-	sources vmc cover cover_img icon combo font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
+	sources vmc cover cover_img icon combo web web_srv qrcodegen font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop $(IRX_FILES:=_irx)
 EE_OBJS = $(OBJS:%=$(B)/%.o)
 EE_LIBS = $(if $(filter launcher,$(APP)),-L$(PS2SDK)/ports/lib -lwolfssl -ljpeg -lpng -lz -lnetman -lps2ip -Xlinker --wrap=open -Xlinker --wrap=read) $(if $(filter boot,$(APP)),-ldebug) -laudsrv -lcdvd -lmc -lfont -lpacket -ldma -lgraph -ldraw -lpad -lfileXio -lpatches -lc
-EE_INCS += -Isrc -Isrc/data -I$(PS2SDK)/ports/include # wolfssl, jpeglib (ps2sdk ports)
+EE_INCS += -Isrc -Isrc/data -Ithird_party/qrcodegen -I$(PS2SDK)/ports/include # wolfssl, jpeglib (ps2sdk ports)
 EE_CFLAGS += -MMD -MP $(if $(BENCH),-DTORRES_BENCH) $(if $(THEME),-DTHEME_FORCE=$(THEME)) # THEME=n: that theme, whatever config.ini says (tests) # .d files: editing a header rebuilds its users (v1.0 shipped a stale gfx.o)
-vpath %.c src src/data boot $(B)
+vpath %.c src src/data boot third_party/qrcodegen $(B)
 
 all: $(EE_BIN)
 	$(EE_STRIP) --strip-all $(EE_BIN)
@@ -48,6 +48,7 @@ $(B)/%_irx.c: | $(B)
 
 T = /tmp/nuld_test
 test:
+	python3 tools/web_page.py check # the web config's page packed into src/data/web_page.h
 	python3 tools/po.py check # every text translated in po/*.po, src/data/lang_tab.h up to date
 	mkdir -p $(T)
 	cd src && cc -std=c99 -Wall -I. -Idata -DSELFTEST gfx.c data/font_data.c -o $(T)/gfx && $(T)/gfx
@@ -55,6 +56,7 @@ test:
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST zso.c -o $(T)/zso && $(T)/zso
 	cd src && cc -std=gnu99 -Wall -DSELFTEST ini.c -o $(T)/ini && $(T)/ini
 	cd src && cc -std=gnu99 -Wall -I. -Idata -DSELFTEST settings.c lang.c ini.c -DSELFTEST_LIB -o $(T)/settings && $(T)/settings
+	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST web.c -o $(T)/web && $(T)/web
 	cd src && cc -std=gnu99 -Wall -DSELFTEST net.c -o $(T)/net && $(T)/net
 	cd src && cc -std=gnu99 -Wall -Wno-deprecated-declarations -I.. -DSELFTEST achievements.c achievements_io.c iso.c -DSELFTEST_LIB -lcrypto -o $(T)/ra && RA_WL=$(RA_WL) RA_GAME=$(RA_GAME) $(T)/ra $(RA_CHECK) # RA_WL / RA_GAME: a real watch list / client /game answer
 	cd src && cc -std=gnu99 -Wall -DSELFTEST vmc.c -o $(T)/vmc && $(T)/vmc $(VMC_CHECK)
