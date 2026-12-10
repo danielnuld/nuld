@@ -80,9 +80,9 @@ int net_dev9(void)
 	return st == 1;
 }
 
-static int wait_for(int (*ok)(void)) // 10 s, as the ps2sdk sample
+static int wait_for(int (*ok)(void), int secs) // the ps2sdk sample waits 10 s
 {
-	for (int t = 0; t < 10; t++) {
+	for (int t = 0; t < secs; t++) {
 		if (ok()) return 1;
 		sleep(1);
 	}
@@ -100,7 +100,9 @@ int ip4addr_aton(const char *cp, struct ip4_addr *addr); // libps2ip (lwIP), not
 int net_up(const char *ip, const char *mask, const char *gw, const char *dns)
 {
 	struct { unsigned char *irx; unsigned *size; } mods[] = {{netman_irx, &size_netman_irx}, {smap_irx, &size_smap_irx}};
+	static int stack; // modules and lwIP up: a retry after NET_ERR_LINK only waits for the link again
 	if (net_busy) return NET_ERR_BUSY; // udpbd / udpfs: Neutrino's smap already drives the adapter
+	if (stack) goto link;
 	if (!net_dev9()) return snprintf(net_why, sizeof(net_why), "ps2dev9"), NET_ERR_MODULES; // shared with the HDD (phase 14)
 	for (int i = 0; i < 2; i++) {
 		int r = 0, id = SifExecModuleBuffer(mods[i].irx, *mods[i].size, 0, NULL, &r);
@@ -122,8 +124,11 @@ int net_up(const char *ip, const char *mask, const char *gw, const char *dns)
 	info.dhcp_enabled = dhcp; // the lease brings a DNS server too
 	if (!dhcp) memcpy(&info.ipaddr, &a, 4), memcpy(&info.netmask, &m, 4), memcpy(&info.gw, &g, 4);
 	ps2ip_setconfig(&info);
-	if (!wait_for(link_up)) return NET_ERR_LINK;
-	if (dhcp && !wait_for(dhcp_bound)) return NET_ERR_DHCP;
+	stack = 1;
+link:
+	// 20 s: on a SCPH-77007 the link came up a few seconds after the sample's 10 s (#37)
+	if (!wait_for(link_up, 20)) return NET_ERR_LINK;
+	if (!strcasecmp(ip, "dhcp") && !wait_for(dhcp_bound, 10)) return NET_ERR_DHCP;
 	// after the lease: [red] dns wins over the router's, and no DNS at all gets 1.1.1.1 (#7)
 	const ip_addr_t *cur = dns_getserver(0);
 	const char *use = *dns ? dns : !cur || ip_addr_isany(cur) ? "1.1.1.1" : NULL;

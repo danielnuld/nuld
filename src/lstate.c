@@ -36,6 +36,7 @@ const char *kind_label(int i)
 // the launcher's own device (#8): mass0:, or mmce0: / mmce1: when started from an MMCE (argv[0]); its files live there
 char homedev[8] = "mass0:";
 char STATE_INI[32], NEUTRINO[40], CONFIG[32], GAMES_INI[32], RA_DIR[24], NDIR[24], LOG_TXT[24];
+char COVERS[24]; // <homedev>/covers, or the [portadas] carpeta source's (covers_dir, loader thread, before any cover)
 const char *home_dir = "nuld"; // the settings folder; ORBIT's "orbit" when load_config could not move it
 void home_paths(void)
 {
@@ -44,6 +45,7 @@ void home_paths(void)
 	snprintf(GAMES_INI, sizeof(GAMES_INI), "%s/%s/juegos.ini", homedev, home_dir);
 	snprintf(RA_DIR, sizeof(RA_DIR), "%s/%s/ra", homedev, home_dir);
 	snprintf(NDIR, sizeof(NDIR), "%s/neutrino", homedev);
+	snprintf(COVERS, sizeof(COVERS), "%s/covers", homedev);
 	snprintf(NEUTRINO, sizeof(NEUTRINO), "%s/neutrino.elf", NDIR);
 	snprintf(LOG_TXT, sizeof(LOG_TXT), "%s/launcher.txt", homedev);
 }
