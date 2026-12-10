@@ -109,6 +109,38 @@ void iso_title(const char *file, char *out, int n) // "SLUS_209.46.God of War.is
 		*dot = 0;
 }
 
+int pops_title(const char *cfg, const char *vcd, char *out, int n)
+{
+	const char *dot = strrchr(vcd, '.');
+	int bl = dot ? dot - vcd : (int)strlen(vcd);
+	for (const char *l = cfg; *l; l += strcspn(l, "\n"), l += *l == '\n') {
+		const char *end = l + strcspn(l, "\r\n"), *eq = memchr(l, '=', end - l), *b = end;
+		if (!eq || eq == l) continue;
+		while (b > eq + 1 && b[-1] != '/' && b[-1] != ':') b--; // the launcher's file name: "XX.NAME.ELF"
+		if (end - b != 3 + bl + 4 || b[2] != '.' || strncasecmp(b + 3, vcd, bl) || strncasecmp(end - 4, ".ELF", 4))
+			continue;
+		while (eq > l && eq[-1] == ' ') eq--;
+		snprintf(out, n, "%.*s", (int)(eq - l), l);
+		return 1;
+	}
+	return 0;
+}
+
+int title_jump(const char *const *t, int n, int p, int dir)
+{
+#define INI(i) toupper((unsigned char)t[i][0])
+	int c = INI(p), q = p;
+	if (dir > 0) {
+		while (q < n && INI(q) == c) q++;
+		return q < n ? q : p;
+	}
+	while (q > 0 && INI(q - 1) == c) q--;
+	if (q == p && q > 0)
+		for (c = INI(--q); q > 0 && INI(q - 1) == c;) q--;
+	return q;
+#undef INI
+}
+
 int catalog_next(char **p, cat_ent *e)
 {
 	while (**p) {
@@ -181,6 +213,18 @@ int main(void)
 	assert(!strcmp(t, "Okami (USA)"));
 	iso_title("SLUS_209.46.God of War.zso", t, sizeof(t));
 	assert(!strcmp(t, "God of War"));
+	const char *apps = "uLaunchELF=mass:/APPS/ULE.ELF\r\nCrash Bandicoot = mass:/POPS/XX.x164828hfksku.ELF\r\n"
+	                   "Spyro=mass:POPS/SB.SPYRO.ELF\nBroken=\n=mass:/POPS/XX.NOTITLE.ELF\nLast=mass:/POPS/XX.x1648.ELF";
+	assert(pops_title(apps, "x164828hfksku.VCD", t, sizeof(t)) && !strcmp(t, "Crash Bandicoot"));
+	assert(pops_title(apps, "spyro.vcd", t, sizeof(t)) && !strcmp(t, "Spyro")); // SB. prefix, case, "mass:" path
+	assert(pops_title(apps, "x1648.VCD", t, sizeof(t)) && !strcmp(t, "Last"));  // last line without a newline
+	assert(!pops_title(apps, "x164828.VCD", t, sizeof(t)));                    // a prefix of a longer name
+	assert(!pops_title(apps, "NOTITLE.VCD", t, sizeof(t)) && !pops_title(apps, "ULE.VCD", t, sizeof(t)));
+	const char *ttl[] = {"Ace", "alpha", "Black", "Burnout", "bully", "Crash", "Zone"};
+	assert(title_jump(ttl, 7, 0, 1) == 2 && title_jump(ttl, 7, 2, 1) == 5 && title_jump(ttl, 7, 5, 1) == 6);
+	assert(title_jump(ttl, 7, 6, 1) == 6);                                 // no next letter: stays
+	assert(title_jump(ttl, 7, 4, -1) == 2 && title_jump(ttl, 7, 2, -1) == 0); // start of B, then start of A
+	assert(title_jump(ttl, 7, 0, -1) == 0 && title_jump(ttl, 7, 6, -1) == 5);
 	assert(name_serial("SLUS_209.46.God of War.iso", s) && !strcmp(s, "SLUS_209.46"));
 	assert(!name_serial("God of War.iso", s) && !name_serial("SLUS 209.46.X.iso", s));
 	char cat[] = "DVD/Black.iso\t3919609856\tSLUS_213.76\t8ee64a784fa9c9ac0a828be9a24f3679\tBlack\r\n"

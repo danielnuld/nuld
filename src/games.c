@@ -107,8 +107,10 @@ int net_res = 1; // net_ready's result, for the log; 1: not tried (declared abov
 int net_ready(void) // loader thread: the network up once, for the covers and the achievements; 0 or NET_ERR_*
 {
 	int r = net_res;
-	if (r == 1) net_res = r = net_up(ini_get(&cfg, "red", "ip", "dhcp"), ini_get(&cfg, "red", "mascara", "255.255.255.0"),
-	                       ini_get(&cfg, "red", "puerta", ""), ini_get(&cfg, "red", "dns", ""));
+	// no link yet is not final: the next user (covers, achievements, update) waits for it again (#37)
+	if (r == 1 || r == NET_ERR_LINK)
+		net_res = r = net_up(ini_get(&cfg, "red", "ip", "dhcp"), ini_get(&cfg, "red", "mascara", "255.255.255.0"),
+		                     ini_get(&cfg, "red", "puerta", ""), ini_get(&cfg, "red", "dns", ""));
 	return r;
 }
 static int catalog_load(int s, int n)
@@ -189,7 +191,17 @@ void load_games(void) // PS2 ISOs of every source, PS1 VCDs and apps of the USB:
 		else if (s || src_want & 1u << src[0].type) // src[0] is the home: its PS2 games only if it is a source
 			n = scan_dir(s, 1, scan_dir(s, 0, n));
 	}
-	if (src[0].type == SRC_USB) n = scan_dir(0, 2, n); // PS1: POPStarter reads mass:
+	if (src[0].type == SRC_USB) { // PS1: POPStarter reads mass:
+		int n0 = n;
+		n = scan_dir(0, 2, n);
+		static char apps[16384]; // the titles POPS installers write in OPL's conf_apps.cfg (#26)
+		snprintf(path, sizeof(path), "%s/conf_apps.cfg", homedev);
+		FILE *f = n > n0 ? fopen(path, "r") : NULL;
+		if (f) {
+			apps[fread(apps, 1, sizeof(apps) - 1, f)] = 0, fclose(f);
+			for (int i = n0; i < n; i++) pops_title(apps, strrchr(cv[i].path, '/') + 1, cv[i].title, sizeof(cv[i].title));
+		}
+	}
 	snprintf(path, sizeof(path), "%s/APPS", homedev);
 	DIR *d = opendir(path);
 	while (d && (e = readdir(d)) && n < MAXC) {

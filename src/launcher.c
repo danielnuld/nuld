@@ -73,6 +73,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 		udpfs_cat = *ini_get(&cfg, "juegos", "servidor", "") != 0;
 		const char *why = src_init(src_want & ~(1u << src[0].type), ini_get(&cfg, "red", "ip", "dhcp"), NDIR, !udpfs_cat);
 		if (why && !src_why) src_why = why;
+		covers_dir();
 		load_games();
 	}
 	load_ms = (int)((clock() - c0) * 1000 / CLOCKS_PER_SEC);
@@ -204,11 +205,16 @@ int main(int argc, char *argv[])
 		snprintf(why_sel, sizeof(why_sel), _("%s  (SELECT: status)"), src_why);
 	float s = 0;
 	unsigned prev = 0;
+	int hold = 0; // frames the same direction has been held
 	const char *saved = usb ? "" : _("  NO USB");
 	char text[1536];
 
 	for (int f = 0;; f++) {
-		unsigned b = pad_buttons(), pressed = b & ~prev;
+		unsigned b = pad_buttons(), pressed = b & ~prev, dir = b & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN), rep = 0;
+		// a held direction repeats (#26): after 20 frames every 4th, after 80 every 2nd. rep: this frame's repeat,
+		// which moves but plays no edge sound
+		hold = dir && dir == (prev & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN)) ? hold + 1 : 0;
+		if (hold > 20 && hold % (hold > 80 ? 2 : 4) == 0) rep = dir, pressed |= dir;
 		prev = b;
 		frame_n++;
 		if (pressed & (PAD_L2 | PAD_R2) && (b & (PAD_L2 | PAD_R2)) == (PAD_L2 | PAD_R2)) { // blind: 720p <-> 480i
@@ -228,6 +234,7 @@ int main(int argc, char *argv[])
 			disc_new = 0;
 		}
 		refilter();
+		if (!nord && filter != F_ALL) filter = F_ALL, refilter(); // the last favourite went: back to all
 		if (nord && pos[sel] < 0) sel = order[0]; // e.g. the disc changed kind under a PS1 filter
 		if (stub_new) stub_new = 0, toast = 240, toast_msg = _("Boot stub installed on the memory card: BOOT/NULD.ELF");
 		static char upd_msg[96];
@@ -242,8 +249,8 @@ int main(int argc, char *argv[])
 				else if (pressed & PAD_CROSS) { if (w_restart) restart_self(); else wiz = -1, play(S_PANEL, 70); }
 			}
 			else if (w_job != 2) {
-				if (pressed & PAD_DOWN) { if (wiz < W_ROWS - 1) wiz++, play(S_MOVE, 70); else play(S_EDGE, 80); }
-				if (pressed & PAD_UP) { if (wiz > (upd_avail ? W_UPD : W_LANG)) wiz--, play(S_MOVE, 70); else play(S_EDGE, 80); }
+				if (pressed & PAD_DOWN) { if (wiz < W_ROWS - 1) wiz++, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
+				if (pressed & PAD_UP) { if (wiz > (upd_avail ? W_UPD : W_LANG)) wiz--, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
 				if (pressed & PAD_CROSS && wiz == W_SRC) play(wiz_toggle() ? S_MOVE : S_EDGE, 70);
 				else if (pressed & PAD_CROSS && wiz == W_UPD && w_job == 0) w_job = 3, SignalSema(icon_sema), play(S_CONFIRM, 80);
 				else if (pressed & PAD_RIGHT || (pressed & PAD_CROSS && wiz != W_SAVE)) wiz_change(1), play(S_MOVE, 70);
@@ -254,20 +261,20 @@ int main(int argc, char *argv[])
 				if (wiz < 0 && theme_id != theme_of(ini_get(&cfg, "ui", "tema", "torres"))) theme_set(theme_of(ini_get(&cfg, "ui", "tema", "torres"))); // and the theme
 			}
 		} else if (opt >= 0) { // options panel owns the pad until △/○
-			if (pressed & PAD_DOWN) { if (opt < OPT_ROWS - 1) opt++, play(S_MOVE, 70); else play(S_EDGE, 80); }
-			if (pressed & PAD_UP) { if (opt > 0) opt--, play(S_MOVE, 70); else play(S_EDGE, 80); }
+			if (pressed & PAD_DOWN) { if (opt < opt_rows(sel) - 1) opt++, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
+			if (pressed & PAD_UP) { if (opt > 0) opt--, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80); }
 			if (pressed & (PAD_RIGHT | PAD_CROSS)) opt_change(sel, opt, 1), play(S_MOVE, 70);
 			if (pressed & PAD_LEFT) opt_change(sel, opt, -1), play(S_MOVE, 70);
 			if (pressed & (PAD_TRIANGLE | PAD_CIRCLE)) {
 				play(S_PANEL, 70);
 				opt = -1;
-				if (game_mc(sel) != opt_mc) { // another memory card: list it again (phase 14)
+				if (cv[sel].kind == K_PS2 && game_mc(sel) != opt_mc) { // another memory card: list it again (phase 14)
 					if (vmc_state[sel] == 2) free(vdir[sel]), vdir[sel] = NULL, vmc_state[sel] = 0; // 1: in flight, ponytail
 					if (gicon_state[sel] == 2) gicon_state[sel] = 0, gicon[sel] = NULL; // ponytail: the old icon leaks
 				}
 				if (usb && !ini_save(&games, GAMES_INI, _("; NULD - per-game options (triangle menu)\n"
 				                     "; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n"
-				                     "; mc = juego | compartida | fisica\n")))
+				                     "; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n")))
 					toast = 180, toast_msg = _("Could not save the options to the USB");
 			}
 		} else if (ach_row >= 0) { // Logros panel owns the pad until ○/△ (phase 16)
@@ -278,7 +285,7 @@ int main(int argc, char *argv[])
 			if (pressed & PAD_LEFT) d = -ACH_ROWS;
 			if (d) {
 				int r = ach_row + d < 0 ? 0 : ach_row + d > n - 1 ? (n ? n - 1 : 0) : ach_row + d;
-				if (r != ach_row) ach_row = r, play(S_MOVE, 70); else play(S_EDGE, 80);
+				if (r != ach_row) ach_row = r, play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80);
 			}
 			if (pressed & (PAD_CIRCLE | PAD_TRIANGLE)) ach_row = -1, play(S_PANEL, 70);
 		} else {
@@ -296,6 +303,13 @@ int main(int argc, char *argv[])
 			if (pressed & PAD_UP && view != V_CAROUSEL) step = view == V_GRID ? -GCOLS : -1;
 			if (step && nord) { // through the filter's order
 				int p = pos[sel] + step < 0 ? 0 : pos[sel] + step > nord - 1 ? nord - 1 : pos[sel] + step;
+				if (order[p] != sel) sel = order[p], play(S_MOVE, 70); else if (!rep) play(S_EDGE, 80);
+			}
+			int lstep = (pressed & PAD_R2 && !(b & PAD_L2) ? 1 : 0) - (pressed & PAD_L2 && !(b & PAD_R2) ? 1 : 0);
+			if (lstep && nord) { // L2 / R2 alone: previous / next letter (#26); both together: the CRT switch above
+				static const char *ttl[MAXC];
+				for (int p = 0; p < nord; p++) ttl[p] = cv[order[p]].title;
+				int p = title_jump(ttl, nord, pos[sel], lstep);
 				if (order[p] != sel) sel = order[p], play(S_MOVE, 70); else play(S_EDGE, 80);
 			}
 			int fstep = (pressed & PAD_R1 ? 1 : 0) - (pressed & PAD_L1 ? 1 : 0);
@@ -322,7 +336,7 @@ int main(int argc, char *argv[])
 			}
 			if (pressed & PAD_SELECT) overlay ^= 1, play(S_PANEL, 70);
 			if (pressed & PAD_START && usb) wiz_open(), play(S_PANEL, 70); // setup wizard (#15)
-			if (pressed & PAD_TRIANGLE && ncv && cv[sel].kind == K_PS2) opt = 0, opt_mc = game_mc(sel), play(S_PANEL, 70);
+			if (pressed & PAD_TRIANGLE && ncv && cv[sel].kind != K_DISC) opt = 0, opt_mc = game_mc(sel), play(S_PANEL, 70);
 			if (pressed & PAD_CROSS && ncv) {
 				const char *why = launch_problem(sel);
 				play(why ? S_EDGE : S_CONFIRM, 85);

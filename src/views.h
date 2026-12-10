@@ -5,7 +5,7 @@
 enum { V_CAROUSEL, V_GRID, V_LIST, V_N };
 #define view_name(i) _(view_names[i]) // phase 18
 typedef struct { float x, y, w, h, a, f; } box; // a: alpha 0..1, f: focus (frame + glow) 0..1
-enum { F_ALL, F_PS2, F_PS1, F_APP, F_N };
+enum { F_ALL, F_FAV, F_PS2, F_PS1, F_APP, F_N };
 #define filter_name(i) _(filter_names[i])
 #define GCOLS 7      // grid: 7 x 128 px tiles, 40 px gaps, centred; rows every 220 px from y 176, two on screen
 #define GPX 168

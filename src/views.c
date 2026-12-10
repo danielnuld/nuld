@@ -1,4 +1,5 @@
 #include "views.h"
+#include "config.h" // game_fav (the FAV filter)
 
 // views (phase 10): the one shown, restored from estado.ini, which the icon thread rewrites when state_dirty is set
 const char *const view_names[V_N] = {N_("CAROUSEL"), N_("GRID"), N_("LIST")};
@@ -14,12 +15,12 @@ box shown_box[MAXC];
 unsigned char wave[MAXC]; // frames before a cover starts moving after a view switch
 int gtop, ltop;           // first grid row / first list row on screen (targets)
 // filters (phase 11, L1/R1): views lay out positions, not indices; pos[i] < 0 = hidden (fades where it is)
-const char *const filter_names[F_N] = {N_("ALL"), "PS2", "PS1", "APPS"};
+const char *const filter_names[F_N] = {N_("ALL"), "FAV", "PS2", "PS1", "APPS"};
 int filter, pos[MAXC], order[MAXC], nord;
 
 static int shown_in(int i, int fl)
 {
-	return fl == F_ALL || (fl == F_PS2 && is_ps2(i)) || (fl == F_PS1 && is_ps1(i)) || (fl == F_APP && cv[i].kind == K_APP);
+	return fl == F_ALL || (fl == F_FAV && game_fav(i)) || (fl == F_PS2 && is_ps2(i)) || (fl == F_PS1 && is_ps1(i)) || (fl == F_APP && cv[i].kind == K_APP);
 }
 
 int filter_has(int fl)
