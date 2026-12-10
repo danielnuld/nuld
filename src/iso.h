@@ -13,6 +13,9 @@ void iso_title(const char *file, char *out, int n); // file name without OPL ser
 // OPL's conf_apps.cfg text ("Title=mass:/POPS/XX.NAME.ELF" per line, as POPS installers write it): the title of
 // NAME.VCD's POPStarter launcher (#26: VCDs named like x164828hfksku); 1 if there is one
 int pops_title(const char *cfg, const char *vcd, char *out, int n);
+// L2 / R2 (#26): in titles sorted case-insensitively, from p the first title of the next letter (dir 1), or the
+// start of p's letter, or of the previous letter when p is that start already (dir -1); p if there is no next
+int title_jump(const char *const *t, int n, int p, int dir);
 // the game server's catalog (phase 17, tools/orbit_catalog.py): "path\tsize\tserial\thash\ttitle\n" per ISO. Cuts the
 // buffer at tabs and newlines; e points into it. 1 per valid line, 0 at the end
 typedef struct { char *path, *serial, *hash, *title; unsigned long long size; } cat_ent;

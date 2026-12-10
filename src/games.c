@@ -92,8 +92,10 @@ int net_res = 1; // net_ready's result, for the log; 1: not tried (declared abov
 int net_ready(void) // loader thread: the network up once, for the covers and the achievements; 0 or NET_ERR_*
 {
 	int r = net_res;
-	if (r == 1) net_res = r = net_up(ini_get(&cfg, "red", "ip", "dhcp"), ini_get(&cfg, "red", "mascara", "255.255.255.0"),
-	                       ini_get(&cfg, "red", "puerta", ""), ini_get(&cfg, "red", "dns", ""));
+	// no link yet is not final: the next user (covers, achievements, update) waits for it again (#37)
+	if (r == 1 || r == NET_ERR_LINK)
+		net_res = r = net_up(ini_get(&cfg, "red", "ip", "dhcp"), ini_get(&cfg, "red", "mascara", "255.255.255.0"),
+		                     ini_get(&cfg, "red", "puerta", ""), ini_get(&cfg, "red", "dns", ""));
 	return r;
 }
 static int catalog_load(int s, int n)
