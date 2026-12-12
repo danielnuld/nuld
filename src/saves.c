@@ -23,6 +23,8 @@ void scan_cards(void)
 		mcSync(0, NULL, &ret);
 		mcn[p] = ret < 0 ? 0 : ret;
 	}
+	mcSync(0, NULL, NULL);
+	mcReset();
 }
 
 // ---- virtual memory cards (phase 14): the default for PS2 games. Per game (VMC/<serial>.bin) or shared

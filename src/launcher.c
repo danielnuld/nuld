@@ -39,7 +39,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	(void)arg;
 	int ok = iop_load();
 	sound = ok ? sound_init() : -1;
-	usb = ok && (src_home(homedev) || (!strcmp(homedev, "mass0:") && usb_wait())); // usb: the home is mounted
+	usb = ok && init_home(homedev);
 	if (usb) load_config();
 	stage = 1; // the splash sound waits for this: the volume is known
 	scan_cards();
@@ -158,6 +158,8 @@ int main(int argc, char *argv[])
 {
 	if (argc > 0 && !strncmp(argv[0], "mmce", 4)) // "mmce0:/launcher.elf" (#8); a bare "mmce:" = mmce0:
 		snprintf(homedev, sizeof(homedev), "mmce%c:", argv[0][4] == '1' ? '1' : '0');
+	if (argc > 0 && !strncmp(argv[0], "mc", 2)) // Check if launcher.elf is on a regular memory card
+			snprintf(homedev, sizeof(homedev), "mc%c:", argv[0][2] == '1' ? '1' : '0');
 	home_paths();
 	snprintf(self_path, sizeof(self_path), "%s", argc > 0 && strchr(argv[0], ':') ? argv[0] : "mass0:/launcher.elf");
 	if (!gfx_init()) printf("gfx_init: VRAM pool too small\n");

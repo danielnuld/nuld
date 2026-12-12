@@ -25,6 +25,7 @@
 #include "sources.h"
 #include "net.h"
 #include "lang.h"
+#include "iop.h"
 
 #define IRX(m) extern unsigned char m##_irx[]; extern unsigned int size_##m##_irx
 IRX(ata_bd); IRX(ps2hdd_bdm); IRX(mx4sio_bd_mini); IRX(iLinkman); IRX(IEEE1394_bd_mini); IRX(mmceman);
@@ -107,9 +108,15 @@ static int mmce_load(void)
 	return mmce_up > 0;
 }
 
-int src_home(const char *root) // #8: NULD started from an MMCE: its driver before config.ini; 0 for the USB
+int init_home(const char *root) // the home's driver before config.ini: a mass home waits for the stick, an MMCE
+                                // loads its module; mounts any home ("mc0:" too), 1 when it came up
 {
-	return !strncmp(root, "mmce", 4) && mmce_load() && mounted(root, 20);
+	int status = 0;
+	
+	if (!strncmp(root, "mass", 4)) status |= usb_wait();
+	if (!strncmp(root, "mmce", 4)) status |= mmce_load();
+	
+	return status | mounted(root, 20);
 }
 
 static int apa_disk(void) // sector 0 of hdd0: carries "APA" at byte 4 (nhddl hdl.c checkAPAHeader)
@@ -150,7 +157,7 @@ const char *src_init(unsigned mask, const char *ip, const char *ndir, int udpfs_
 			else FAIL(SRC_HDD, _("Hard disk not found (exFAT or HD Loader)"));
 		}
 	}
-	if (mask & 1u << SRC_USB && !add(SRC_USB, "mass0:", 20)) // only when NULD runs from an MMCE (#8)
+	if (mask & 1u << SRC_USB && !add(SRC_USB, "mass0:", 20)) // NULD on an MMCE or a memory card: mass0: is a drive of its own
 		FAIL(SRC_USB, _("USB drive not found"));
 	if (mask & 1u << SRC_MX4SIO && mmce_up > 0) // NULD runs from an MMCE: same SIO2 port
 		mask &= ~(1u << SRC_MX4SIO), FAIL(SRC_MX4SIO, _("MX4SIO does not go with NULD on an MMCE"));
