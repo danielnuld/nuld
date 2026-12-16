@@ -2,6 +2,7 @@
 #include "settings.h"
 #include "config.h"
 #include "games.h"
+#include "ra.h"
 #include "views.h"
 #include "wizard.h"
 
@@ -50,7 +51,7 @@ void vmc_file(int i, char *out, int n) // the launcher's path to it
 }
 
 
-static void *vmc_remote(int i, const char *what, int *size) // icon thread: GET /vmc/<card>/<what> from the catalog
+static void *vmc_remote(int i, const char *what, int *size) // GET /vmc/<card>/<what> from the catalog
 {
 	char name[40], path[160], *buf = net_res == 0 ? malloc(256 << 10) : NULL, *out = NULL; // network up at boot
 	int body, len;
@@ -291,8 +292,8 @@ void icon_thread(void *arg) // the only libmc user after the boot scan; woken by
 		}
 		int i = icon_want, port;
 		if (i < 0) continue;
-		if (on_catalog(i) && uses_vmc(i)) { // on the server: the loader thread reads it, the network is its alone
-			if (!vmc_state[i] && !vmc_net_ask(i)) vmc_n[i] = 0, vmc_state[i] = 2; // no worker: no icon
+		if (on_catalog(i) && uses_vmc(i) && ra_sema >= 0) { // on the server and the achievements worker is up: it
+			if (!vmc_state[i]) vmc_net_ask(i);                // reads the card over HTTP; no worker: the path below
 			continue;
 		}
 		if (uses_vmc(i) && !vmc_state[i]) vmc_state[i] = 1, vmc_load(i), vmc_state[i] = 2; // phase 14
