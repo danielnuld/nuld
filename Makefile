@@ -6,7 +6,7 @@
 # Jellyfin (jfplay.elf) lives in its own repo, danielnuld/orbit-jellyfin, installed as mass0:/APPS/Jellyfin
 APP ?= launcher
 B = build
-SFX = splash torres move edge confirm panel # assets/sfx/*.wav from tools/sfx.py -> SPU2 ADPCM (ps2sdk adpenc)
+SFX = splash torres move edge confirm panel # assets/sfx/*.adp: tools/adpcm.py from the .wav (one time, committed)
 EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini $(if $(filter launcher,$(APP)),ps2dev9 netman smap ata_bd ps2hdd_bdm mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman)
 LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
@@ -28,8 +28,8 @@ $(B)/%.o: %.c | $(B)
 $(B):
 	mkdir -p $@
 
-$(B)/sfx_%.c: assets/sfx/%.wav | $(B)
-	$(PS2SDK)/bin/adpenc $< $(B)/sfx_$*.adp && $(PS2SDK)/bin/bin2c $(B)/sfx_$*.adp $@ sfx_$*
+$(B)/sfx_%.c: assets/sfx/%.adp | $(B)
+	$(PS2SDK)/bin/bin2c $< $@ sfx_$*
 
 boot/loader/loader.elf: boot/loader/loader.c boot/loader/linkfile
 	$(MAKE) -C boot/loader
