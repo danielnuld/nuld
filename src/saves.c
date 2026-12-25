@@ -51,8 +51,12 @@ void vmc_file(int i, char *out, int n) // the launcher's path to it
 }
 
 
+volatile int vmc_busy;
+
 static void *vmc_remote(int i, const char *what, int *size) // GET /vmc/<card>/<what> from the catalog
 {
+	vmc_busy = 1; // set before ra_launching is read: launch either sees it busy or this sees the launch
+	if (ra_launching) return vmc_busy = 0, NULL; // no new socket once a launch takes the network down (#70)
 	char name[40], path[160], *buf = net_res == 0 ? malloc(256 << 10) : NULL, *out = NULL; // network up at boot
 	int body, len;
 	vmc_name(i, name, sizeof(name)); // "VMC/<serial>.bin"
@@ -65,6 +69,7 @@ static void *vmc_remote(int i, const char *what, int *size) // GET /vmc/<card>/<
 	if (st == 200 && (out = memalign(64, len + 1))) memcpy(out, buf + body, len), out[len] = 0, *size = len;
 	if ((lf = fopen(LOG_TXT, "a"))) fprintf(lf, "nuld vmc remote: %s -> %d, %d bytes\n", path, st, out ? len : 0), fclose(lf);
 	free(buf);
+	vmc_busy = 0;
 	return out;
 }
 
