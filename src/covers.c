@@ -96,6 +96,35 @@ void cover_evict(void) // render thread, between frames (the GS is done with the
 	free(b), free(s), free(h);
 }
 
+// the catalog server's GET /cover/<id>.c16: it converts its ART/ jpg|png itself (tools/nuld_catalog.py), so the
+// console only receives pixels: no HTTPS to xlenore (impossible once udpfs is up) and no USB write. NULL if missing
+static void *server_c16(const char *id, const char *sfx, unsigned w, unsigned h)
+{
+	int max = 16 + LW * LH * 2 + 512, body, len; // the tall big cover, the largest answer; +512: the HTTP headers
+	                                             // share the buffer, and their bytes made http_req see a truncated
+	                                             // body and fail it as -7 (big covers never arrived)
+	char *buf = malloc(max), path[96];
+	void *pix = NULL;
+	if (!buf) return NULL;
+	snprintf(path, sizeof(path), "/cover/%s%s.c16", id, sfx);
+	int st = http_get(set_get(&cfg, "juegos", "servidor"), 18290, path, buf, max, &body, &len);
+	if (st == 200) {
+		unsigned hdr[4];
+		if (len >= 16 + (int)(w * h * 2)) { // http_req checks the Content-Length too; belt and braces
+			memcpy(hdr, buf + body, sizeof hdr); // buf + body has no alignment: do not read it in place (MIPS)
+			if (!memcmp(hdr, "C16", 4) && hdr[1] == w && hdr[2] == h) {
+				pix = memalign(64, w * h * 2);
+				if (pix) memcpy(pix, buf + body + 16, w * h * 2), SyncDCache(pix, (u8 *)pix + w * h * 2);
+			} else
+				printf("covers: server %s%s: not a %ux%u .c16\n", id, sfx, w, h);
+		} else
+			printf("covers: server %s%s: short (%d bytes)\n", id, sfx, len);
+	} else if (st != 404) // no art on the server: the generic cover stays, as when it is not on the USB
+		printf("covers: server %s%s: error %d\n", id, sfx, st);
+	free(buf);
+	return pix;
+}
+
 u8 cover_stack[0x4000] __attribute__((aligned(16)));
 void cover_thread(void *arg) // woken by draw_cover
 {
@@ -110,11 +139,17 @@ void cover_thread(void *arg) // woken by draw_cover
 			char path[160];
 			const char *id = *cv[i].serial ? cv[i].serial : cv[i].title; // apps: covers/<title>.c16 (no serial)
 			int sq = sq_e(&cv[i]);
-			if (b & 1) im[0] = half_file(id, sq, &im[2], &im[1]);
-			snprintf(path, sizeof(path), "%s/%s_s.c16", COVERS, id);
-			if (b & 2 && !im[1]) im[1] = load_c16(path, SW, COVER_TALL(sq, SW, SH));
-			snprintf(path, sizeof(path), "%s/%s.c16", COVERS, id);
-			if (b & 4 && !im[2]) im[2] = load_c16(path, LW, COVER_TALL(sq, LW, LH));
+			if (on_catalog(i)) { // the server converts its ART/ itself: three GETs, no USB (see server_c16)
+				if (b & 1) im[0] = server_c16(id, "_h", COVER_HW, COVER_TALL(sq, COVER_HW, COVER_HH));
+				if (b & 2) im[1] = server_c16(id, "_s", SW, COVER_TALL(sq, SW, SH));
+				if (b & 4) im[2] = server_c16(id, "", LW, COVER_TALL(sq, LW, LH));
+			} else {
+				if (b & 1) im[0] = half_file(id, sq, &im[2], &im[1]);
+				snprintf(path, sizeof(path), "%s/%s_s.c16", COVERS, id);
+				if (b & 2 && !im[1]) im[1] = load_c16(path, SW, COVER_TALL(sq, SW, SH));
+				snprintf(path, sizeof(path), "%s/%s.c16", COVERS, id);
+				if (b & 4 && !im[2]) im[2] = load_c16(path, LW, COVER_TALL(sq, LW, LH));
+			}
 			cover_set(i, im, b);
 		}
 	}
@@ -197,7 +232,7 @@ void art_import(void)
 	snprintf(path, sizeof(path), "%s", COVERS);
 	mkdir(path, 0777);
 	for (int i = 1; i < ncv; i++) {
-		if (has_cover(i)) continue;
+		if (has_cover(i) || on_catalog(i)) continue; // on the server its /cover/ serves its ART/ as .c16 itself
 		if (*cv[i].serial) // dash form back to OPL's: SLUS-20946 -> SLUS_209.46
 			snprintf(name, sizeof(name), "%.4s_%.3s.%.2s", cv[i].serial, cv[i].serial + 5, cv[i].serial + 8);
 		else if (cv[i].kind == K_APP) // ponytail: a server app's URL-quoted name only matches without spaces
@@ -241,7 +276,8 @@ void art_import(void)
 void download_covers(void)
 {
 	if (strcasecmp(set_get(&cfg, "portadas", "descargar"), "si")) return;
-	for (int i = 1; i < ncv; i++) dl_total += wants_cover(i); // not the disc entry: its covers come from the USB
+	for (int i = 1; i < ncv; i++) // the disc entry's covers come from the USB; catalog games' from the server
+		if (!on_catalog(i)) dl_total += wants_cover(i);
 	if (!dl_total) return;
 	dl_state = 1;
 	int r = net_ready();
@@ -254,7 +290,7 @@ void download_covers(void)
 	mkdir(dir, 0777);
 	clock_t c0 = clock();
 	for (int i = 0; buf && i < ncv && dl_state == 2 && !ra_launching; i++) { // a server app's launch needs the network
-		if (i == 0 || !wants_cover(i)) continue;
+		if (i == 0 || on_catalog(i) || !wants_cover(i)) continue; // catalog games' covers come from the server
 		char path[96];
 		int body, len;
 		snprintf(path, sizeof(path), COVER_PATH, cv[i].kind == K_PS1 ? "psx-covers" : "ps2-covers", cv[i].serial);
