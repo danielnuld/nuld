@@ -62,6 +62,7 @@ int http_location(const char *buf, int body, char *out, int n) // a redirect's "
 #include <wolfssl/options.h>
 #include <wolfssl/ssl.h>
 #include "homeroot.h"
+#include "achievements.h" // ra_abort
 
 // /dev/urandom for wolfSSL (the open/read link wraps): net_io.c, in both builds
 
@@ -77,7 +78,7 @@ int net_dev9(void) { return drv_dev9(); } // loaded once, shared with the HDD (h
 
 static int wait_for(int (*ok)(void), int secs) // the ps2sdk sample waits 10 s
 {
-	for (int t = 0; t < secs; t++) {
+	for (int t = 0; t < secs && !ra_abort; t++) { // a launch does not wait for the link
 		if (ok()) return 1;
 		sleep(1);
 	}
@@ -141,6 +142,8 @@ link:
 	return 0;
 }
 
+int net_alive(void) { return net_on && link_up(); }
+
 const char *net_ip(void) // the address the interface has now (fixed or the DHCP lease), "" before net_up
 {
 	static char s[16];
@@ -164,7 +167,7 @@ void net_down(void)
 static int tls_recv(WOLFSSL *ssl, char *b, int sz, void *ctx) // wolfSSL's reads: 8 s of silence and it gives up
 {
 	(void)ssl;
-	for (int ms = 0; ms < 8000; ms += 20) {
+	for (int ms = 0; ms < 8000 && !ra_abort; ms += 20) { // ra_abort: a launch is waiting for this to stop
 		int r = recv(*(int *)ctx, b, sz, 0x08); // lwIP's MSG_DONTWAIT (see http_req)
 		if (r > 0) return r;
 		if (r == 0) return WOLFSSL_CBIO_ERR_CONN_CLOSE;
@@ -173,17 +176,21 @@ static int tls_recv(WOLFSSL *ssl, char *b, int sz, void *ctx) // wolfSSL's reads
 	return WOLFSSL_CBIO_ERR_TIMEOUT;
 }
 
-int https_get(const char *host, const char *path, char *buf, int max, int *body, int *len)
+int https_req(const char *host, const char *path, const char *agent, const char *post, char *buf, int max, int *body, int *len)
 {
-	static WOLFSSL_CTX *ctx;
-	if (!ctx) {
+	static WOLFSSL_CTX *any;
+	int ra = !strcasecmp(host, RA_HOST);
+	WOLFSSL_CTX *ctx = ra ? ra_tls() : any; // no way from the first to the second: RA_HOST gets a password
+	if (!ctx && !ra) {
 		wolfSSL_Init();
 		ctx = wolfSSL_CTX_new(wolfSSLv23_client_method());
 		if (!ctx) return NET_ERR_TLS;
 		// ponytail: no certificate check (no CA store, and the RTC may be off); the data is public cover art and every
 		// image is size-checked after decoding. Embed the host's root CA if anything private ever goes over this.
 		wolfSSL_CTX_set_verify(ctx, WOLFSSL_VERIFY_NONE, NULL);
+		any = ctx;
 	}
+	if (!ctx) return snprintf(net_why, sizeof(net_why), "tls roots"), NET_ERR_TLS;
 	struct addrinfo hints = {0}, *ai;
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_STREAM;
@@ -194,19 +201,28 @@ int https_get(const char *host, const char *path, char *buf, int max, int *body,
 	freeaddrinfo(ai);
 	if (r < 0) { if (s >= 0) close(s); return NET_ERR_CONNECT; }
 	WOLFSSL *ssl = wolfSSL_new(ctx);
-	int st = NET_ERR_TLS, n = snprintf(buf, max, "GET %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: ORBIT\r\nConnection: close\r\n\r\n", path, host);
+	int st = NET_ERR_TLS, n = snprintf(buf, max, "%s %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: %s\r\nConnection: close\r\n",
+	                                   post ? "POST" : "GET", path, host, agent);
+	if (post && n < max) n += snprintf(buf + n, max - n, "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: %d\r\n\r\n%s",
+	                                   (int)strlen(post), post);
+	else if (n < max) n += snprintf(buf + n, max - n, "\r\n");
 	snprintf(net_why, sizeof(net_why), "tls %.40s", host); // left as is if the handshake fails or times out
-	if (ssl && wolfSSL_UseSNI(ssl, WOLFSSL_SNI_HOST_NAME, host, strlen(host)) == WOLFSSL_SUCCESS &&
+	int hs = 0; // the handshake is done
+	if (ssl && n < max && (!ra || wolfSSL_check_domain_name(ssl, host) == WOLFSSL_SUCCESS) && wolfSSL_UseSNI(ssl, WOLFSSL_SNI_HOST_NAME, host, strlen(host)) == WOLFSSL_SUCCESS &&
 	    wolfSSL_set_fd(ssl, s) == WOLFSSL_SUCCESS && (wolfSSL_SSLSetIORecv(ssl, tls_recv), wolfSSL_SetIOReadCtx(ssl, &s), 1) &&
-	    wolfSSL_connect(ssl) == WOLFSSL_SUCCESS && wolfSSL_write(ssl, buf, n) == n) {
+	    (hs = wolfSSL_connect(ssl) == WOLFSSL_SUCCESS) && wolfSSL_write(ssl, buf, n) == n) {
 		snprintf(net_why, sizeof(net_why), "read %.40s", host);
 		for (n = net_got = 0; n < max && (r = wolfSSL_read(ssl, buf + n, max - n)) > 0;) net_got = n += r;
-		int clen;
+		int clen, whole = r == 0 && wolfSSL_get_error(ssl, r) == WOLFSSL_ERROR_ZERO_RETURN; // closed by the server's own notice
 		st = NET_ERR_PROTO;
 		if (http_parse(buf, n, &st, body, &clen)) {
 			*len = n - *body;
-			if (st == 200 && clen != *len) st = NET_ERR_PROTO; // truncated, or bigger than buf
+			if (st == 200 && (clen < 0 ? !whole : clen != *len)) st = NET_ERR_PROTO; // truncated, or bigger than buf
 		}
+	} else if (ssl && !hs) {
+		int e = wolfSSL_get_error(ssl, WOLFSSL_FATAL_ERROR);
+		snprintf(net_why, sizeof(net_why), "tls %.40s error %d", host, e);
+		if (e == ASN_BEFORE_DATE_E || e == ASN_AFTER_DATE_E) st = NET_ERR_DATE;
 	}
 	if (ssl) wolfSSL_shutdown(ssl), wolfSSL_free(ssl);
 	close(s);
