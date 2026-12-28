@@ -100,6 +100,7 @@ static void server(void *arg) // its own thread, while run
 			if (select(ls + 1, &fs, NULL, NULL, &tv) <= 0) continue;
 			int c = accept(ls, NULL, NULL);
 			if (c < 0) continue;
+			net_noise();
 			serve(c);
 			// the browser closes first (it has the whole body by Content-Length): the side that closes first keeps the
 			// connection 2 minutes in TIME_WAIT, and lwIP's few TCP slots are the console's, for achievements and Neutrino
@@ -111,7 +112,7 @@ static void server(void *arg) // its own thread, while run
 	if (ls >= 0) close(ls);
 	BARRIER();
 	alive = 0;
-	ExitDeleteThread();
+	ExitThread(); // web_poll starts it again
 }
 
 static int open_i; // render thread: the game whose options the page shows (?open=)
@@ -230,10 +231,7 @@ void web_poll(int want) // render thread
 	snprintf(url, sizeof(url), "http://%s/%s", net_ip(), tok);
 	ee_thread_t t = { .func = server, .stack = stack, .stack_size = sizeof(stack), .gp_reg = &_gp, .initial_priority = 0x40 };
 	static int tid = -1;
-	ee_thread_status_t ts;
-	if (tid >= 0 && ReferThreadStatus(tid, &ts) >= 0) return; // the last one set alive = 0 but is not gone: its stack
-	tid = CreateThread(&t);
-	if (tid < 0) return;
+	if (tid < 0 && (tid = CreateThread(&t)) < 0) return;
 	alive = run = 1, web_hits = 0;
-	StartThread(tid, NULL);
+	if (StartThread(tid, NULL) < 0) alive = run = 0; // the last session set alive = 0 but has not ended yet: next frame
 }
