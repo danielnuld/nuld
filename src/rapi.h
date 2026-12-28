@@ -8,6 +8,7 @@
 #define RA_WARNING 101000001u // ids from here on are the server's notices ("Unknown Emulator"), not achievements
 #define RA_AGO_MAX (14 * 24 * 60 * 60) // the server cuts "o" there and then rejects its signature: cut before signing
 #define RA_SET_MAX 1000
+#define RA_SET_JSON (2 << 20) // the largest answer taken; the largest seen is 1.2 MB, most of it rich presence
 
 // a request's body into b: its length, -1 if it does not fit
 int rq_login(char *b, int n, const char *user, const char *pass, const char *token); // pass, or NULL and the token
@@ -22,13 +23,17 @@ unsigned ra_ago(unsigned now, unsigned when); // seconds since the unlock, 0 = n
 int ra_ok(const char *js, int n, char *err, int en, char *code, int cn);
 int ra_login_answer(const char *js, int n, char user[RA_USER], char token[RA_USER]); // 1 if both are there and usable
 int ra_award_answer(const char *js, int n, char *err, int en, char *code, int cn);   // as ra_ok; "already has it" is 1
+// what to do with a refused unlock (its HTTP status and code): 1 drop it, it will never be taken (demoted, unknown);
+// 0 keep it and go on with the next; -1 stop, it is the login, the client or the server and the rest would fail too
+int ra_award_refused(int http, const char *code);
 int ra_unlocks_answer(const char *js, int n, unsigned *id, int max); // unlocks or startsession: how many ids, -1 bad
 
 typedef struct { unsigned id; int points; char *title, *desc, *mem; } ra_def;
 // the official achievements of a set (achievementsets, patch, or ra_set_save's file): how many, -1 if it is no set.
 // The strings stay in js, decoded in place: js is not JSON any more
 int ra_set_parse(char *js, int n, unsigned *game, ra_def *out, int max);
-int ra_set_save(const char *path, const char *js, int n); // the set without leaderboards and the rest; 1 if written
+int ra_set_save(const char *path, const char *js, int n); // the set without leaderboards and the rest; 1 if written; <path>.tmp until it is whole
+int ra_set_load(const char *path, char **js, unsigned *game, ra_def **d); // that file: as ra_set_parse. free both, always
 int ra_ids_save(const char *path, const char *user, const unsigned *id, int n); // who has what, for playing offline
 int ra_ids_load(const char *path, const char *user, unsigned *id, int max);     // -1: no file, or another user's
 

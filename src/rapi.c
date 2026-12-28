@@ -8,6 +8,13 @@
 #include "rapi.h"
 #include "achievements.h"
 
+#ifdef SELFTEST
+static int cut_at, cut_n; // the self-test pulls the plug at the cut_at-th step
+#define STEP(r) if (++cut_n == cut_at) return r
+#else
+#define STEP(r) (void)0
+#endif
+
 // ---- requests ----
 static int form(char *b, int n, ...) // name, value, ..., NULL: URL-encoded; a NULL value is left out
 {
@@ -150,6 +157,13 @@ int ra_award_answer(const char *js, int n, char *err, int en, char *code, int cn
 	return r || strncmp(err, "User already has", 16) ? r : 1; // rcheevos looks for these words, and RAWeb keeps them
 }
 
+int ra_award_refused(int http, const char *code) // RAWeb's AwardAchievementsAction
+{
+	static const char *const gone[] = {"not_found", "invalid_state", "unsupported_system"};
+	for (int i = 0; i < 3; i++) if (!strcmp(code, gone[i])) return 1;
+	return http == 401 || http == 403 || http == 429 || http >= 500 ? -1 : 0;
+}
+
 int ra_unlocks_answer(const char *js, int n, unsigned *id, int max)
 {
 	static const char *const keys[] = {"UserUnlocks", "Unlocks", "HardcoreUnlocks"};
@@ -201,8 +215,10 @@ int ra_set_save(const char *path, const char *js, int n)
 {
 	const char *a[SETS];
 	unsigned game;
+	char tmp[80];
 	int m = lists(js, n, &game, a);
-	FILE *f = m < 0 ? NULL : fopen(path, "wb");
+	snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+	FILE *f = m < 0 ? NULL : fopen(tmp, "wb");
 	if (!f) return 0;
 	fprintf(f, "{\"Success\":true,\"GameId\":%u,\"Sets\":[", game);
 	for (int i = 0; i < m; i++) {
@@ -210,7 +226,31 @@ int ra_set_save(const char *path, const char *js, int n)
 		fprintf(f, "%s{\"Achievements\":", i ? "," : ""), fwrite(a[i], 1, end - a[i], f), fputs("}", f);
 	}
 	int ok = fputs("]}", f) >= 0 && !ferror(f);
-	return (fclose(f) == 0) & ok;
+	if (!((fclose(f) == 0) & ok)) return remove(tmp), 0; // the drive is full: the old one stays
+	STEP(0);
+	remove(path); // FAT renames over nothing
+	STEP(0);
+	rename(tmp, path); // or it stays .tmp, on a driver that cannot: ra_set_load reads that too
+	return 1;
+}
+
+int ra_set_load(const char *path, char **js, unsigned *game, ra_def **d)
+{
+	char p[80];
+	int r = -1;
+	*js = NULL, *d = malloc(RA_SET_MAX * sizeof(**d));
+	for (int k = 0; *d && k < 2 && r < 0; k++) {
+		snprintf(p, sizeof(p), k ? "%s.tmp" : "%s", path);
+		FILE *f = fopen(p, "rb");
+		if (!f) continue;
+		fseek(f, 0, SEEK_END);
+		long n = ftell(f);
+		fseek(f, 0, SEEK_SET);
+		free(*js), *js = n > 0 && n < RA_SET_JSON ? malloc(n + 1) : NULL;
+		if (*js && fread(*js, n, 1, f) == 1) (*js)[n] = 0, r = ra_set_parse(*js, n, game, *d, RA_SET_MAX);
+		fclose(f);
+	}
+	return r;
 }
 
 int ra_ids_save(const char *path, const char *user, const unsigned *id, int n)
@@ -235,12 +275,6 @@ int ra_ids_load(const char *path, const char *user, unsigned *id, int max)
 }
 
 // ---- the files between a game and the server ----
-#ifdef SELFTEST
-static int cut_at, cut_n; // the self-test pulls the plug at the cut_at-th step
-#define STEP if (++cut_n == cut_at) return -1
-#else
-#define STEP (void)0
-#endif
 #define QUEUE_MAGIC 0x31514152 // "RAQ1"
 
 static int live(const ra_unlock *u)
@@ -315,11 +349,11 @@ int ra_collect(const char *pend, const char *queue)
 		ra_unlock u = {.id = b.p.e[i].id, .game = b.s.game_id, .when = b.s.start ? b.s.start + b.p.e[i].seconds : 0};
 		if (!u.id || u.id >= RA_WARNING) continue;
 		strcpy(u.user, user), strcpy(u.hash, b.s.hash);
-		STEP;
+		STEP(-1);
 		// added, closed, and seen there by another open: only then may the game's copy go
 		if (ra_queue_add(queue, &u) < 0 || ra_queue_add(queue, &u) != 0) return -1;
 	}
-	STEP;
+	STEP(-1);
 	if (!(f = fopen(pend, "r+b"))) return -1;
 	int n = b.p.count;
 	memset(&b.p, 0, sizeof(b.p));
@@ -361,6 +395,7 @@ int ra_blob_save(const char *path, const void *blob, unsigned size, const ra_def
 #ifdef SELFTEST // host check: make test (with achievements.c, achievements_io.c, iso.c and the compiler)
 #include <assert.h>
 #include <unistd.h>
+#include <sys/stat.h>
 #include "third_party/rac/racc.h"
 #define RQ(want, ...) (assert((__VA_ARGS__) == (int)strlen(want)), assert(!strcmp(b, want)))
 #define P "/tmp/nuld_test/ra_pend"
@@ -411,6 +446,9 @@ int main(void)
 	assert(AW("{\"Success\":true,\"Score\":119102,\"AchievementID\":56481}") == 1);
 	assert(AW("{\"Success\":false,\"Error\":\"User already has this achievement awarded.\",\"Score\":1}") == 1);
 	assert(AW("{\"Success\":false,\"Error\":\"Achievement not found\"}") == 0 && AW("{\"Success\"") == -1);
+	assert(AW("{\"Success\":false,\"Status\":409,\"Code\":\"invalid_state\",\"Error\":\"Unpromoted achievements cannot be unlocked.\"}") == 0 && ra_award_refused(409, code) == 1);
+	assert(ra_award_refused(404, "not_found") == 1 && ra_award_refused(403, "unsupported_system") == 1 && !ra_award_refused(422, "invalid_parameter") && !ra_award_refused(200, ""));
+	assert(ra_award_refused(401, "expired_token") < 0 && ra_award_refused(403, "unsupported_client") < 0 && ra_award_refused(403, "access_denied") < 0 && ra_award_refused(429, "") < 0 && ra_award_refused(503, "") < 0);
 	unsigned id[8];
 	const char *un = "{\"Success\":true,\"HardcoreUnlocks\":[{\"ID\":111,\"When\":1234567890}],\"Unlocks\":[{\"ID\":112,\"When\":1},{\"ID\":101000001,\"When\":1}],\"ServerNow\":2}";
 	assert(ra_unlocks_answer(un, strlen(un), id, 8) == 2 && id[0] == 112 && id[1] == 111 && ra_unlocks_answer(un, strlen(un), id, 1) == 1);
@@ -438,12 +476,23 @@ int main(void)
 	unsigned w[10];
 	assert(f && !fseek(f, -40, SEEK_END) && ftell(f) == (long)((size + 3) & ~3) && fread(w, 1, sizeof(w), f) == 40), fclose(f);
 	assert(w[0] == 7 && !strcmp((char *)&w[1], "CAFE ?],?") && ((unsigned char *)w)[31] == 10 && w[8] == 1 && w[9] == 0x4C544152);
-	assert(ra_set_save(P, set, strlen(set)) && (f = fopen(P, "rb"))); // the cached copy says the same
+	remove(P), assert(ra_set_save(P, set, strlen(set)) && (f = fopen(P, "rb"))); // the cached copy says the same
 	int n = fread(s, 1, sizeof(s) - 1, f);
 	s[n] = 0, fclose(f);
 	assert(!strstr(s, "Leaderboards") && ra_set_parse(s, n, &game, d, 8) == 2 && game == 953 && d[1].id == 9);
 	static const char patch[] = "{\"Success\":true,\"PatchData\":{\"ID\":3,\"Achievements\":[{\"ID\":7,\"MemAddr\":\"0xH1=1\",\"Title\":\"t\",\"Description\":\"\",\"Points\":1,\"Flags\":3}]}}";
 	strcpy(s, patch), assert(ra_set_parse(s, strlen(s), &game, d, 8) == 1 && game == 3);
+	char *js;
+	ra_def *dd;
+#define LOAD(want) assert(ra_set_load(P, &js, &game, &dd) == (want)), free(js), free(dd)
+	for (cut_at = 1; cut_at <= 3; cut_at++) { // over a good one, the plug pulled: the old set or the new one, never none
+		remove(P), cut_n = 1000, assert(ra_set_save(P, set, strlen(set))), cut_n = 0;
+		assert(ra_set_save(P, patch, strlen(patch)) == (cut_at == 3));
+		LOAD(cut_at == 1 ? 2 : 1), assert(game == (cut_at == 1 ? 953 : 3));
+	}
+	cut_at = 0, f = fopen(P ".tmp", "wb"), fputs("{\"Success\":tr", f), fclose(f), LOAD(1); // torn while written: the old one
+	remove(P), LOAD(-1), remove(P ".tmp"), LOAD(-1);
+	assert(mkdir(P ".tmp", 0777) == 0 && ra_set_save(P, set, strlen(set)) == 0), rmdir(P ".tmp"); // cannot be written
 	for (int k = 0; k < (int)sizeof(set) - 1; k++) { // malloc'd to size: the sanitizer sees the first byte past it
 		char *c = malloc(k + 1);
 		memcpy(c, set, k), c[k] = 0;
