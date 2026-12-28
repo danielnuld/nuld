@@ -9,6 +9,7 @@
 #include "disc.h"
 #include "home.h"
 
+#define RA_WAIT 2000 // x 10 ms for the achievements worker to stop. ponytail: the handshake was never timed on a console
 #define POPSTARTER "mass0:/POPS/POPSTARTER.ELF" // PS1 games only with NULD on the USB (POPStarter reads mass:)
 
 
@@ -23,6 +24,21 @@ const char *launch_problem(int i) // why X cannot start entry i, or NULL (shown 
 }
 
 const char *launch_err; // why the last launch() came back (toast)
+
+static void note(int i, const char *s, const char *why, unsigned rgb) // one still screen: what is being done
+{
+	gfx_begin();
+	T->bg(0);
+	gfx_alpha(0x80);
+	splash_mark(640, 278, 28, TEXT, ACID);
+	text_c(&gfx_font_title, 340, cv[i].title, TEXT);
+	gfx_tracking(3);
+	text_c(&gfx_font_mono, 400, s, rgb);
+	gfx_tracking(0);
+	text_c(&gfx_font_mono, 430, why, LABEL);
+	gfx_end();
+	gfx_flip();
+}
 
 static int vmc_ready(int i) // phase 14: the game's virtual card exists, or is created now (a few seconds, 8 MB)
 {
@@ -39,16 +55,7 @@ static int vmc_ready(int i) // phase 14: the game's virtual card exists, or is c
 	}
 	vmc_file(i, path, sizeof(path));
 	if (exists(path)) return 1;
-	gfx_begin();
-	T->bg(0);
-	gfx_alpha(0x80);
-	splash_mark(640, 278, 28, TEXT, ACID);
-	text_c(&gfx_font_title, 340, cv[i].title, TEXT);
-	gfx_tracking(3);
-	text_c(&gfx_font_mono, 400, _("CREATING VIRTUAL MEMORY CARD (8 MB)"), LABEL);
-	gfx_tracking(0);
-	gfx_end();
-	gfx_flip();
+	note(i, _("CREATING VIRTUAL MEMORY CARD (8 MB)"), "", LABEL);
 	snprintf(dir, sizeof(dir), "%s/VMC", src[(int)cv[i].src].root);
 	mkdir(dir, 0777);
 	clock_t c0 = clock();
@@ -60,13 +67,18 @@ static int vmc_ready(int i) // phase 14: the game's virtual card exists, or is c
 char self_path[128];  // this ELF as a file the loader opens ("pfs0:/APPS/NULD/launcher.elf"), for restart_self
 char self_arg0[128]; // its argv[0] as another launcher passes it ("hdd0:__common:pfs:/..."; phase 19), for NULD.CNF
 
+static void net_off(void) // before another program. ponytail: a cover download in flight keeps it up
+{
+	if (!ra_busy && !vmc_busy && dl_state != 1 && dl_state != 2) net_down();
+}
+
 void restart_self(void) // the setup wizard saved (#15): start NULD again, as launch() leaves for an app
 {
 	char *argv[2] = {self_path, self_arg0}; // phase 19: an APA home's pfs0: is unmounted by the IOP reset
 	web_stop(); // the web config's server: its sockets closed before the network goes down (v1.5-1)
 	ra_launching = 1, ra_abort = 1;
 	for (int t = 0; t < 150 && (ra_busy || vmc_busy); t++) usleep(10000);
-	if (!ra_busy && !vmc_busy && dl_state != 1 && dl_state != 2) net_down();
+	net_off();
 	if (disc_tid >= 0) TerminateThread(disc_tid);
 	gfx_shutdown();
 	run_loader(2, argv);
@@ -108,7 +120,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		text_c(&gfx_font_title, 340, cv[i].title, TEXT);
 		gfx_tracking(3);
 		text_c(&gfx_font_mono, 400, how[(int)cv[i].kind], LABEL);
-		if (ra_game_ok(i) && (ra_native ? neutrino_rac && ra_state[i] : neutrino_ra) && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
+		if (!ra_native && ra_game_ok(i) && neutrino_ra && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
 			text_c(&gfx_font_mono, 430, ra_state[i] == RA_SET ? _("WITH ACHIEVEMENTS") : _("ACHIEVEMENTS OFF: NO REPLY YET"),
 			       ra_state[i] == RA_SET ? ACID : LABEL);
 		gfx_tracking(0);
@@ -120,17 +132,21 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	// hung when launched while its hash was being computed); the render thread sleeps so the worker can stop
 	web_stop(); // the web config's server: its sockets closed before the network goes down (v1.5-1)
 	ra_launching = 1, ra_abort = 1;
-	for (int t = 0; t < 150 && (ra_busy || vmc_busy); t++) usleep(10000);
+	// route C: the worker stops between two steps of a TLS handshake, and one may take seconds of software P-384 here
+	int want = neutrino_rac && ra_native && ra_game_ok(i) && ra_state[i] <= RA_SET; // not asked yet: the cache may do
+	if (want) note(i, _("PREPARING ACHIEVEMENTS"), "", LABEL);
+	for (int t = 0; t < (want ? RA_WAIT : 150) && (ra_busy || vmc_busy); t++) usleep(10000);
 	// phase 16b: the watch list and the agent's config, while the network is still up (the worker takes no new work)
 	static char ra_arg[72];
+	const char *off = ""; // why they are off, if that needs saying
 	int ra = 0, rac = 0;
 	if (!ra_busy && neutrino_ra && !ra_native && ra_game_ok(i) && ra_state[i] == RA_SET && ra_on)
 		ra_abort = 0, ra = ra_prepare(i, ra_arg, sizeof(ra_arg)), ra_abort = 1;
-	else if (!ra_busy && neutrino_rac && ra_native && ra_game_ok(i) && (!ra_state[i] || ra_state[i] == RA_SET)) // not asked yet: the cache may do
-		ra_abort = 0, rac = ra_native_prepare(i, ra_arg, sizeof(ra_arg)), ra_abort = 1;
+	else if (want && ra_busy) off = _("The network is still busy");
+	else if (want) ra_abort = 0, off = ra_native_prepare(i, ra_arg, sizeof(ra_arg)), rac = !off, ra_abort = 1;
 	static char file[200], arg0[200];
 	if (cv[i].kind == K_APP && on_catalog(i) && (launch_err = app_fetch(i, file, sizeof(file)))) { ra_launching = ra_abort = 0; return; } // back in the menu: the network is wanted again
-	if (!ra_busy && !vmc_busy && dl_state != 1 && dl_state != 2) net_down(); // ponytail: a cover download in flight keeps it up
+	if (cv[i].kind != K_PS2) net_off(); // Neutrino's branch: once nothing can send it back to the menu
 	// no libcdvd call of the disc thread left half-way under the next program (Neutrino's branch: after its checks)
 	if (cv[i].kind != K_PS2 && disc_tid >= 0) TerminateThread(disc_tid);
 	if (cv[i].kind == K_DISC) { // the BIOS: PS2LOGO checks and runs the BOOT2 path; PS1DRV takes file name + version
@@ -200,18 +216,27 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	if (neutrino_igr && igr_off) snprintf(igr[1], sizeof(igr[1]), "-igroff=0x%04x", igr_off), argv[argc++] = igr[1];
 	if (neutrino_lang && neutrino_menu && igr_menu && lang) argv[argc++] = lang == LANG_EN ? "-igrlang=en" : "-igrlang=pt"; // phase 18
 	if (ra) argv[argc++] = "-cfg=ra", argv[argc++] = ra_arg; // phase 16b: the achievements agent and its watch list
-	if (rac) snprintf(racp, sizeof(racp), "-racp=%s%s", root, RA_PENDING_FILE), argv[argc++] = ra_arg, argv[argc++] = racp; // route C
 	if (!strcasecmp(set_get(&cfg, "juegos", "logo"), "si")) argv[argc++] = "-logo"; // Neutrino runs the game through rom0:PS2LOGO
 	// HD Loader needs Neutrino's own load stage (hdlfs; nhddl neutrino.c); so do nuld games, whose network stack is
 	// Neutrino's own (the launcher's lwIP is shut down, phase 17)
 	if (st != SRC_HDL && st != SRC_UDPFS) argv[argc++] = "-qb";
 	int len = 0;
 	for (int k = 0; k < argc; k++) len += strlen(argv[k]) + 1;
+	if (rac) { // route C: last, and left out where they do not fit
+		snprintf(racp, sizeof(racp), "-racp=%s%s", root, RA_PENDING_FILE);
+		int l = strlen(ra_arg) + strlen(racp) + 2;
+		if (len + l > 255) rac = 0, off = _("The ISO name is too long");
+		else argv[argc++] = ra_arg, argv[argc++] = racp, len += l;
+	}
 	if (len > 255) { // the documented limit for Neutrino's arguments (nhddl README "Argument files")
 		printf("launch: %d bytes of arguments\n", len);
 		launch_err = _("ISO name too long for Neutrino, rename it");
+		ra_launching = ra_abort = 0; // back in the menu, as above
 		return;
 	}
+	if (rac) note(i, _("WITH ACHIEVEMENTS"), "", ACID);
+	else if (*off) ra_log("ra: achievements off: %s", off), note(i, _("ACHIEVEMENTS OFF"), off, LABEL), sleep(3);
+	net_off();
 	// any MMCE (MemCard PRO 2, SD2PSX) switches to the game's card, as nhddl mmceMountVMC (#2); a game from the MMCE
 	// itself keeps the current card when asked for a shared or the physical one
 	if (st != SRC_MMCE || game_mc(i) == MC_GAME) {

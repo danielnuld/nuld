@@ -414,7 +414,7 @@ msgstr "No se pudo cargar el driver de %s"
 msgid "%s not found (FAT32 or exFAT)"
 msgstr "%s no encontrado (FAT32 o exFAT)"
 
-#: src/homemove_io.c
+#: src/homemove_io.c src/ra_native.c
 msgid "Not enough memory"
 msgstr "No hay memoria suficiente"
 
@@ -535,8 +535,24 @@ msgid "Couldn't create the virtual memory card"
 msgstr "No se pudo crear la memory card virtual"
 
 #: src/launch.c
+msgid "PREPARING ACHIEVEMENTS"
+msgstr "PREPARANDO LOS LOGROS"
+
+#: src/launch.c
+msgid "The network is still busy"
+msgstr "La red sigue ocupada"
+
+#: src/launch.c
+msgid "The ISO name is too long"
+msgstr "El nombre del ISO es demasiado largo"
+
+#: src/launch.c
 msgid "ISO name too long for Neutrino, rename it"
 msgstr "Nombre del ISO demasiado largo para Neutrino: acórtalo"
+
+#: src/launch.c
+msgid "ACHIEVEMENTS OFF"
+msgstr "SIN LOGROS"
 
 #: src/launcher.c
 msgid "nuld/ not found on USB, MX4SIO, iLink or HDD, retrying"
@@ -637,6 +653,30 @@ msgstr "Escribe primero el usuario"
 #: src/ra_native.c
 msgid "Couldn't sign in"
 msgstr "No se pudo iniciar sesión"
+
+#: src/ra_native.c
+msgid "Couldn't read the game"
+msgstr "No se pudo leer el juego"
+
+#: src/ra_native.c
+msgid "Couldn't save the last game's unlocks"
+msgstr "No se pudieron guardar los logros de la última partida"
+
+#: src/ra_native.c
+msgid "Couldn't download them"
+msgstr "No se pudieron descargar"
+
+#: src/ra_native.c
+msgid "All of them unlocked already"
+msgstr "Ya los tienes todos"
+
+#: src/ra_native.c
+msgid "None of them can be used here"
+msgstr "Ninguno se puede usar aquí"
+
+#: src/ra_native.c
+msgid "Couldn't write to the drive"
+msgstr "No se pudo escribir en la unidad"
 
 #: src/saves.c
 msgid "SHARED VIRTUAL"

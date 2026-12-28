@@ -12,7 +12,6 @@
 #include "wizard.h"
 #include "third_party/rac/racc.h"
 
-#define SET_JSON (2 << 20) // the largest answer taken; the largest seen is 1.2 MB, most of it rich presence
 #define SMALL_JSON (128 << 10)
 
 volatile int ra_native, ra_sync_want;
@@ -95,7 +94,9 @@ void ra_login_job(void) // worker, or the icon thread without one
 	else snprintf(msg, sizeof(msg), "%s", _("Couldn't sign in"));
 	memset(login_pw, 0, sizeof(login_pw)), memset(form, 0, sizeof(form)); // used once, kept nowhere
 	if (r == 1 && !(r = ra_login_answer(js, len, login_user, login_token))) snprintf(msg, sizeof(msg), "%s", _("Couldn't sign in"));
-	if (buf) memset(buf, 0, SMALL_JSON), free(buf);
+	if (buf) memset(buf, 0, SMALL_JSON);
+	__asm__ volatile("" ::: "memory"); // the token was in the answer: without this gcc drops a memset before a free
+	free(buf);
 	ra_log("ra: login: %s", r == 1 ? "ok" : "failed");
 	login_st = r == 1 ? 2 : 0;
 	vmc_busy = 0;
@@ -155,8 +156,10 @@ void ra_sync(void) // worker, when nothing else is asked: is the token still goo
 	for (int i = 0; i < n && !ra_abort; i++) {
 		if (rq_award(form, sizeof(form), user, token, q[i].id, q[i].hash, ra_ago(utc_now(), q[i].when)) < 0) continue;
 		r = call(form, buf, SMALL_JSON, &js, &len, code);
-		if (r == 1) sent += ra_queue_del(QUEUE, user, q[i].id), left--;
-		else if (r < 0 || (http != 404 && http != 422 && strcmp(code, "not_found"))) break; // the login, the client or the server: not this one alone
+		int no = r == 1 ? 0 : r < 0 ? -1 : ra_award_refused(http, code);
+		if (no < 0) break;
+		if (r == 1 || no) sent += ra_queue_del(QUEUE, user, q[i].id) && r == 1, left--;
+		if (no) ra_log("ra: unlock %u will never be taken: dropped", q[i].id);
 	}
 	ra_log("ra: %d of %d unlocks sent", sent, n);
 out:
@@ -173,24 +176,15 @@ static void set_free(void) { free(set.js), free(set.d), memset(&set, 0, sizeof(s
 static int set_load(const char *hash) // the cached set: how many achievements, -1 none (or damaged)
 {
 	set_free();
-	FILE *f = fopen(file(hash, ".set"), "rb");
-	if (!f) return -1;
-	fseek(f, 0, SEEK_END);
-	long n = ftell(f);
-	fseek(f, 0, SEEK_SET);
-	set.n = -1;
-	if (n > 0 && n < SET_JSON && (set.js = malloc(n + 1)) && (set.d = malloc(RA_SET_MAX * sizeof(ra_def))) && fread(set.js, n, 1, f) == 1)
-		set.js[n] = 0, set.n = ra_set_parse(set.js, n, &set.game, set.d, RA_SET_MAX);
-	fclose(f);
-	return set.n;
+	return set.n = ra_set_load(file(hash, ".set"), &set.js, &set.game, &set.d);
 }
 
 static int set_fetch(int i, const char *hash, const char *user, const char *token) // to the cache: 1, 0 no set, -1 failed
 {
-	char form[600], code[32], *js, *buf = malloc(SET_JSON);
+	char form[600], code[32], *js, *buf = malloc(RA_SET_JSON);
 	int len, r = -1;
 	if (buf && rq_set(form, sizeof(form), user, token, hash) > 0) {
-		r = call(form, buf, SET_JSON, &js, &len, code);
+		r = call(form, buf, RA_SET_JSON, &js, &len, code);
 		if (r == 0) r = http == 404 || !strcmp(code, "not_found") ? (*msg = 0) : -1; // a game RetroAchievements does not have
 		else if (r == 1) r = ra_set_save(file(hash, ".set"), js, len) ? (fresh[i] = 1) : -1;
 	}
@@ -257,33 +251,40 @@ int ra_native_list(int i, ra_ach *out, int max) // worker: the panel's
 }
 
 // at launch (render thread, the worker stopped, the network still up if it was): the blob and the pending file;
-// arg gets "-rac=<blob>". 0: play without achievements
-int ra_native_prepare(int i, char *arg, int an)
+// arg gets "-rac=<blob>". NULL if they are on; else why not, "" if the game has none
+const char *ra_native_prepare(int i, char *arg, int an)
 {
 	char user[RA_USER], token[RA_USER], hash[33];
-	int s = cv[i].src, n, g, k = 0, nok = 0, ok = 0;
+	const char *why = _("Not enough memory");
+	int s = cv[i].src, n, g, k = 0, nok = 0, r = -1;
 	uint32_t size = 0;
 	unsigned c;
 	racc_in *in = NULL;
 	unsigned char *taken = NULL;
 	void *blob = NULL;
-	if (!me(user, token) || ra_hash_of(i, hash)) return 0;
+	if (!me(user, token)) return _("Not signed in");
+	if (ra_hash_of(i, hash)) return _("Couldn't read the game");
 	mkdir(RA_DIR, 0777);
 	if (ra_collect(pending(s), QUEUE) < 0) // the last game's unlocks are still in the file: not to be written over
-		return ra_log("ra: %s could not be read or kept: no achievements", pending(s)), 0;
-	if (!fresh[i] && net_alive()) set_fetch(i, hash, user, token);
-	if ((n = set_load(hash)) <= 0) goto out;
+		return ra_log("ra: %s could not be read or kept", pending(s)), _("Couldn't save the last game's unlocks");
+	*msg = 0;
+	if (!fresh[i] && net_alive()) r = set_fetch(i, hash, user, token);
+	if ((n = set_load(hash)) <= 0) {
+		why = n == 0 || r == 0 ? "" : *msg ? msg : _("Couldn't download them");
+		goto out;
+	}
 	g = unlocked(hash, user, token, 1);
 	if (!(in = malloc(n * sizeof(*in))) || !(taken = calloc(1, n))) goto out;
 	for (int a = 0; a < n; a++)
 		if (!has(set.d[a].id, g)) set.d[k] = set.d[a], in[k].id = set.d[a].id, in[k++].memaddr = set.d[a].mem;
-	if (!k || !(blob = racc_compile(in, k, RA_BUDGET - k * RA_TITLE_SIZE - 8, &size, &nok, taken))) goto out;
+	if (!k) { why = _("All of them unlocked already"); goto out; }
+	if (!(blob = racc_compile(in, k, RA_BUDGET - k * RA_TITLE_SIZE - 8, &size, &nok, taken))) { if (!nok) why = _("None of them can be used here"); goto out; }
 	__asm__ volatile("mfc0 %0, $9" : "=r"(c)); // COP0.Count: no two launches alike
-	ok = ra_blob_save(file("set", ".rac"), blob, size, set.d, taken, k) && ra_pending_new(pending(s), user, set.game, hash, utc_now(), c | 1);
+	why = ra_blob_save(file("set", ".rac"), blob, size, set.d, taken, k) && ra_pending_new(pending(s), user, set.game, hash, utc_now(), c | 1) ? NULL : _("Couldn't write to the drive");
 	snprintf(arg, an, "-rac=%s", file("set", ".rac"));
 out:
 	ra_log("ra: %s game %u: %d achievements, %d to earn, %d in %u bytes, pending %s: %s", cv[i].serial, set.game, n, k, nok, (unsigned)size,
-	       pending(s), ok ? "on" : "off");
+	       pending(s), why ? "off" : "on");
 	free(in), free(taken), free(blob), set_free();
-	return ok;
+	return why;
 }

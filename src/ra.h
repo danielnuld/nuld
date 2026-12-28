@@ -30,4 +30,4 @@ void ra_collect_all(void); // worker
 void ra_sync(void);
 int ra_native_game(int i, const char *hash);
 int ra_native_list(int i, ra_ach *out, int max);
-int ra_native_prepare(int i, char *arg, int n);
+const char *ra_native_prepare(int i, char *arg, int n);

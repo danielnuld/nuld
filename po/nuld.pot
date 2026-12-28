@@ -413,7 +413,7 @@ msgstr ""
 msgid "%s not found (FAT32 or exFAT)"
 msgstr ""
 
-#: src/homemove_io.c
+#: src/homemove_io.c src/ra_native.c
 msgid "Not enough memory"
 msgstr ""
 
@@ -534,7 +534,23 @@ msgid "Couldn't create the virtual memory card"
 msgstr ""
 
 #: src/launch.c
+msgid "PREPARING ACHIEVEMENTS"
+msgstr ""
+
+#: src/launch.c
+msgid "The network is still busy"
+msgstr ""
+
+#: src/launch.c
+msgid "The ISO name is too long"
+msgstr ""
+
+#: src/launch.c
 msgid "ISO name too long for Neutrino, rename it"
+msgstr ""
+
+#: src/launch.c
+msgid "ACHIEVEMENTS OFF"
 msgstr ""
 
 #: src/launcher.c
@@ -635,6 +651,30 @@ msgstr ""
 
 #: src/ra_native.c
 msgid "Couldn't sign in"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Couldn't read the game"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Couldn't save the last game's unlocks"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Couldn't download them"
+msgstr ""
+
+#: src/ra_native.c
+msgid "All of them unlocked already"
+msgstr ""
+
+#: src/ra_native.c
+msgid "None of them can be used here"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Couldn't write to the drive"
 msgstr ""
 
 #: src/saves.c
