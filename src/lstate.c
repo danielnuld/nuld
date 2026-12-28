@@ -52,6 +52,6 @@ void home_paths(void)
 }
 
 volatile int ncv, stage, done_n, total_n, usb, load_ms, neutrino; // written by the loader thread
-volatile int neutrino_igr, neutrino_menu, neutrino_ra, neutrino_lang; // the USB's neutrino.elf is the NULD fork (knows -igrexit / -igrmenu / -ra=)
+volatile int neutrino_igr, neutrino_menu, neutrino_ra, neutrino_rac, neutrino_lang; // the USB's neutrino.elf is the NULD fork (knows -igrexit / -igrmenu / -ra= / -racp=)
 
 int exists(const char *path) { FILE *f = fopen(path, "rb"); if (f) fclose(f); return f != NULL; }

@@ -84,6 +84,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 					neutrino_igr |= !memcmp(b + i, "-igrexit", 8);
 					neutrino_menu |= !memcmp(b + i, "-igrmenu", 8); // phase 13 fork
 					neutrino_ra |= !memcmp(b + i, "-ra=<file>", 10); // phase 16b fork (its usage text)
+					neutrino_rac |= !memcmp(b + i, "-racp=", 6);     // route C fork (its usage text)
 					neutrino_lang |= !memcmp(b + i, "-igrlang=", 9); // phase 18 fork
 				}
 			free(b);
@@ -119,8 +120,17 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	int upd_left = usb; // the update check's HTTPS takes seconds: an achievements query waiting goes first
 	if (upd_left && ra_sema < 0) upd_left = 0, update_check();
 	if (ra_sema >= 0) ra_log("ra: worker up, covers state %d", dl_state);
+	if (ra_sema >= 0 && ra_native) { // the last game's unlocks first, before another can be launched over them
+		ra_busy = 1;
+		if (!ra_launching) ra_collect_all();
+		ra_busy = 0, ra_sync_want = 1;
+	}
 	while (ra_sema >= 0) { // achievements: woken by the render thread on a selection (phase 16)
-		if (!upd_left) WaitSema(ra_sema);
+		ra_login_job();
+		if (ra_sync_want && !ra_launching) { // like the update check: a selection waiting goes first
+			if (PollSema(ra_sema) < 0) { ra_sync_want = 0, ra_sync(); continue; }
+		}
+		else if (!upd_left) WaitSema(ra_sema);
 		else if (PollSema(ra_sema) < 0) { upd_left = 0, update_check(); continue; } // nothing asked: check now
 		int v = vmc_net_want, port; // a server game's card and save icon (phase 20)
 		if (v >= 0 && !ra_launching) {
@@ -253,6 +263,7 @@ int main(int argc, char *argv[])
 			if (gicon_state[0] == 2) gicon_state[0] = 0, gicon[0] = NULL; // ponytail: the old icon leaks (rare, small)
 			disc_new = 0;
 		}
+		ra_login_poll();
 		web_poll(wiz_web()); // the web config (v1.5-1): its requests, saves, and the server on / off with the PHONE tab
 		refilter();
 		if (!nord && filter != F_ALL) filter = F_ALL, refilter(); // the last favourite went: back to all
@@ -262,7 +273,8 @@ int main(int argc, char *argv[])
 		if (upd_avail == 1) upd_avail = 2, toast = 360, toast_msg = upd_msg, // #15
 			snprintf(upd_msg, sizeof(upd_msg), _("NULD %s is out: press START for details"), upd.version);
 		static int ra_told; // phase 16: once per boot
-		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") : _("Achievements: no server");
+		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") :
+			ra_down == 3 ? _("Achievements: sign in from NULD setup, PHONE tab") : _("Achievements: no server");
 		if (w_first && usb && booted) wiz_open(), w_first = 0, play(S_PANEL, 70); // first boot (#15)
 		static int old_told; // a moved home: the old copy is offered for deleting, once per boot until decided
 		if (!old_told && hm_old_m >= 0 && usb && booted && wiz < 0 && upd_row < 0) old_told = 1, wiz_open_old(), play(S_PANEL, 70);

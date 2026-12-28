@@ -3,6 +3,7 @@
 #include "games.h"
 #include "saves.h"
 #include "settings.h"
+#include "ra.h"
 
 // ---- config (phase 7): mass0:/nuld/config.ini, created from this template when missing; per-game options in
 // juegos.ini, one section per dash serial with only the keys that differ from the defaults ----
@@ -69,6 +70,7 @@ void load_config(void) // loader thread, before the splash sound
 	igr_off = combo_mask(set_get(&cfg, "igr", "apagar"));
 	stub_install = igr_exit || igr_menu; // the reboot ends in FMCB, which autoboots the stub
 	ra_on = !strcasecmp(set_get(&cfg, "logros", "activos"), "si"); // phase 16
+	ra_native = !strcasecmp(set_get(&cfg, "logros", "modo"), "nativo");
 	crt = !strcasecmp(set_get(&cfg, "video", "pantalla"), "480i");
 	src_want = src_mask(set_get(&cfg, "juegos", "origen")); // phase 14
 	if (!src_want) src_want = 1u << SRC_USB, src_why = _("config.ini: unknown game source, using USB");

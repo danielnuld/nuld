@@ -11,7 +11,7 @@ EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini \
 	ps2dev9 ata_bd ps2hdd_bdm ps2fs mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman $(if $(filter launcher,$(APP)),netman smap) # the stub has the home's drivers too (homeroot.c, phase 19)
 RC = rc_alloc rc_condition rc_condset rc_memref rc_operand rc_trigger rc_typed_value rc_value rc_util # third_party/rcheevos
-LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
+LAUNCHER = launcher lstate config saves covers games disc sound ra ra_native selfupd wizard views home launch \
 	gfx splash torres themes logo_data iso ini settings zso lang net net_ca net_io fmcb update update_sig achievements achievements_io rapi racc $(RC) \
 	sources homemove homemove_io vmc cover cover_img icon combo web web_srv qrcodegen font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop homeroot $(IRX_FILES:=_irx)

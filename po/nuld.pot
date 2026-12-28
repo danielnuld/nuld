@@ -174,6 +174,10 @@ msgid "adapter in use by UDPBD"
 msgstr ""
 
 #: src/games.c
+msgid "check the console's date"
+msgstr ""
+
+#: src/games.c
 msgid "No network (%s), couldn't load the server's game list"
 msgstr ""
 
@@ -247,6 +251,10 @@ msgstr ""
 
 #: src/home.c
 msgid "Video compatibility"
+msgstr ""
+
+#: src/home.c
+msgid "Couldn't load the list"
 msgstr ""
 
 #: src/home.c
@@ -566,6 +574,10 @@ msgid "Achievements: no network"
 msgstr ""
 
 #: src/launcher.c
+msgid "Achievements: sign in from NULD setup, PHONE tab"
+msgstr ""
+
+#: src/launcher.c
 msgid "Achievements: no server"
 msgstr ""
 
@@ -599,6 +611,30 @@ msgstr ""
 
 #: src/lstate.c
 msgid "DISC"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Signing in..."
+msgstr ""
+
+#: src/ra_native.c
+msgid "Not signed in"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Signed in, %d to send"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Signed in"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Enter the user first"
+msgstr ""
+
+#: src/ra_native.c
+msgid "Couldn't sign in"
 msgstr ""
 
 #: src/saves.c
@@ -802,7 +838,15 @@ msgid "Version you won't be reminded about (set by \"Don't remind me of this ver
 msgstr ""
 
 #: src/settings.c
-msgid "si = ask the xeRAbora client on your network whether a game has RetroAchievements (needs the\nnetwork cable). no = no achievements"
+msgid "si = show and earn each game's RetroAchievements (needs the network cable). no = no achievements"
+msgstr ""
+
+#: src/settings.c
+msgid "Achievements through"
+msgstr ""
+
+#: src/settings.c
+msgid "xerabora = the xeRAbora client on a PC of your network. nativo = NULD itself, without a PC: sign in with\nyour RetroAchievements user and password from the PHONE tab. What you earn is saved while you play and\nsent the next time NULD starts with the network"
 msgstr ""
 
 #: src/settings.c
@@ -811,6 +855,18 @@ msgstr ""
 
 #: src/settings.c
 msgid "xeRAbora client IP; empty = search the network"
+msgstr ""
+
+#: src/settings.c
+msgid "RetroAchievements user"
+msgstr ""
+
+#: src/settings.c
+msgid "Only for nativo: your user, and the token RetroAchievements gives NULD when you sign in. Type the\npassword in the PHONE tab: it's used once and not saved. Don't share this file with the token in it"
+msgstr ""
+
+#: src/settings.c
+msgid "RetroAchievements login"
 msgstr ""
 
 #: src/settings.c

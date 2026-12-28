@@ -175,6 +175,10 @@ msgid "adapter in use by UDPBD"
 msgstr "o adaptador é do UDPBD"
 
 #: src/games.c
+msgid "check the console's date"
+msgstr "confira a data do console"
+
+#: src/games.c
 msgid "No network (%s), couldn't load the server's game list"
 msgstr "Sem rede (%s): o catálogo de jogos do servidor não foi lido"
 
@@ -249,6 +253,10 @@ msgstr "Vídeo"
 #: src/home.c
 msgid "Video compatibility"
 msgstr "Compatibilidade de vídeo"
+
+#: src/home.c
+msgid "Couldn't load the list"
+msgstr "Não foi possível carregar a lista"
 
 #: src/home.c
 msgid "Couldn't load the list: the xeRAbora client must be open to the network"
@@ -567,6 +575,10 @@ msgid "Achievements: no network"
 msgstr "Conquistas: sem rede"
 
 #: src/launcher.c
+msgid "Achievements: sign in from NULD setup, PHONE tab"
+msgstr "Conquistas: entre na sua conta na configuração do NULD, aba CELULAR"
+
+#: src/launcher.c
 msgid "Achievements: no server"
 msgstr "Conquistas: sem servidor"
 
@@ -601,6 +613,30 @@ msgstr "  (ERRO AO SALVAR)"
 #: src/lstate.c
 msgid "DISC"
 msgstr "DISCO"
+
+#: src/ra_native.c
+msgid "Signing in..."
+msgstr "Entrando..."
+
+#: src/ra_native.c
+msgid "Not signed in"
+msgstr "Sem login"
+
+#: src/ra_native.c
+msgid "Signed in, %d to send"
+msgstr "Conectado, %d para enviar"
+
+#: src/ra_native.c
+msgid "Signed in"
+msgstr "Conectado"
+
+#: src/ra_native.c
+msgid "Enter the user first"
+msgstr "Digite primeiro o usuário"
+
+#: src/ra_native.c
+msgid "Couldn't sign in"
+msgstr "Não foi possível entrar"
 
 #: src/saves.c
 msgid "SHARED VIRTUAL"
@@ -803,8 +839,16 @@ msgid "Version you won't be reminded about (set by \"Don't remind me of this ver
 msgstr "uma versão da qual não avisar (definida por \"Não avisar desta versão\"); vazio = avisar de todas"
 
 #: src/settings.c
-msgid "si = ask the xeRAbora client on your network whether a game has RetroAchievements (needs the\nnetwork cable). no = no achievements"
-msgstr "RetroAchievements: si = perguntar ao cliente xeRAbora da casa se o jogo tem conquistas (com o cabo\nde rede conectado), no = sem conquistas"
+msgid "si = show and earn each game's RetroAchievements (needs the network cable). no = no achievements"
+msgstr "si = mostra e conquista os RetroAchievements de cada jogo (precisa do cabo de rede). no = sem conquistas"
+
+#: src/settings.c
+msgid "Achievements through"
+msgstr "Conquistas por"
+
+#: src/settings.c
+msgid "xerabora = the xeRAbora client on a PC of your network. nativo = NULD itself, without a PC: sign in with\nyour RetroAchievements user and password from the PHONE tab. What you earn is saved while you play and\nsent the next time NULD starts with the network"
+msgstr "xerabora = o cliente xeRAbora em um PC da sua rede. nativo = o próprio NULD, sem PC: entre com seu\nusuário e senha do RetroAchievements na aba CELULAR. O que você conquistar é salvo enquanto joga e\nenviado na próxima vez que o NULD iniciar com rede"
 
 #: src/settings.c
 msgid "Achievements client"
@@ -813,6 +857,18 @@ msgstr "Cliente de conquistas"
 #: src/settings.c
 msgid "xeRAbora client IP; empty = search the network"
 msgstr "IP do cliente; vazio = procurá-lo na rede"
+
+#: src/settings.c
+msgid "RetroAchievements user"
+msgstr "Usuário do RetroAchievements"
+
+#: src/settings.c
+msgid "Only for nativo: your user, and the token RetroAchievements gives NULD when you sign in. Type the\npassword in the PHONE tab: it's used once and not saved. Don't share this file with the token in it"
+msgstr "Só para nativo: seu usuário e o token que o RetroAchievements dá ao NULD quando você entra. Digite a\nsenha na aba CELULAR: é usada uma vez e não é salva. Não compartilhe este arquivo com o token dentro"
+
+#: src/settings.c
+msgid "RetroAchievements login"
+msgstr "Login do RetroAchievements"
 
 #: src/settings.c
 msgid "Server"

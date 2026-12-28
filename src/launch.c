@@ -108,7 +108,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		text_c(&gfx_font_title, 340, cv[i].title, TEXT);
 		gfx_tracking(3);
 		text_c(&gfx_font_mono, 400, how[(int)cv[i].kind], LABEL);
-		if (ra_game_ok(i) && neutrino_ra && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
+		if (ra_game_ok(i) && (ra_native ? neutrino_rac && ra_state[i] : neutrino_ra) && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
 			text_c(&gfx_font_mono, 430, ra_state[i] == RA_SET ? _("WITH ACHIEVEMENTS") : _("ACHIEVEMENTS OFF: NO REPLY YET"),
 			       ra_state[i] == RA_SET ? ACID : LABEL);
 		gfx_tracking(0);
@@ -123,11 +123,13 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	for (int t = 0; t < 150 && (ra_busy || vmc_busy); t++) usleep(10000);
 	// phase 16b: the watch list and the agent's config, while the network is still up (the worker takes no new work)
 	static char ra_arg[72];
-	int ra = 0;
-	if (!ra_busy && neutrino_ra && ra_game_ok(i) && ra_state[i] == RA_SET && ra_on)
+	int ra = 0, rac = 0;
+	if (!ra_busy && neutrino_ra && !ra_native && ra_game_ok(i) && ra_state[i] == RA_SET && ra_on)
 		ra_abort = 0, ra = ra_prepare(i, ra_arg, sizeof(ra_arg)), ra_abort = 1;
+	else if (!ra_busy && neutrino_rac && ra_native && ra_game_ok(i) && (!ra_state[i] || ra_state[i] == RA_SET)) // not asked yet: the cache may do
+		ra_abort = 0, rac = ra_native_prepare(i, ra_arg, sizeof(ra_arg)), ra_abort = 1;
 	static char file[200], arg0[200];
-	if (cv[i].kind == K_APP && on_catalog(i) && (launch_err = app_fetch(i, file, sizeof(file)))) return;
+	if (cv[i].kind == K_APP && on_catalog(i) && (launch_err = app_fetch(i, file, sizeof(file)))) { ra_launching = ra_abort = 0; return; } // back in the menu: the network is wanted again
 	if (!ra_busy && !vmc_busy && dl_state != 1 && dl_state != 2) net_down(); // ponytail: a cover download in flight keeps it up
 	// no libcdvd call of the disc thread left half-way under the next program (Neutrino's branch: after its checks)
 	if (cv[i].kind != K_PS2 && disc_tid >= 0) TerminateThread(disc_tid);
@@ -158,8 +160,8 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		return;
 	}
 	static char dvd[200], gsm[24], gc[12] = "-gc=", mc0[64], root[16];
-	static char igr[3][48];
-	char *argv[16];
+	static char igr[3][48], racp[40];
+	char *argv[20];
 	int argc = 0, v = game_video(i), c = game_compat(i), n = 4, st = src[(int)cv[i].src].type;
 	// the source as Neutrino names it (phase 14): the BDM driver's name ("usb:" as phase 6, "ata0:", "mx4sio0:",
 	// ...; Neutrino takes -bsd from it), the MMCE / UDPFS device as nhddl passes it ("mmce0:/")
@@ -198,6 +200,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	if (neutrino_igr && igr_off) snprintf(igr[1], sizeof(igr[1]), "-igroff=0x%04x", igr_off), argv[argc++] = igr[1];
 	if (neutrino_lang && neutrino_menu && igr_menu && lang) argv[argc++] = lang == LANG_EN ? "-igrlang=en" : "-igrlang=pt"; // phase 18
 	if (ra) argv[argc++] = "-cfg=ra", argv[argc++] = ra_arg; // phase 16b: the achievements agent and its watch list
+	if (rac) snprintf(racp, sizeof(racp), "-racp=%s%s", root, RA_PENDING_FILE), argv[argc++] = ra_arg, argv[argc++] = racp; // route C
 	if (!strcasecmp(set_get(&cfg, "juegos", "logo"), "si")) argv[argc++] = "-logo"; // Neutrino runs the game through rom0:PS2LOGO
 	// HD Loader needs Neutrino's own load stage (hdlfs; nhddl neutrino.c); so do nuld games, whose network stack is
 	// Neutrino's own (the launcher's lwIP is shut down, phase 17)

@@ -19,6 +19,7 @@
 #include "wizard.h"
 #include "config.h"
 #include "saves.h"
+#include "ra.h"
 #include "web_page.h"
 
 extern void *_gp;
@@ -68,6 +69,7 @@ static void serve(int s) // server thread
 	web_hits++;
 	if (!strcmp(rest, "/")) { answer(s, 200, "text/html; charset=utf-8", "Content-Encoding: gzip\r\n", (const char *)web_page, sizeof(web_page)); return; }
 	snprintf(rq_rest, sizeof(rq_rest), "%s", rest), snprintf(rq_q, sizeof(rq_q), "%s", q);
+	memset(buf, 0, sizeof(buf)), memset(path, 0, sizeof(path));
 	BARRIER();
 	pending = 1;
 	for (int ms = 0; pending && run && ms < 3000; ms += 5) usleep(5000);
@@ -126,13 +128,16 @@ static void state(jbuf *j) // render thread
 	jb_raw(j, "],\"s\":[");
 	for (int i = 0; i < settings_n; i++) {
 		const setting *s = &settings[i];
-		int pw = !strcmp(s->key, "clave");
+		int tok = !strcmp(s->key, "token"), pw = tok || !strcmp(s->key, "clave");
+		char note[96] = "";
+		if (tok) ra_status(note, sizeof(note));
 		const char *h = s->help;
 		for (int k = i; !h && k > 0;) h = settings[--k].help; // the key's help, or the one before that covers it
 		jb_raw(j, i ? ",{\"sec\":" : "{\"sec\":"), jb_str(j, s->sec), jb_raw(j, ",\"key\":"), jb_str(j, s->key);
 		jb_raw(j, ",\"label\":"), jb_str(j, _(s->label)), jb_raw(j, ",\"help\":"), jb_str(j, h ? _(h) : "");
 		jb_raw(j, ",\"vals\":"), jb_str(j, s->vals ? s->vals : ""), jb_fmt(j, ",\"tab\":%d,\"v\":", s->section);
-		jb_str(j, pw ? "" : set_get(&w_cfg, s->sec, s->key)); // the password never leaves the console
+		jb_str(j, pw ? "" : set_get(&w_cfg, s->sec, s->key)); // the password never leaves the console, nor the token
+		if (tok) jb_raw(j, ",\"note\":"), jb_str(j, note);
 		jb_fmt(j, ",\"pw\":%d}", pw ? *set_get(&w_cfg, s->sec, s->key) != 0 : -1);
 	}
 	jb_raw(j, "],\"vid\":[");
@@ -173,7 +178,7 @@ static void state(jbuf *j) // render thread
 
 static void handle(void) // render thread: rq_* -> out, out_st
 {
-	char sec[INI_SEC], key[INI_KEY], v[INI_VAL + 1], k[8];
+	char sec[INI_SEC], key[INI_KEY], v[130], k[8]; // v: a password may be longer than a setting (set_valid)
 	out.n = 0, out.full = 0, out.b[0] = 0, out_st = 200;
 	if (!strcmp(rq_rest, "/api/state")) open_i = web_param(rq_q, "open", v, sizeof(v)) ? atoi(v) : 0, state(&out);
 	else if (!strcmp(rq_rest, "/api/set") && web_param(rq_q, "sec", sec, sizeof(sec)) && web_param(rq_q, "key", key, sizeof(key)) &&
@@ -182,7 +187,7 @@ static void handle(void) // render thread: rq_* -> out, out_st
 		if (s && wiz_web_set(s, v)) {
 			cfg_dirty = 1, dirty_f = 0;
 			// read at boot (as wiz_save's w_restart): the page says to restart NULD
-			int boot = !strcmp(sec, "red") || (!strcmp(sec, "juegos") && strcmp(key, "logo"));
+			int boot = !strcmp(sec, "red") || (!strcmp(sec, "logros") && !strcmp(key, "modo")) || (!strcmp(sec, "juegos") && strcmp(key, "logo"));
 			jb_fmt(&out, "{\"ok\":1,\"boot\":%d}", boot);
 		} else out_st = 400, jb_raw(&out, "{\"ok\":0}");
 	} else if (!strcmp(rq_rest, "/api/game") && web_param(rq_q, "i", v, sizeof(v)) && web_param(rq_q, "k", k, sizeof(k))) {
@@ -191,6 +196,7 @@ static void handle(void) // render thread: rq_* -> out, out_st
 		if (game_set(atoi(v), k, val)) games_dirty = 1, dirty_f = 0, jb_raw(&out, "{\"ok\":1}");
 		else out_st = 400, jb_raw(&out, "{\"ok\":0}");
 	} else out_st = 404, jb_raw(&out, "{\"ok\":0}");
+	memset(v, 0, sizeof(v)), memset(rq_q, 0, sizeof(rq_q)); // it may have been a password
 	if (out.full) out_st = 500, out.n = 0, jb_raw(&out, "{\"ok\":0}");
 }
 
