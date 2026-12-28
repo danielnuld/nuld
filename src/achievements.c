@@ -49,6 +49,7 @@ const char *ra_json_str(const char *p, const char *end, char *out, int n)
 	int k = 0;
 	for (; p < end && *p != '"'; p++) {
 		unsigned c = (unsigned char)*p;
+		int raw = c >= 0x80; // UTF-8 already: as it is (encoded again it would outgrow its place)
 		if (c == '\\' && p + 1 < end) {
 			c = (unsigned char)*++p;
 			if (c == 'n' || c == 't') c = ' ';
@@ -59,7 +60,7 @@ const char *ra_json_str(const char *p, const char *end, char *out, int n)
 			}
 		}
 		char u[3];
-		int m = c < 0x80 ? (u[0] = c, 1) : c < 0x800 ? (u[0] = 0xC0 | c >> 6, u[1] = 0x80 | (c & 63), 2)
+		int m = c < 0x80 || raw ? (u[0] = c, 1) : c < 0x800 ? (u[0] = 0xC0 | c >> 6, u[1] = 0x80 | (c & 63), 2)
 		                                             : (u[0] = '?', 1);
 		if (k + m < n) memcpy(out + k, u, m), k += m;
 	}

@@ -145,7 +145,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	else if (want && ra_busy) off = _("The network is still busy");
 	else if (want) ra_abort = 0, off = ra_native_prepare(i, ra_arg, sizeof(ra_arg)), rac = !off, ra_abort = 1;
 	static char file[200], arg0[200];
-	if (cv[i].kind == K_APP && on_catalog(i) && (launch_err = app_fetch(i, file, sizeof(file)))) { ra_launching = ra_abort = 0; return; } // back in the menu: the network is wanted again
+	if (cv[i].kind == K_APP && on_catalog(i) && (launch_err = app_fetch(i, file, sizeof(file)))) { ra_launching = ra_abort = 0, SignalSema(ra_sema); return; } // back in the menu: the network is wanted again
 	if (cv[i].kind != K_PS2) net_off(); // Neutrino's branch: once nothing can send it back to the menu
 	// no libcdvd call of the disc thread left half-way under the next program (Neutrino's branch: after its checks)
 	if (cv[i].kind != K_PS2 && disc_tid >= 0) TerminateThread(disc_tid);
@@ -231,7 +231,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	if (len > 255) { // the documented limit for Neutrino's arguments (nhddl README "Argument files")
 		printf("launch: %d bytes of arguments\n", len);
 		launch_err = _("ISO name too long for Neutrino, rename it");
-		ra_launching = ra_abort = 0; // back in the menu, as above
+		ra_launching = ra_abort = 0, SignalSema(ra_sema); // back in the menu, as above
 		return;
 	}
 	if (rac) note(i, _("WITH ACHIEVEMENTS"), "", ACID);

@@ -126,12 +126,13 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 		ra_busy = 0, ra_sync_want = 1;
 	}
 	while (ra_sema >= 0) { // achievements: woken by the render thread on a selection (phase 16)
+		if (ra_launching) { WaitSema(ra_sema); continue; } // the launch has the network now: two lookups at once fail (lwIP's netdb)
 		ra_login_job();
 		if (ra_sync_want && !ra_launching) { // like the update check: a selection waiting goes first
 			if (PollSema(ra_sema) < 0) { ra_sync_want = 0, ra_sync(); continue; }
 		}
 		else if (!upd_left) WaitSema(ra_sema);
-		else if (PollSema(ra_sema) < 0) { upd_left = 0, update_check(); continue; } // nothing asked: check now
+		else if (PollSema(ra_sema) < 0) { upd_left = 0, ra_busy = 1, update_check(), ra_busy = 0; continue; } // nothing asked: check now
 		int v = vmc_net_want, port; // a server game's card and save icon (phase 20)
 		if (v >= 0 && !ra_launching) {
 			vmc_net_want = -1, ra_busy = 1, vmc_load(v), vmc_state[v] = 2;
