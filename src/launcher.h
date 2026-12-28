@@ -19,6 +19,7 @@
 #include <unistd.h>
 #include <audsrv.h>
 #include "gfx.h"
+#include "diag.h"
 #include "ui_data.h"
 #include "iop.h"
 #include "iso.h"

@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "gfx.h"
+#include "diag.h"
 #include "ui_data.h"
 #ifndef SELFTEST
 #include <math.h>
@@ -173,9 +174,11 @@ static int mesh_fb = -1, mesh_z = -1; // gfx_mesh: 64x64 CT16 target + 64x64 Z16
 static void send(qword_t *e)
 {
 	e = draw_finish(e);
+	diag_r(DG_R_GS);
 	dma_channel_send_normal(DMA_CHANNEL_GIF, pk->data, e - pk->data, 0, 0);
 	draw_wait_finish();
 	dma_wait_fast();
+	diag_r(DG_R_CPU);
 }
 
 static void upload(const void *src, int bytes, int w, int h, int psm, int dest, int dest_w)
@@ -222,9 +225,23 @@ static unsigned long long dimx(void)
 	return v;
 }
 
+#ifdef DIAG
+volatile unsigned diag_step, diag_render = DG_R_CPU;
+static volatile int diag_still; // vblanks since the last gfx_flip
+static void diag_vsync(void)
+{
+	int stuck = ++diag_still > 120;
+	DIAG_BG(stuck && diag_still / 60 & 1 ? diag_render : diag_step);
+	// circuit 1 over BGCOLOR (MMOD = ALP, SLBG): three quarters picture, or none of it
+	*(volatile unsigned long long *)0x12000000 = 1 | 1 << 2 | 1 << 5 | 1 << 7 | (stuck ? 0 : 0xC0) << 8;
+}
+#endif
 static int vsync_handler(int cause) // VBLANK_S: wake the render thread (gfx_flip); graph_wait_vsync busy-polls
 {
 	(void)cause;
+#ifdef DIAG
+	diag_vsync();
+#endif
 	iSignalSema(vsync_sema);
 	ExitHandler();
 	return 0;
@@ -809,5 +826,8 @@ void gfx_flip(void)
 	WaitSema(vsync_sema);
 	graph_set_framebuffer_filtered(fb[back].address, GFX_W, GS_PSM_16, 0, 0);
 	back ^= 1;
+#ifdef DIAG
+	diag_still = 0;
+#endif
 }
 #endif

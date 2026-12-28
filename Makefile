@@ -7,7 +7,8 @@
 APP ?= launcher
 RA ?= $(wildcard addons/retroachievements/addon.mk) # RetroAchievements without a PC: an optional submodule; RA= builds without it
 RA := $(strip $(RA))
-B = build$(if $(RA),/ra)
+# DIAG=1: src/diag.h, the screen tells where a boot froze
+B = build$(if $(RA),/ra)$(if $(DIAG),/diag)
 SFX = splash torres move edge confirm panel # assets/sfx/*.wav from tools/sfx.py -> SPU2 ADPCM (ps2sdk adpenc)
 EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini \
@@ -17,9 +18,9 @@ LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizar
 	sources homemove homemove_io vmc cover cover_img icon combo web web_srv qrcodegen font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop homeroot $(IRX_FILES:=_irx)
 EE_OBJS = $(OBJS:%=$(B)/%.o)
-EE_LIBS = $(if $(filter launcher,$(APP)),-L$(PS2SDK)/ports/lib -lwolfssl -ljpeg -lpng -lz -lnetman -lps2ip -Xlinker --wrap=open -Xlinker --wrap=read) $(if $(filter boot,$(APP)),-ldebug) -laudsrv -lcdvd -lmc -lfont -lpacket -ldma -lgraph -ldraw -lpad -lfileXio -lpatches -lc
+EE_LIBS = $(if $(filter launcher,$(APP)),-L$(PS2SDK)/ports/lib -lwolfssl -ljpeg -lpng -lz -lnetman -lps2ip -Xlinker --wrap=getrandom -Xlinker --wrap=AddDmacHandler -Xlinker --wrap=isceSifSetDChain) $(if $(filter boot,$(APP)),-ldebug) -laudsrv -lcdvd -lmc -lfont -lpacket -ldma -lgraph -ldraw -lpad -lfileXio -lpatches -lc
 EE_INCS += -Isrc -Isrc/data -Ithird_party/qrcodegen -I$(PS2SDK)/ports/include # wolfssl, jpeglib (ps2sdk ports)
-EE_CFLAGS += -MMD -MP $(if $(RA),-DRA_ADDON) $(if $(BENCH),-DTORRES_BENCH) $(if $(THEME),-DTHEME_FORCE=$(THEME)) # THEME=n: that theme, whatever config.ini says (tests) # .d files: editing a header rebuilds its users (v1.0 shipped a stale gfx.o)
+EE_CFLAGS += -MMD -MP $(if $(RA),-DRA_ADDON) $(if $(BENCH),-DTORRES_BENCH) $(if $(DIAG),-DDIAG) $(if $(THEME),-DTHEME_FORCE=$(THEME)) # THEME=n: that theme, whatever config.ini says (tests) # .d files: editing a header rebuilds its users (v1.0 shipped a stale gfx.o)
 vpath %.c src src/data boot third_party/qrcodegen $(B)
 
 all: $(EE_BIN)

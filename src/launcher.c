@@ -51,6 +51,7 @@ extern void *_gp;
 static void loader(void *arg) // lower priority than the render thread: runs while gfx_flip sleeps
 {
 	(void)arg;
+	diag(DG_LOADER);
 	int ok = iop_load();
 	sound = ok ? sound_init() : -1;
 	int htype = SRC_USB; // usb: the home is mounted (phase 19: whatever device it is)
@@ -113,6 +114,12 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	int ctid = cover_lock >= 0 && cover_sema >= 0 ? CreateThread(&ct) : -1;
 	if (ctid >= 0) StartThread(ctid, NULL);
 	else cover_sema = -1; // no thread: generic covers
+	// the menu first: a boot must reach it whatever the drive, the network or an achievements server do. Everything
+	// below only fills it in, and used to start on top of the splash's last frames, its log line and the first covers
+	while (frame_n < 60) usleep(100000);
+	diag(DG_WORKER);
+	ra_log("worker: menu up");
+	net_log = ra_log;
 	ee_thread_t dt = { .func = disc_thread, .stack = disc_stack, .stack_size = sizeof(disc_stack), .gp_reg = &_gp,
 	                   .initial_priority = 0x40 };
 	if ((disc_tid = CreateThread(&dt)) >= 0) StartThread(disc_tid, NULL);
@@ -122,7 +129,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	if (ra_sema >= 0) ra_log("ra: worker up, covers state %d", dl_state);
 	if (ra_sema >= 0 && ra_native) { // the last game's unlocks first, before another can be launched over them
 		ra_busy = 1;
-		if (!ra_launching) ra_collect_all();
+		if (!ra_launching) ra_log("worker: unlocks"), ra_collect_all();
 		ra_busy = 0, ra_sync_want = 1;
 	}
 	while (ra_sema >= 0) { // achievements: woken by the render thread on a selection (phase 16)
@@ -131,7 +138,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 		if (ra_sync_want && !ra_launching) { // like the update check: a selection waiting goes first
 			if (PollSema(ra_sema) < 0) { ra_sync_want = 0, ra_sync(); continue; }
 		}
-		else if (!upd_left) WaitSema(ra_sema);
+		else if (!upd_left) diag(DG_IDLE), WaitSema(ra_sema);
 		else if (PollSema(ra_sema) < 0) { upd_left = 0, ra_busy = 1, update_check(), ra_busy = 0; continue; } // nothing asked: check now
 		int v = vmc_net_want, port; // a server game's card and save icon (phase 20)
 		if (v >= 0 && !ra_launching) {
@@ -223,6 +230,7 @@ int main(int argc, char *argv[])
 	}
 	int splash_ms = (int)((clock() - c0) * 1000 / CLOCKS_PER_SEC);
 	printf("splash: %d frames, %u us/frame by COP0\n", t, t ? (unsigned)(frame_us / t) : 0);
+	diag_r(DG_R_LOG);
 	FILE *fp = usb ? fopen(LOG_TXT, "a") : NULL; // frames vs wall time: did the animation run at 60 Hz?
 	if (fp) {
 		fprintf(fp, "nuld splash: %d frames (%d black) in %d ms by clock(), %u ms by COP0 = %u us/frame (16667 expected)\n",
@@ -230,6 +238,7 @@ int main(int argc, char *argv[])
 		fclose(fp);
 	}
 
+	diag_r(DG_R_CPU);
 	static u32 build[WINDOW];
 	u32 med = 0, max = 0, missed = 0, win_missed = 0, windows = 0, last_vsync = 0;
 	int sel = 0, n = 0, idle = 0, overlay = 0, toast = 0, opt = -1, opt_mc = 0, switching = 0, booted = 0;

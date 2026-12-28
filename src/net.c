@@ -6,6 +6,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "net.h"
+#include "diag.h"
 
 int http_parse(const char *buf, int n, int *status, int *body, int *clen)
 {
@@ -64,7 +65,7 @@ int http_location(const char *buf, int body, char *out, int n) // a redirect's "
 #include "homeroot.h"
 #include "achievements.h" // ra_abort
 
-// /dev/urandom for wolfSSL (the open/read link wraps): net_io.c, in both builds
+// getrandom for wolfSSL (a link wrap): net_io.c, in both builds
 
 #define IRX(m) extern unsigned char m##_irx[]; extern unsigned int size_##m##_irx
 IRX(netman); IRX(smap);
@@ -176,6 +177,9 @@ static int tls_recv(WOLFSSL *ssl, char *b, int sz, void *ctx) // wolfSSL's reads
 	return WOLFSSL_CBIO_ERR_TIMEOUT;
 }
 
+void (*net_log)(const char *fmt, ...);
+static void step(const char *what, const char *host) { if (net_log) net_log("net: %s %.40s", what, host); }
+
 int https_req(const char *host, const char *path, const char *agent, const char *post, char *buf, int max, int *body, int *len)
 {
 	static WOLFSSL_CTX *any;
@@ -199,12 +203,14 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 	struct addrinfo hints = {0}, *ai;
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_STREAM;
+	step("dns", host), diag(DG_NET);
 	if (getaddrinfo(host, "443", &hints, &ai) != 0) return snprintf(net_why, sizeof(net_why), "dns %s", host), NET_ERR_DNS;
 	int s = socket(AF_INET, SOCK_STREAM, 0), r = s < 0 || ra_abort ? -1 : connect(s, ai->ai_addr, ai->ai_addrlen); // a launch waits: nothing new
 	if (r < 0) snprintf(net_why, sizeof(net_why), "%s %s errno %d", s < 0 ? "socket" : "connect",
 	                    inet_ntoa(((struct sockaddr_in *)ai->ai_addr)->sin_addr), errno);
 	freeaddrinfo(ai);
 	if (r < 0) { if (s >= 0) close(s); return NET_ERR_CONNECT; }
+	step("tls", host), diag(DG_TLS);
 	WOLFSSL *ssl = wolfSSL_new(ctx);
 	int st = NET_ERR_TLS, n = snprintf(buf, max, "%s %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: %s\r\nConnection: close\r\n",
 	                                   post ? "POST" : "GET", path, host, agent);
@@ -216,6 +222,7 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 	    wolfSSL_set_fd(ssl, s) == WOLFSSL_SUCCESS && (wolfSSL_SSLSetIORecv(ssl, tls_recv), wolfSSL_SetIOReadCtx(ssl, &s), 1) &&
 	    (hs = wolfSSL_connect(ssl) == WOLFSSL_SUCCESS) && wolfSSL_write(ssl, buf, n) == n; // hs: the handshake is done
 	if (post) memset(buf, 0, n < max ? n : max); // a password or a token: gone from here, sent or not
+	step(wrote ? "read" : "no tls", host), net_log = NULL, diag(DG_READ);
 	if (wrote) {
 		snprintf(net_why, sizeof(net_why), "read %.40s", host);
 		for (n = net_got = 0; n < max && (r = wolfSSL_read(ssl, buf + n, max - n)) > 0;) net_got = n += r;
@@ -232,6 +239,7 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 	}
 	if (ssl) wolfSSL_shutdown(ssl), wolfSSL_free(ssl);
 	close(s);
+	diag(DG_WORKER);
 	if (st == 200) net_why[0] = 0;
 	return st;
 }

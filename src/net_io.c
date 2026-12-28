@@ -1,18 +1,15 @@
-// The network module's I/O hooks, apart from net.c's logic: the link wraps open/read (Makefile -Wl,--wrap);
-// __wrap_open is variadic and __wrap_read reads COP0.Count with inline asm.
+// The network module's I/O hooks, apart from net.c's logic: link wraps (Makefile --wrap) and COP0.Count.
 //
-// wolfSSL seeds its RNG from /dev/urandom, which the PS2 lacks; this serves that one path. TLS carries a password
-// (RetroAchievements), so the seed has to be one nobody can guess: the EE cycle (294 MHz) at which things from outside
-// happened (net_noise): the mechacon answering, from its own crystal, a button, a request from the phone. SHA-256
-// folds them, and what is left of every earlier seed, into the bytes handed out.
+// wolfSSL seeds its RNG with getrandom(), which newlib makes from the low byte of the cycle counter read in a tight
+// loop. TLS carries a password (RetroAchievements), so the seed has to be one nobody can guess: the EE cycle (294 MHz)
+// at which things from outside happened (net_noise): the mechacon answering, from its own crystal, a button, a
+// request from the phone. SHA-256 folds them, and what is left of every earlier seed, into the bytes handed out.
 //
 // The console's clock is read here too, from the mechacon, by the disc thread alone (clock_init) and once: it then
-// runs on the EE's timer. The network's threads never wait for the drive: the first build that asked it from them, 64
-// times a seed, hung the update check on a console and with it the achievements and the web config's answers.
-#include <stdarg.h>
+// runs on the EE's timer. The network's threads never wait for the drive.
 #include <string.h>
-#include <fcntl.h>
 #include <unistd.h>
+#include <kernel.h>
 #include <libcdvd.h>
 #include <timer.h>
 #include <wolfssl/options.h>
@@ -67,22 +64,11 @@ unsigned utc_now(void)
 	return clock_st > 0 ? clock_base + (unsigned)((GetTimerSystemTime() - clock_at) / kBUSCLK) : 0;
 }
 
-#define URANDOM_FD 4093
-int __real_open(const char *path, int flags, ...);
-int __real_read(int fd, void *buf, size_t n);
-int __wrap_open(const char *path, int flags, ...)
+// two threads at once: each still has its own cycle
+ssize_t __wrap_getrandom(void *buf, size_t n, unsigned flags) // wolfSSL's seed, and whoever else asks
 {
-	if (!strcmp(path, "/dev/urandom") || !strcmp(path, "/dev/random")) return URANDOM_FD;
-	va_list ap;
-	va_start(ap, flags);
-	int mode = va_arg(ap, int);
-	va_end(ap);
-	return __real_open(path, flags, mode);
-}
-int __wrap_read(int fd, void *buf, size_t n)
-{
-	if (fd != URANDOM_FD) return __real_read(fd, buf, n);
-	static unsigned char pool[32]; // two threads at once: each still has its own cycle
+	(void)flags;
+	static unsigned char pool[32];
 	struct { unsigned char pool[32]; unsigned noise[64], at; } s;
 	clock_wait();
 	net_noise();
@@ -96,4 +82,35 @@ int __wrap_read(int fd, void *buf, size_t n)
 		memcpy((char *)buf + at, d, n - at < 32 ? n - at : 32);
 	}
 	return n;
+}
+
+// SIF0 (IOP -> EE) has two handlers: SIFCMD's, for every RPC answer, and netman's, for received frames. ps2sdk
+// registers netman's so that it runs first, and it re-arms the channel whenever a frame is still waiting for its
+// thread: also with an RPC answer unread in the one command buffer (the IOP may then write over it), and SIFCMD's own
+// re-arm comes next and restarts a channel that may be in the middle of a transfer (the rest of the data is then
+// taken for a DMA tag). Counted in PCSX2: 67 times in a 20 s update check with the drive busy. So netman's runs last,
+// and re-arms only a channel that is stopped with no interrupt of its own waiting (that one runs both handlers again).
+int _SifCmdIntHandler(int channel);
+s32 __real_AddDmacHandler(s32 channel, s32 (*handler)(s32), s32 next);
+void __real_isceSifSetDChain(void);
+static s32 (*sif0_rx)(s32);
+static volatile int in_rx;
+
+static s32 sif0_rx_last(s32 channel)
+{
+	in_rx = 1;
+	s32 r = sif0_rx(channel);
+	in_rx = 0;
+	return r;
+}
+s32 __wrap_AddDmacHandler(s32 channel, s32 (*handler)(s32), s32 next)
+{
+	if (channel != DMAC_SIF0 || (void *)handler == (void *)_SifCmdIntHandler) return __real_AddDmacHandler(channel, handler, next);
+	sif0_rx = handler;
+	return __real_AddDmacHandler(channel, sif0_rx_last, -1); // -1: after the others
+}
+void __wrap_isceSifSetDChain(void)
+{
+	if (in_rx && (*(vu32 *)0x1000C000 & 0x100 || *(vu32 *)0x1000E010 & 1 << DMAC_SIF0)) return; // D5_CHCR.STR, D_STAT.CIS5
+	__real_isceSifSetDChain();
 }
