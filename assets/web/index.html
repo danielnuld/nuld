@@ -69,7 +69,7 @@ const val=(sec,key)=>(st.s.find(s=>s.sec==sec&&s.key==key)||{}).v||"";
 function shown(s){
  if(s.sec=="red"&&s.key!="ip"&&s.key!="dns")return val("red","ip").toLowerCase()!="dhcp";
  if(s.sec=="jellyfin"&&s.key!="servidor")return !!val("jellyfin","servidor");
- if(s.sec=="logros"&&s.key!="activos")return val("logros","activos")=="si"&&(s.key=="modo"||(s.key=="servidor")==(val("logros","modo")=="xerabora"));
+ if(s.sec=="logros"&&s.key!="activos")return val("logros","activos")=="si"&&(s.key=="modo"||(s.key=="servidor")==(val("logros","modo")!="nativo"));
  return true}
 function name(v){return v=="si"?t.yes:v=="no"?t.no:v}
 function ctl(s){

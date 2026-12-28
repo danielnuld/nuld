@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = [("es", "es.po"), ("pt_BR", "pt_BR.po")]  # the order of LANG_ES, LANG_PT around LANG_EN in lang.h
+ADDON = "addons/retroachievements"
 TAB = ROOT / "src" / "data" / "lang_tab.h"
 STR = r'"(?:[^"\\]|\\.)*"'
 CALL = re.compile(r'\bN?_\(\s*((?:' + STR + r'\s*)+)\)')
@@ -26,13 +27,19 @@ def raw(s):  # the bytes strcmp sees
 
 def extract():  # English text -> files using it, in order of first use
     out = {}
-    for f in sorted((ROOT / "src").glob("*.c")):
+    for f in sorted((ROOT / "src").glob("*.c")) + sorted((ROOT / ADDON).glob("*.c")):
+        name = f.relative_to(ROOT).as_posix()
         for m in CALL.finditer(f.read_text(encoding="utf-8")):
             en = join(m.group(1))
             if en:
                 out.setdefault(en, [])
-                if f"src/{f.name}" not in out[en]:
-                    out[en].append(f"src/{f.name}")
+                if name not in out[en]:
+                    out[en].append(name)
+    if not (ROOT / ADDON / "addon.mk").exists():  # the submodule is not here: its texts as of the last update
+        for refs, en in re.findall(r'^#: (.*)\nmsgid "(.*)"$', (ROOT / "po" / "nuld.pot").read_text(encoding="utf-8"), re.M):
+            for name in refs.split():
+                if name.startswith(ADDON):
+                    out.setdefault(en, []).append(name)
     return out
 
 

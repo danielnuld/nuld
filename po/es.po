@@ -414,7 +414,7 @@ msgstr "No se pudo cargar el driver de %s"
 msgid "%s not found (FAT32 or exFAT)"
 msgstr "%s no encontrado (FAT32 o exFAT)"
 
-#: src/homemove_io.c src/ra_native.c
+#: src/homemove_io.c addons/retroachievements/ra_native.c
 msgid "Not enough memory"
 msgstr "No hay memoria suficiente"
 
@@ -629,54 +629,6 @@ msgstr "  (ERROR AL GUARDAR)"
 #: src/lstate.c
 msgid "DISC"
 msgstr "DISCO"
-
-#: src/ra_native.c
-msgid "Signing in..."
-msgstr "Iniciando sesión..."
-
-#: src/ra_native.c
-msgid "Not signed in"
-msgstr "Sin iniciar sesión"
-
-#: src/ra_native.c
-msgid "Signed in, %d to send"
-msgstr "Sesión iniciada, %d por enviar"
-
-#: src/ra_native.c
-msgid "Signed in"
-msgstr "Sesión iniciada"
-
-#: src/ra_native.c
-msgid "Enter the user first"
-msgstr "Escribe primero el usuario"
-
-#: src/ra_native.c
-msgid "Couldn't sign in"
-msgstr "No se pudo iniciar sesión"
-
-#: src/ra_native.c
-msgid "Couldn't read the game"
-msgstr "No se pudo leer el juego"
-
-#: src/ra_native.c
-msgid "Couldn't save the last game's unlocks"
-msgstr "No se pudieron guardar los logros de la última partida"
-
-#: src/ra_native.c
-msgid "Couldn't download them"
-msgstr "No se pudieron descargar"
-
-#: src/ra_native.c
-msgid "All of them unlocked already"
-msgstr "Ya los tienes todos"
-
-#: src/ra_native.c
-msgid "None of them can be used here"
-msgstr "Ninguno se puede usar aquí"
-
-#: src/ra_native.c
-msgid "Couldn't write to the drive"
-msgstr "No se pudo escribir en la unidad"
 
 #: src/saves.c
 msgid "SHARED VIRTUAL"
@@ -1197,3 +1149,51 @@ msgstr "Versión"
 #: src/wizard.c
 msgid "Button now starts: %s"
 msgstr "Ahora ese botón abre: %s"
+
+#: addons/retroachievements/ra_native.c
+msgid "Signing in..."
+msgstr "Iniciando sesión..."
+
+#: addons/retroachievements/ra_native.c
+msgid "Not signed in"
+msgstr "Sin iniciar sesión"
+
+#: addons/retroachievements/ra_native.c
+msgid "Signed in, %d to send"
+msgstr "Sesión iniciada, %d por enviar"
+
+#: addons/retroachievements/ra_native.c
+msgid "Signed in"
+msgstr "Sesión iniciada"
+
+#: addons/retroachievements/ra_native.c
+msgid "Enter the user first"
+msgstr "Escribe primero el usuario"
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't sign in"
+msgstr "No se pudo iniciar sesión"
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't read the game"
+msgstr "No se pudo leer el juego"
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't save the last game's unlocks"
+msgstr "No se pudieron guardar los logros de la última partida"
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't download them"
+msgstr "No se pudieron descargar"
+
+#: addons/retroachievements/ra_native.c
+msgid "All of them unlocked already"
+msgstr "Ya los tienes todos"
+
+#: addons/retroachievements/ra_native.c
+msgid "None of them can be used here"
+msgstr "Ninguno se puede usar aquí"
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't write to the drive"
+msgstr "No se pudo escribir en la unidad"

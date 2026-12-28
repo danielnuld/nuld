@@ -413,7 +413,7 @@ msgstr ""
 msgid "%s not found (FAT32 or exFAT)"
 msgstr ""
 
-#: src/homemove_io.c src/ra_native.c
+#: src/homemove_io.c addons/retroachievements/ra_native.c
 msgid "Not enough memory"
 msgstr ""
 
@@ -627,54 +627,6 @@ msgstr ""
 
 #: src/lstate.c
 msgid "DISC"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Signing in..."
-msgstr ""
-
-#: src/ra_native.c
-msgid "Not signed in"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Signed in, %d to send"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Signed in"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Enter the user first"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Couldn't sign in"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Couldn't read the game"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Couldn't save the last game's unlocks"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Couldn't download them"
-msgstr ""
-
-#: src/ra_native.c
-msgid "All of them unlocked already"
-msgstr ""
-
-#: src/ra_native.c
-msgid "None of them can be used here"
-msgstr ""
-
-#: src/ra_native.c
-msgid "Couldn't write to the drive"
 msgstr ""
 
 #: src/saves.c
@@ -1195,4 +1147,52 @@ msgstr ""
 
 #: src/wizard.c
 msgid "Button now starts: %s"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Signing in..."
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Not signed in"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Signed in, %d to send"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Signed in"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Enter the user first"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't sign in"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't read the game"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't save the last game's unlocks"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't download them"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "All of them unlocked already"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "None of them can be used here"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't write to the drive"
 msgstr ""

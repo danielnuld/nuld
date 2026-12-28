@@ -179,8 +179,13 @@ static int tls_recv(WOLFSSL *ssl, char *b, int sz, void *ctx) // wolfSSL's reads
 int https_req(const char *host, const char *path, const char *agent, const char *post, char *buf, int max, int *body, int *len)
 {
 	static WOLFSSL_CTX *any;
+#ifdef RA_ADDON
 	int ra = !strcasecmp(host, RA_HOST);
 	WOLFSSL_CTX *ctx = ra ? ra_tls() : any; // no way from the first to the second: RA_HOST gets a password
+#else
+	int ra = 0;
+	WOLFSSL_CTX *ctx = any;
+#endif
 	if (!ctx && !ra) {
 		wolfSSL_Init();
 		ctx = wolfSSL_CTX_new(wolfSSLv23_client_method());

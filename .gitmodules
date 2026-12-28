@@ -1,0 +1,3 @@
+[submodule "addons/retroachievements"]
+	path = addons/retroachievements
+	url = ../nuld-retroachievements.git

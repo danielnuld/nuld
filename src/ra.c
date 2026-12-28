@@ -6,6 +6,7 @@
 // ---- achievements (phase 16, step 1): the selected PS2 game's RetroAchievements hash, cached in
 // mass0:/nuld/ra/<serial>.txt with the ISO size, then the client on the home server asked about it; the loader
 // thread does it after the covers, one game at a time, the latest selection first ----
+volatile int ra_native, ra_sync_want; // stay 0 without the addon
 volatile int ra_want = -1, ra_sema = -1, ra_down, ra_busy, ra_launching; // ra_down: 1 no network, 2 no client, 3 not signed in (toast once)
 volatile char ra_state[MAXC];                      // 0 not asked, 1 working, then RA_SET.. (achievements.h)
 short ra_count[MAXC];

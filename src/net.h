@@ -14,11 +14,13 @@ extern int net_mtu;       // MTU set on the SMAP interface by net_up (0 = interf
 // GET https://<host><path>, whole response into buf. Returns the HTTP status, or NET_ERR_*; on 200 the body is
 // buf[*body .. *body + *len) and was checked against Content-Length.
 // post: NULL for a GET, else the body of a POST (form data). RA_HOST is only ever answered by a server that proves to
-// be it (net_ca.c); any other host is not checked: nothing private may go there.
+// be it (the addon's net_ca.c; without the addon it is only asked public things); any other host is not checked: nothing private may go there.
 int https_req(const char *host, const char *path, const char *agent, const char *post, char *buf, int max, int *body, int *len);
 #define https_get(host, path, ...) https_req(host, path, "ORBIT", NULL, __VA_ARGS__)
 #define RA_HOST "retroachievements.org"
-void *ra_tls(void);        // net_ca.c: RA_HOST's WOLFSSL_CTX
+#ifdef RA_ADDON
+void *ra_tls(void);        // the addon's net_ca.c: RA_HOST's WOLFSSL_CTX
+#endif
 #define CLOCK_MIN 1798329600u // 2026-12-27, when this was written: a clock before it is not set
 unsigned utc_now(void);    // net_io.c: the console's clock as Unix time (UTC), 0 if it is not set
 int http_req(const char *method, const char *ip, int port, const char *path, char *buf, int max, int *body, int *len);
