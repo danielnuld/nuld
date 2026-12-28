@@ -22,6 +22,8 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 void *ra_tls(void);        // the addon's net_ca.c: RA_HOST's WOLFSSL_CTX
 #endif
 #define CLOCK_MIN 1798329600u // 2026-12-27, when this was written: a clock before it is not set
+void net_noise(void);      // net_io.c: something from outside happened now: into the TLS seed
+int clock_init(int *us);   // the disc thread, once
 unsigned utc_now(void);    // net_io.c: the console's clock as Unix time (UTC), 0 if it is not set
 int http_req(const char *method, const char *ip, int port, const char *path, char *buf, int max, int *body, int *len);
 #define http_get(...) http_req("GET", __VA_ARGS__) // plain HTTP, LAN host by IP

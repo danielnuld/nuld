@@ -246,6 +246,7 @@ int main(int argc, char *argv[])
 		unsigned b = pad_buttons(), pressed = b & ~prev, dir = b & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN), rep = 0;
 		// a held direction repeats (#26): after 20 frames every 4th, after 80 every 2nd. rep: this frame's repeat,
 		// which moves but plays no edge sound
+		if (b != prev) net_noise();
 		hold = dir && dir == (prev & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN)) ? hold + 1 : 0;
 		if (hold > 20 && hold % (hold > 80 ? 2 : 4) == 0) rep = dir, pressed |= dir;
 		prev = b;
