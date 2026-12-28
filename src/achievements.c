@@ -44,7 +44,7 @@ int ra_wl_check(const unsigned char *b, int n)
 
 // JSON string at p (after the opening quote) into out as UTF-8: \" \\ \/ \n \t \uXXXX (BMP); returns past the closing
 // quote. Only what the client's /game answer holds: no surrogate pairs (shown as '?')
-static const char *json_str(const char *p, const char *end, char *out, int n)
+const char *ra_json_str(const char *p, const char *end, char *out, int n)
 {
 	int k = 0;
 	for (; p < end && *p != '"'; p++) {
@@ -65,6 +65,25 @@ static const char *json_str(const char *p, const char *end, char *out, int n)
 	}
 	out[k] = 0;
 	return p < end ? p + 1 : end;
+}
+
+void ra_notice_text(const char *title, char out[RA_TITLE])
+{
+	int m = 0;
+	for (const unsigned char *s = (const unsigned char *)title; *s && m < RA_TITLE - 1; s++) {
+		unsigned c = *s;
+		if (c == 0xC3 && s[1]) { // Latin-1 letters in UTF-8: the base letter
+			unsigned d = *++s | 0x20;
+			c = d >= 0xA0 && d <= 0xA5 ? 'A' : d >= 0xA8 && d <= 0xAB ? 'E' : d >= 0xAC && d <= 0xAF ? 'I'
+			  : d >= 0xB2 && d <= 0xB6 ? 'O' : d >= 0xB9 && d <= 0xBC ? 'U' : d == 0xB1 ? 'N' : '?';
+		} else if (c >= 0x80) {
+			while ((s[1] & 0xC0) == 0x80) s++; // the rest of the sequence
+			c = '?';
+		}
+		if (c >= 'a' && c <= 'z') c -= 32;
+		out[m++] = c > 0x5F ? '?' : c;
+	}
+	memset(out + m, 0, RA_TITLE - m);
 }
 
 static const char *json_key(const char *p, const char *end, const char *key) // the value after "key": in [p, end)
@@ -89,8 +108,8 @@ int ra_parse_game(const char *json, int n, ra_ach *out, int max)
 			else if (*p == '"') in = !in;
 		ra_ach *a = &out[count++];
 		memset(a, 0, sizeof(*a));
-		if ((q = json_key(o, p, "title")) && *q == '"') json_str(q + 1, p, a->title, sizeof(a->title));
-		if ((q = json_key(o, p, "description")) && *q == '"') json_str(q + 1, p, a->desc, sizeof(a->desc));
+		if ((q = json_key(o, p, "title")) && *q == '"') ra_json_str(q + 1, p, a->title, sizeof(a->title));
+		if ((q = json_key(o, p, "description")) && *q == '"') ra_json_str(q + 1, p, a->desc, sizeof(a->desc));
 		if ((q = json_key(o, p, "points"))) a->points = atoi(q);
 		if ((q = json_key(o, p, "id"))) a->id = atoi(q);
 		a->earned = (q = json_key(o, p, "earned")) && q[0] == '"' && q[1] != '"';

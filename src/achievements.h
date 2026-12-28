@@ -4,6 +4,7 @@
 void ra_exe_name(const char *boot2, char *out, int n); // "cdrom0:\SLUS_209.46;1" -> "SLUS_209.46", as rcheevos
 // rcheevos rc_hash_ps2: MD5 of the BOOT2 executable's name, then its bytes. out: 33 bytes, lowercase hex; 1 if done
 int ra_hash(iso_read_fn read_at, void *ctx, char *out, unsigned *exe_size);
+void ra_md5(const char *s, char *out); // 33 bytes, lowercase hex
 
 extern char ra_me[16], ra_srv_ip[16]; // after a query: the PS2's IP and the client's
 extern char ra_note[96];     // what the client discovery found, for the log
@@ -17,6 +18,10 @@ int ra_query(const char *server, const char *hash, const char *serial, int *coun
 // a game's achievements as the client's page lists them (GET /game?id=<RA id>), for the launcher's Logros panel
 typedef struct { char title[64], desc[128]; int id; short points; char earned; } ra_ach; // id: RetroAchievements'
 int ra_parse_game(const char *json, int n, ra_ach *out, int max); // achievements read (UTF-8 text), 0 if none
+// a JSON string's text as UTF-8, p after its opening quote: past the closing one. out may be where the string is
+const char *ra_json_str(const char *p, const char *end, char *out, int n);
+#define RA_TITLE 28 // a title in the in-game notice, with its NUL; ee_core's font has 0x20-0x5f only
+void ra_notice_text(const char *title, char out[RA_TITLE]); // upper case, accents dropped, the rest '?'; padded with NULs
 int ra_game_id(const char *hash);                    // RetroAchievements' id for the hash (HTTPS), <= 0 if unknown
 int ra_game_list(int id, ra_ach *out, int max);      // from the client's page (port 18280); < 0 on error
 

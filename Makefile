@@ -10,21 +10,25 @@ SFX = splash torres move edge confirm panel # assets/sfx/*.wav from tools/sfx.py
 EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini \
 	ps2dev9 ata_bd ps2hdd_bdm ps2fs mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman $(if $(filter launcher,$(APP)),netman smap) # the stub has the home's drivers too (homeroot.c, phase 19)
+RC = rc_alloc rc_condition rc_condset rc_memref rc_operand rc_trigger rc_typed_value rc_value rc_util # third_party/rcheevos
 LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
-	gfx splash torres themes logo_data iso ini settings zso lang net net_ca net_io fmcb update update_sig achievements achievements_io \
+	gfx splash torres themes logo_data iso ini settings zso lang net net_ca net_io fmcb update update_sig achievements achievements_io rapi racc $(RC) \
 	sources homemove homemove_io vmc cover cover_img icon combo web web_srv qrcodegen font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop homeroot $(IRX_FILES:=_irx)
 EE_OBJS = $(OBJS:%=$(B)/%.o)
 EE_LIBS = $(if $(filter launcher,$(APP)),-L$(PS2SDK)/ports/lib -lwolfssl -ljpeg -lpng -lz -lnetman -lps2ip -Xlinker --wrap=open -Xlinker --wrap=read) $(if $(filter boot,$(APP)),-ldebug) -laudsrv -lcdvd -lmc -lfont -lpacket -ldma -lgraph -ldraw -lpad -lfileXio -lpatches -lc
 EE_INCS += -Isrc -Isrc/data -Ithird_party/qrcodegen -I$(PS2SDK)/ports/include # wolfssl, jpeglib (ps2sdk ports)
 EE_CFLAGS += -MMD -MP $(if $(BENCH),-DTORRES_BENCH) $(if $(THEME),-DTHEME_FORCE=$(THEME)) # THEME=n: that theme, whatever config.ini says (tests) # .d files: editing a header rebuilds its users (v1.0 shipped a stale gfx.o)
-vpath %.c src src/data boot third_party/qrcodegen $(B)
+vpath %.c src src/data boot third_party/qrcodegen third_party/rac third_party/rcheevos/src/runtime third_party/rcheevos/src/util $(B)
+RC_INCS = -DRC_DISABLE_LUA -Ithird_party/rac -Ithird_party/rcheevos/include -Ithird_party/rcheevos/src/runtime -Ithird_party/rcheevos/src
 
 all: $(EE_BIN)
 	$(EE_STRIP) --strip-all $(EE_BIN)
 
 $(B)/%.o: %.c | $(B)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
+
+$(B)/racc.o $(RC:%=$(B)/%.o): EE_INCS += $(RC_INCS)
 
 $(B):
 	mkdir -p $@
@@ -68,6 +72,8 @@ test:
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST web.c -o $(T)/web && $(T)/web
 	cd src && cc -std=gnu99 -Wall -DSELFTEST net.c -o $(T)/net && $(T)/net
 	cd src && cc -std=gnu99 -Wall -Wno-deprecated-declarations -I.. -DSELFTEST achievements.c achievements_io.c iso.c -DSELFTEST_LIB -lcrypto -o $(T)/ra && RA_WL=$(RA_WL) RA_GAME=$(RA_GAME) $(T)/ra $(RA_CHECK) # RA_WL / RA_GAME: a real watch list / client /game answer
+	cc -std=gnu99 -g -Wall -fsanitize=address,undefined -fno-sanitize-recover -fno-sanitize=alignment -Wno-deprecated-declarations $(RC_INCS) -I. -Isrc -DSELFTEST -DSELFTEST_LIB -Dmain=ra_main -c src/achievements.c -o $(T)/ach_host.o
+	cc -std=gnu99 -g -Wall -fsanitize=address,undefined -fno-sanitize-recover -fno-sanitize=alignment -Wno-deprecated-declarations $(RC_INCS) -I. -Isrc -DSELFTEST src/rapi.c $(T)/ach_host.o src/achievements_io.c -DSELFTEST_LIB src/iso.c third_party/rac/racc.c third_party/rcheevos/src/*/*.c -lcrypto -lm -o $(T)/rapi && $(T)/rapi
 	cd src && cc -std=gnu99 -Wall -DSELFTEST vmc.c -o $(T)/vmc && $(T)/vmc $(VMC_CHECK)
 	cd src && cc -std=gnu99 -Wall -DSELFTEST update.c -o $(T)/update && $(T)/update
 	cd src && cc -std=gnu99 -Wall -DSELFTEST fmcb.c -o $(T)/fmcb && $(T)/fmcb

@@ -96,7 +96,6 @@ void ra_load_list(int i) // worker: game id from RetroAchievements (HTTPS), the 
 // phase 19: the titles of the achievements still to earn, for the in-game unlock notice: appended to the watch list
 // as RA_TITLES entries of {id, title}, then {count, "RATL"}; Neutrino's loader copies them next to the snapshot buffer
 #define RA_TITLES 128
-#define RA_TITLE 28 // with its NUL; ee_core's font has 0x20-0x5f only: upper case, accents dropped, the rest '?'
 static int ra_titles(int i, unsigned char *out)
 {
 	if (ra_list_for != i || ra_list_st != 2) ra_list_for = i, ra_load_list(i); // not opened on ○: ask now
@@ -105,22 +104,7 @@ static int ra_titles(int i, unsigned char *out)
 		if (ra_list[a].earned || ra_list[a].id <= 0) continue;
 		unsigned char *e = out + k++ * (4 + RA_TITLE);
 		memcpy(e, &ra_list[a].id, 4);
-		char *t = (char *)e + 4;
-		int m = 0;
-		for (const unsigned char *s = (const unsigned char *)ra_list[a].title; *s && m < RA_TITLE - 1; s++) {
-			unsigned c = *s;
-			if (c == 0xC3 && s[1]) { // Latin-1 letters in UTF-8: the base letter
-				unsigned d = *++s | 0x20;
-				c = d >= 0xA0 && d <= 0xA5 ? 'A' : d >= 0xA8 && d <= 0xAB ? 'E' : d >= 0xAC && d <= 0xAF ? 'I'
-				  : d >= 0xB2 && d <= 0xB6 ? 'O' : d >= 0xB9 && d <= 0xBC ? 'U' : d == 0xB1 ? 'N' : '?';
-			} else if (c >= 0x80) {
-				while ((s[1] & 0xC0) == 0x80) s++; // the rest of the sequence
-				c = '?';
-			}
-			if (c >= 'a' && c <= 'z') c -= 32;
-			t[m++] = c > 0x5F ? '?' : c;
-		}
-		memset(t + m, 0, RA_TITLE - m);
+		ra_notice_text(ra_list[a].title, (char *)e + 4);
 	}
 	unsigned tail[2] = {k, 0x4C544152}; // "RATL"
 	memcpy(out + k * (4 + RA_TITLE), tail, 8);
