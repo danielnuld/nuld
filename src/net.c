@@ -195,7 +195,7 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_STREAM;
 	if (getaddrinfo(host, "443", &hints, &ai) != 0) return snprintf(net_why, sizeof(net_why), "dns %s", host), NET_ERR_DNS;
-	int s = socket(AF_INET, SOCK_STREAM, 0), r = s < 0 ? -1 : connect(s, ai->ai_addr, ai->ai_addrlen);
+	int s = socket(AF_INET, SOCK_STREAM, 0), r = s < 0 || ra_abort ? -1 : connect(s, ai->ai_addr, ai->ai_addrlen); // a launch waits: nothing new
 	if (r < 0) snprintf(net_why, sizeof(net_why), "%s %s errno %d", s < 0 ? "socket" : "connect",
 	                    inet_ntoa(((struct sockaddr_in *)ai->ai_addr)->sin_addr), errno);
 	freeaddrinfo(ai);
@@ -207,10 +207,11 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 	                                   (int)strlen(post), post);
 	else if (n < max) n += snprintf(buf + n, max - n, "\r\n");
 	snprintf(net_why, sizeof(net_why), "tls %.40s", host); // left as is if the handshake fails or times out
-	int hs = 0; // the handshake is done
-	if (ssl && n < max && (!ra || wolfSSL_check_domain_name(ssl, host) == WOLFSSL_SUCCESS) && wolfSSL_UseSNI(ssl, WOLFSSL_SNI_HOST_NAME, host, strlen(host)) == WOLFSSL_SUCCESS &&
+	int hs = 0, wrote = ssl && n < max && (!ra || wolfSSL_check_domain_name(ssl, host) == WOLFSSL_SUCCESS) && wolfSSL_UseSNI(ssl, WOLFSSL_SNI_HOST_NAME, host, strlen(host)) == WOLFSSL_SUCCESS &&
 	    wolfSSL_set_fd(ssl, s) == WOLFSSL_SUCCESS && (wolfSSL_SSLSetIORecv(ssl, tls_recv), wolfSSL_SetIOReadCtx(ssl, &s), 1) &&
-	    (hs = wolfSSL_connect(ssl) == WOLFSSL_SUCCESS) && wolfSSL_write(ssl, buf, n) == n) {
+	    (hs = wolfSSL_connect(ssl) == WOLFSSL_SUCCESS) && wolfSSL_write(ssl, buf, n) == n; // hs: the handshake is done
+	if (post) memset(buf, 0, n < max ? n : max); // a password or a token: gone from here, sent or not
+	if (wrote) {
 		snprintf(net_why, sizeof(net_why), "read %.40s", host);
 		for (n = net_got = 0; n < max && (r = wolfSSL_read(ssl, buf + n, max - n)) > 0;) net_got = n += r;
 		int clen, whole = r == 0 && wolfSSL_get_error(ssl, r) == WOLFSSL_ERROR_ZERO_RETURN; // closed by the server's own notice
