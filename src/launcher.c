@@ -204,6 +204,9 @@ int main(int argc, char *argv[])
 	if (!gfx_init()) printf("gfx_init: VRAM pool too small\n");
 	splash_ver = NULD_VERSION + 1; // "1.2"
 	thm = themes[TH_TORRES].pal;
+#ifdef DIAG
+	crash_init();
+#endif
 	ChangeThreadPriority(GetThreadId(), 0x20); // render thread above the loader
 	ee_thread_t th = { .func = loader, .stack = loader_stack, .stack_size = sizeof(loader_stack), .gp_reg = &_gp,
 	                   .initial_priority = 0x40 };
@@ -397,6 +400,9 @@ int main(int argc, char *argv[])
 				toast = 150, toast_msg = why ? why : launch_err ? launch_err : _("Couldn't start");
 			}
 		}
+#ifdef DIAG
+		if (crash_msg()) toast = 240, toast_msg = crash_msg();
+#endif
 		if (toast > 0) toast--;
 		idle = b ? 0 : idle + 1;
 		if (overlay && idle > 300 && nord) sel = order[f / 90 % nord]; // overlay + 5 s idle: hands-free gate run

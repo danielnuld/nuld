@@ -27,7 +27,9 @@ void update_check(void) // loader thread; the network is up for the covers anywa
 		t[body + len] = 0;
 		snprintf(url, sizeof(url), "%supdate.sig", upd_base);
 		ss = net_fetch(url, g, max, &sbody, &slen);
+		ra_log("update: verify");
 		sig = ss == 200 && upd_verify(t + body, len, (unsigned char *)g + sbody, slen);
+		ra_log("update: verified %d", sig);
 		if (sig && upd_parse(t + body, &upd) && upd_newer(upd.version, NULD_VERSION)) // omitir: no toast, no panel
 			upd_avail = strcasecmp(set_get(&cfg, "actualizaciones", "omitir"), upd.version) ? 1 : 2;
 	}

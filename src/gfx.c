@@ -231,9 +231,9 @@ static volatile int diag_still; // vblanks since the last gfx_flip
 static void diag_vsync(void)
 {
 	int stuck = ++diag_still > 120;
-	DIAG_BG(stuck && diag_still / 60 & 1 ? diag_render : diag_step);
+	DIAG_BG(stuck && diag_still / 60 & 1 ? diag_render : diag_step & (stuck ? 0xFFFFFF : DIAG_MASK));
 	// circuit 1 over BGCOLOR (MMOD = ALP, SLBG): three quarters picture, or none of it
-	*(volatile unsigned long long *)0x12000000 = 1 | 1 << 2 | 1 << 5 | 1 << 7 | (stuck ? 0 : 0xC0) << 8;
+	*(volatile unsigned long long *)0x12000000 = 1 | 1 << 2 | 1 << 5 | 1 << 7 | (stuck ? 0 : DIAG_ALP) << 8;
 }
 #endif
 static int vsync_handler(int cause) // VBLANK_S: wake the render thread (gfx_flip); graph_wait_vsync busy-polls

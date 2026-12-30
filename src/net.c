@@ -222,10 +222,11 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 	    wolfSSL_set_fd(ssl, s) == WOLFSSL_SUCCESS && (wolfSSL_SSLSetIORecv(ssl, tls_recv), wolfSSL_SetIOReadCtx(ssl, &s), 1) &&
 	    (hs = wolfSSL_connect(ssl) == WOLFSSL_SUCCESS) && wolfSSL_write(ssl, buf, n) == n; // hs: the handshake is done
 	if (post) memset(buf, 0, n < max ? n : max); // a password or a token: gone from here, sent or not
-	step(wrote ? "read" : "no tls", host), net_log = NULL, diag(DG_READ);
+	step(wrote ? "read" : "no tls", host), diag(DG_READ);
 	if (wrote) {
 		snprintf(net_why, sizeof(net_why), "read %.40s", host);
 		for (n = net_got = 0; n < max && (r = wolfSSL_read(ssl, buf + n, max - n)) > 0;) net_got = n += r;
+		step("got", host);
 		int clen, whole = r == 0 && wolfSSL_get_error(ssl, r) == WOLFSSL_ERROR_ZERO_RETURN; // closed by the server's own notice
 		st = NET_ERR_PROTO;
 		if (http_parse(buf, n, &st, body, &clen)) {
@@ -238,7 +239,9 @@ int https_req(const char *host, const char *path, const char *agent, const char 
 		if (e == ASN_BEFORE_DATE_E || e == ASN_AFTER_DATE_E) st = NET_ERR_DATE;
 	}
 	if (ssl) wolfSSL_shutdown(ssl), wolfSSL_free(ssl);
+	step("free", host);
 	close(s);
+	step("closed", host);
 	diag(DG_WORKER);
 	if (st == 200) net_why[0] = 0;
 	return st;

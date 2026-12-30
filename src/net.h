@@ -9,7 +9,7 @@ void net_down(void);        // before running another program: EE stack off netm
 int net_alive(void);        // up, and the cable still there
 const char *net_ip(void);   // the interface's address now (fixed or DHCP), "" when down
 extern volatile int net_got; // bytes received so far by the running https_get / http_req (progress bars)
-extern void (*net_log)(const char *fmt, ...); // the first https_req to come says each step here, then it is NULL
+extern void (*net_log)(const char *fmt, ...); // https_req says each step here
 extern char net_why[64]; // the last https_get failure (dns / socket / connect + errno), for the log
 extern int net_mtu;       // MTU set on the SMAP interface by net_up (0 = interface not found); for the log
 // GET https://<host><path>, whole response into buf. Returns the HTTP status, or NET_ERR_*; on 200 the body is

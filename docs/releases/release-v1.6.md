@@ -22,7 +22,8 @@ pt: Reinicie o NULD após atualizar para concluir.
 
 - **The in-game menu did not open in some games**: those whose controller library Neutrino did not recognize. It now
   looks for the controller from the game's first instruction.
-- **The console could freeze while NULD started**, just after listing the games.
+- **The console could freeze while NULD started**, just after listing the games or while it loaded achievements. The
+  cause is not known yet: this version avoids it, and if it happens anyway `launcher.txt` says where.
 
 ## Changed
 
