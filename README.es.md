@@ -2,6 +2,10 @@
 
 [English](README.md) · **Español** · [Português](README.pt-BR.md)
 
+> **Apoya el proyecto.** NULD es gratuito y se hace en tiempo libre. Si te gusta, considera hacer una donación por
+> [GitHub Sponsors](https://github.com/sponsors/danielnuld) o [Ko-fi](https://ko-fi.com/danielnuld): ayuda a que el proyecto
+> continúe. Gracias a todas las personas que donan, prueban, avisan de un problema o comparten NULD.
+
 NULD es un launcher que corre en una PS2 real. Muestra tus juegos con sus portadas, los inicia con
 [Neutrino](https://github.com/rickgaiser/neutrino) y suma lo que tiene el menú de una consola moderna: portadas que
 descarga la propia consola, iconos 3D de las partidas guardadas, memory cards virtuales por juego, un menú dentro del
@@ -125,13 +129,6 @@ participan siguen el [Código de Conducta](CODE_OF_CONDUCT.es.md).
   [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers); fuentes Unbounded, Sora, Space Mono (SIL OFL).
 - Desarrollado con [Claude Code](https://claude.com/claude-code) (Anthropic) como asistente de programación, con los
   plugins OpenSpec, Ponytail y CodeGraph.
-
-## Apoya el proyecto
-
-NULD es gratuito y se hace en tiempo libre. Si te gusta, considera hacer una donación por [GitHub Sponsors](https://github.com/sponsors/danielnuld) o
-[Ko-fi](https://ko-fi.com/danielnuld): ayuda a que el proyecto continúe. Gracias a todas las personas que donan, prueban, avisan
-de un problema o comparten NULD.
-
 
 ## Licencia
 
