@@ -126,6 +126,13 @@ participan siguen el [Código de Conducta](CODE_OF_CONDUCT.es.md).
 - Desarrollado con [Claude Code](https://claude.com/claude-code) (Anthropic) como asistente de programación, con los
   plugins OpenSpec, Ponytail y CodeGraph.
 
+## Apoya el proyecto
+
+NULD es gratuito y se hace en tiempo libre. Si te gusta, considera hacer una donación por [GitHub Sponsors](https://github.com/sponsors/danielnuld) o
+[Ko-fi](https://ko-fi.com/danielnuld): ayuda a que el proyecto continúe. Gracias a todas las personas que donan, prueban, avisan
+de un problema o comparten NULD.
+
+
 ## Licencia
 
 GPL-3.0 (el launcher enlaza estáticamente wolfSSL, GPL-3.0+). El fork de Neutrino en [danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) es

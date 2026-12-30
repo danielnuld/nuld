@@ -116,6 +116,13 @@ releases). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); everyone takin
 - Developed with [Claude Code](https://claude.com/claude-code) (Anthropic) as the coding assistant, with the
   OpenSpec, Ponytail and CodeGraph plugins.
 
+## Support the project
+
+NULD is free and made in spare time. If you enjoy it, please consider a donation through [GitHub Sponsors](https://github.com/sponsors/danielnuld) or
+[Ko-fi](https://ko-fi.com/danielnuld): it helps keep the project going. Thank you to everyone who donates, tests, reports a
+problem or shares NULD.
+
+
 ## License
 
 GPL-3.0 (the launcher statically links wolfSSL, GPL-3.0+). The Neutrino fork in [danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) is
