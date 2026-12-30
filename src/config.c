@@ -71,7 +71,7 @@ void load_config(void) // loader thread, before the splash sound
 	stub_install = igr_exit || igr_menu; // the reboot ends in FMCB, which autoboots the stub
 	ra_on = !strcasecmp(set_get(&cfg, "logros", "activos"), "si"); // phase 16
 #ifdef RA_ADDON
-	ra_native = !strcasecmp(set_get(&cfg, "logros", "modo"), "nativo");
+	ra_native = 1;
 #endif
 	crt = !strcasecmp(set_get(&cfg, "video", "pantalla"), "480i");
 	src_want = src_mask(set_get(&cfg, "juegos", "origen")); // phase 14

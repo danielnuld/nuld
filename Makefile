@@ -14,7 +14,7 @@ EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini \
 	ps2dev9 ata_bd ps2hdd_bdm ps2fs mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman $(if $(filter launcher,$(APP)),netman smap) # the stub has the home's drivers too (homeroot.c, phase 19)
 LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
-	gfx splash torres themes logo_data iso ini settings zso lang net net_io fmcb update update_sig achievements achievements_io $(RA_OBJS) \
+	gfx splash torres themes logo_data iso ini settings zso lang net net_io fmcb update update_sig npak achievements achievements_io $(RA_OBJS) \
 	sources homemove homemove_io vmc cover cover_img icon combo web web_srv qrcodegen font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop homeroot $(IRX_FILES:=_irx)
 EE_OBJS = $(OBJS:%=$(B)/%.o)
@@ -77,6 +77,8 @@ test: $(if $(RA),test-ra)
 	cd src && cc -std=gnu99 -Wall -Wno-deprecated-declarations -I.. -DSELFTEST achievements.c achievements_io.c iso.c -DSELFTEST_LIB -lcrypto -o $(T)/ra && RA_WL=$(RA_WL) RA_GAME=$(RA_GAME) $(T)/ra $(RA_CHECK) # RA_WL / RA_GAME: a real watch list / client /game answer
 	cd src && cc -std=gnu99 -Wall -DSELFTEST vmc.c -o $(T)/vmc && $(T)/vmc $(VMC_CHECK)
 	cd src && cc -std=gnu99 -Wall -DSELFTEST update.c -o $(T)/update && $(T)/update
+	rm -rf $(T)/npak.d && mkdir -p $(T)/npak.d && python3 tools/npak.py boot $(T)/npak.pak && mv $(T)/npak.pak $(T)/npak.d/neutrino.pak
+	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST npak.c -o $(T)/npak && $(T)/npak $(T)/npak.d $$(find ../boot -type f | wc -l) && diff -r --exclude=neutrino.pak ../boot $(T)/npak.d
 	cd src && cc -std=gnu99 -Wall -DSELFTEST fmcb.c -o $(T)/fmcb && $(T)/fmcb
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST homeroot.c -o $(T)/homeroot && $(T)/homeroot
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST homemove.c -o $(T)/homemove && $(T)/homemove

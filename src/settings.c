@@ -56,18 +56,11 @@ const setting settings[] = {
 	{"actualizaciones", "omitir", "", NULL, SET_UPDATES, {NULL}, N_("Skipped version"),
 	 N_("Version you won't be reminded about (set by \"Don't remind me of this version\"); empty = remind me of every version")},
 	{"logros", "activos", "si", "si|no", SET_ACH, {NULL}, "RetroAchievements",
-	 N_("si = show and earn each game's RetroAchievements (needs the network cable). no = no achievements")},
-#ifdef RA_ADDON
-	{"logros", "modo", "xerabora", "xerabora|nativo", SET_ACH, {NULL}, N_("Achievements through"),
-	 N_("xerabora = the xeRAbora client on a PC of your network. nativo = NULD itself, without a PC: sign in with\n"
-	   "your RetroAchievements user and password from the PHONE tab. What you earn is saved while you play and\n"
-	   "sent the next time NULD starts with the network")},
-#endif
-	{"logros", "servidor", "", NULL, SET_ACH, {NULL}, N_("Achievements client"),
-	 N_("xeRAbora client IP; empty = search the network")},
+	 N_("si = show and earn each game's RetroAchievements: sign in from the PHONE tab. What you earn is saved while\n"
+	   "you play and sent the next time NULD starts with the network cable in. no = no achievements")},
 #ifdef RA_ADDON
 	{"logros", "usuario", "", NULL, SET_ACH, {NULL}, N_("RetroAchievements user"),
-	 N_("Only for nativo: your user, and the token RetroAchievements gives NULD when you sign in. Type the\n"
+	 N_("Your user, and the token RetroAchievements gives NULD when you sign in. Type the\n"
 	   "password in the PHONE tab: it's used once and not saved. Don't share this file with the token in it")},
 	{"logros", "token", "", NULL, SET_ACH, {NULL}, N_("RetroAchievements login"),
 	 NULL},

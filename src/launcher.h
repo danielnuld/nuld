@@ -37,7 +37,7 @@
 #include "torres.h"
 #include "theme.h"
 
-#define NULD_VERSION "v1.5.2" // tools/make_release.py checks it against the release tag
+#define NULD_VERSION "v1.6" // tools/make_release.py checks it against the release tag
 #include "lang.h"
 #include "achievements.h"
 #include "third_party/neutrino-igr/raagent/ra_watch.h"
@@ -111,6 +111,6 @@ void home_paths(void);
 
 // the loader thread's progress and findings, read by the render thread (lstate.c)
 extern volatile int ncv, stage, done_n, total_n, usb, load_ms, neutrino;
-extern volatile int neutrino_igr, neutrino_menu, neutrino_ra, neutrino_rac, neutrino_lang; // the USB's neutrino.elf is the NULD fork
+extern volatile int neutrino_igr, neutrino_menu, neutrino_rac, neutrino_lang; // the USB's neutrino.elf is the NULD fork
 int exists(const char *path);
 int vmc_net_ask(int i); // launcher.c: a server game's card for the loader thread (icon thread asks); 0 if no worker

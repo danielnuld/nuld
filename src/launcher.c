@@ -1,4 +1,5 @@
 // NULD launcher (ORBIT until v1.1): loading screen + home screen in the NULD look (the canvas "NULD — identidad",
+#include "npak.h"
 #include "settings.h"
 // https://claude.ai/artifact/Nme3Y6XiWdQGTsMA2YbnbS; splash.c is link.elf's). Specs: openspec launcher-ui, cover-art.
 // A loader thread brings up the IOP/USB, reads the memory cards and the games; a cover thread loads the covers on screen
@@ -73,6 +74,8 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	stage = 2;
 	clock_t c0 = clock();
 	if (usb) {
+		int np = npak_unpack(NDIR); // a self-update's Neutrino, before anything reads that folder
+		if (np) ra_log("neutrino.pak: %d", np);
 		FILE *f = fopen(NEUTRINO, "rb");
 		neutrino = f != NULL;
 		if (f) { // the NULD fork's usage text names -igrexit; the official build would reject the option
@@ -84,7 +87,6 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 				for (long i = 0; i + 8 <= n; i++) {
 					neutrino_igr |= !memcmp(b + i, "-igrexit", 8);
 					neutrino_menu |= !memcmp(b + i, "-igrmenu", 8); // phase 13 fork
-					neutrino_ra |= !memcmp(b + i, "-ra=<file>", 10); // phase 16b fork (its usage text)
 					neutrino_rac |= !memcmp(b + i, "-racp=", 6);     // route C fork (its usage text)
 					neutrino_lang |= !memcmp(b + i, "-igrlang=", 9); // phase 18 fork
 				}
@@ -169,7 +171,8 @@ static void splash(int t, float fade)
 	char st[64];
 	float goal = stage < 2 ? 0.05f * stage : stage == 3 ? 1 : 0.1f + 0.9f * (total_n ? (float)done_n / total_n : 0);
 	shown += (goal - shown) * 0.08f;
-	if (stage == 0) snprintf(st, sizeof(st), home_wait ? _("nuld/ not found on USB, MX4SIO, iLink or HDD, retrying") : _("Starting USB"));
+	if (npak_left) snprintf(st, sizeof(st), _("Updating Neutrino, don't turn off: %d"), npak_left);
+	else if (stage == 0) snprintf(st, sizeof(st), home_wait ? _("nuld/ not found on USB, MX4SIO, iLink or HDD, retrying") : _("Starting USB"));
 	else if (stage == 1) snprintf(st, sizeof(st), _("Reading memory cards"));
 	else snprintf(st, sizeof(st), _("Loading games  %02d / %02d"), done_n, total_n);
 	gfx_begin();
@@ -285,7 +288,7 @@ int main(int argc, char *argv[])
 			snprintf(upd_msg, sizeof(upd_msg), _("NULD %s is out: press START for details"), upd.version);
 		static int ra_told; // phase 16: once per boot
 		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") :
-			ra_down == 3 ? _("Achievements: sign in from NULD setup, PHONE tab") : _("Achievements: no server");
+			_("Achievements: sign in from NULD setup, PHONE tab");
 		if (w_first && usb && booted) wiz_open(), w_first = 0, play(S_PANEL, 70); // first boot (#15)
 		static int old_told; // a moved home: the old copy is offered for deleting, once per boot until decided
 		if (!old_told && hm_old_m >= 0 && usb && booted && wiz < 0 && upd_row < 0) old_told = 1, wiz_open_old(), play(S_PANEL, 70);

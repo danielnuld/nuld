@@ -8,8 +8,6 @@ on:
     paths: [.github/workflows/release.yml, tools/**, third_party/**]
 permissions:
   contents: read
-env:
-  NEUTRINO_DEV: neutrino_v1.8.0-61-g7be8de2.7z # the official dev build the fork is based on (tools/build_neutrino.sh)
 jobs:
   ps2:
     runs-on: ubuntu-latest
@@ -17,17 +15,30 @@ jobs:
     steps:
       - run: apk add --no-cache make bash git python3
       - uses: actions/checkout@v7
+        with:
+          submodules: true # the RetroAchievements add-on
       - run: make
+      - uses: actions/upload-artifact@v7
+        with:
+          name: launcher
+          path: launcher.elf
+
+  neutrino:
+    runs-on: ubuntu-latest
+    container: ghcr.io/ps2max32/ps2max:llvm-c8583461439e
+    steps:
+      - run: apk add --no-cache make bash git python3
+      - uses: actions/checkout@v7
       - run: bash tools/build_neutrino.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: ps2
+          name: neutrino
           path: |
-            launcher.elf
             dist/neutrino/
+            dist/udpfs_server.py
 
   package:
-    needs: ps2
+    needs: [ps2, neutrino]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -37,13 +48,13 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: ps2
-      - run: sudo apt-get update && sudo apt-get install -y libssl-dev p7zip-full
+          name: launcher
+      - uses: actions/download-artifact@v8
+        with:
+          name: neutrino
+          path: dist
+      - run: sudo apt-get update && sudo apt-get install -y libssl-dev
       - run: make nuld_hash
-      - name: Official Neutrino dev build
-        run: |
-          gh release download latest -R rickgaiser/neutrino -p "$NEUTRINO_DEV" -D "$RUNNER_TEMP"
-          7z x -o"$RUNNER_TEMP/neutrino" "$RUNNER_TEMP/$NEUTRINO_DEV"
       - name: Package
         env:
           NULD_UPDATE_KEY: ${{ startsWith(github.ref, 'refs/tags/') && secrets.NULD_UPDATE_KEY || '' }}
@@ -52,7 +63,7 @@ jobs:
           if [ "$NULD_UNSIGNED" = 0 ]; then ver="$GITHUB_REF_NAME"
           else ver=$(sed -n 's/^#define NULD_VERSION "\([^"]*\)".*/\1/p' src/launcher.h); fi
           [ "$NULD_UNSIGNED" = 1 ] || [ -n "$NULD_UPDATE_KEY" ] || { echo "secret NULD_UPDATE_KEY missing"; exit 1; }
-          python3 tools/make_release.py "$ver" "$RUNNER_TEMP/neutrino" "$RUNNER_TEMP/neutrino/udpfs_server/udpfs_server.py"
+          python3 tools/make_release.py "$ver"
           echo "VER=$ver" >> "$GITHUB_ENV"
       - name: Draft release
         if: startsWith(github.ref, 'refs/tags/')

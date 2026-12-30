@@ -120,9 +120,6 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		text_c(&gfx_font_title, 340, cv[i].title, TEXT);
 		gfx_tracking(3);
 		text_c(&gfx_font_mono, 400, how[(int)cv[i].kind], LABEL);
-		if (!ra_native && ra_game_ok(i) && neutrino_ra && ra_state[i] <= RA_SET) // phase 16: X does not wait for the achievements
-			text_c(&gfx_font_mono, 430, ra_state[i] == RA_SET ? _("WITH ACHIEVEMENTS") : _("ACHIEVEMENTS OFF: NO REPLY YET"),
-			       ra_state[i] == RA_SET ? ACID : LABEL);
 		gfx_tracking(0);
 		gfx_end();
 		gfx_flip();
@@ -139,10 +136,8 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 	// phase 16b: the watch list and the agent's config, while the network is still up (the worker takes no new work)
 	static char ra_arg[72];
 	const char *off = ""; // why they are off, if that needs saying
-	int ra = 0, rac = 0;
-	if (!ra_busy && neutrino_ra && !ra_native && ra_game_ok(i) && ra_state[i] == RA_SET && ra_on)
-		ra_abort = 0, ra = ra_prepare(i, ra_arg, sizeof(ra_arg)), ra_abort = 1;
-	else if (want && ra_busy) off = _("The network is still busy");
+	int rac = 0;
+	if (want && ra_busy) off = _("The network is still busy");
 	else if (want) ra_abort = 0, off = ra_native_prepare(i, ra_arg, sizeof(ra_arg)), rac = !off, ra_abort = 1;
 	static char file[200], arg0[200];
 	if (cv[i].kind == K_APP && on_catalog(i) && (launch_err = app_fetch(i, file, sizeof(file)))) { ra_launching = ra_abort = 0, SignalSema(ra_sema); return; } // back in the menu: the network is wanted again
@@ -215,7 +210,6 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		argv[argc++] = "-igrexit=rom0:OSDSYS"; // the reboot: FMCB comes up from the card and autoboots NULD
 	if (neutrino_igr && igr_off) snprintf(igr[1], sizeof(igr[1]), "-igroff=0x%04x", igr_off), argv[argc++] = igr[1];
 	if (neutrino_lang && neutrino_menu && igr_menu && lang) argv[argc++] = lang == LANG_EN ? "-igrlang=en" : "-igrlang=pt"; // phase 18
-	if (ra) argv[argc++] = "-cfg=ra", argv[argc++] = ra_arg; // phase 16b: the achievements agent and its watch list
 	if (!strcasecmp(set_get(&cfg, "juegos", "logo"), "si")) argv[argc++] = "-logo"; // Neutrino runs the game through rom0:PS2LOGO
 	// HD Loader needs Neutrino's own load stage (hdlfs; nhddl neutrino.c); so do nuld games, whose network stack is
 	// Neutrino's own (the launcher's lwIP is shut down, phase 17)

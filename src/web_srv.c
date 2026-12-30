@@ -188,7 +188,7 @@ static void handle(void) // render thread: rq_* -> out, out_st
 		if (s && wiz_web_set(s, v)) {
 			cfg_dirty = 1, dirty_f = 0;
 			// read at boot (as wiz_save's w_restart): the page says to restart NULD
-			int boot = !strcmp(sec, "red") || (!strcmp(sec, "logros") && !strcmp(key, "modo")) || (!strcmp(sec, "juegos") && strcmp(key, "logo"));
+			int boot = !strcmp(sec, "red") || (!strcmp(sec, "juegos") && strcmp(key, "logo"));
 			jb_fmt(&out, "{\"ok\":1,\"boot\":%d}", boot);
 		} else out_st = 400, jb_raw(&out, "{\"ok\":0}");
 	} else if (!strcmp(rq_rest, "/api/game") && web_param(rq_q, "i", v, sizeof(v)) && web_param(rq_q, "k", k, sizeof(k))) {

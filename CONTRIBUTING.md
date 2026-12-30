@@ -56,4 +56,4 @@ A photo of the screen helps a lot.
 ## Code of conduct and license
 
 This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). By contributing, you agree that your
-contributions are licensed under the [GPL-3.0](LICENSE). The Neutrino fork in `third_party/neutrino-igr` is AFL-3.0.
+contributions are licensed under the [GPL-3.0](LICENSE). The Neutrino fork in [danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) is AFL-3.0.

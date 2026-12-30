@@ -258,10 +258,6 @@ msgid "Couldn't load the list"
 msgstr ""
 
 #: src/home.c
-msgid "Couldn't load the list: the xeRAbora client must be open to the network"
-msgstr ""
-
-#: src/home.c
 msgid "Loading achievements..."
 msgstr ""
 
@@ -522,14 +518,6 @@ msgid "STARTING DISC"
 msgstr ""
 
 #: src/launch.c
-msgid "WITH ACHIEVEMENTS"
-msgstr ""
-
-#: src/launch.c
-msgid "ACHIEVEMENTS OFF: NO REPLY YET"
-msgstr ""
-
-#: src/launch.c
 msgid "Couldn't create the virtual memory card"
 msgstr ""
 
@@ -550,7 +538,15 @@ msgid "ISO name too long for Neutrino, rename it"
 msgstr ""
 
 #: src/launch.c
+msgid "WITH ACHIEVEMENTS"
+msgstr ""
+
+#: src/launch.c
 msgid "ACHIEVEMENTS OFF"
+msgstr ""
+
+#: src/launcher.c
+msgid "Updating Neutrino, don't turn off: %d"
 msgstr ""
 
 #: src/launcher.c
@@ -591,10 +587,6 @@ msgstr ""
 
 #: src/launcher.c
 msgid "Achievements: sign in from NULD setup, PHONE tab"
-msgstr ""
-
-#: src/launcher.c
-msgid "Achievements: no server"
 msgstr ""
 
 #: src/launcher.c
@@ -830,23 +822,7 @@ msgid "Version you won't be reminded about (set by \"Don't remind me of this ver
 msgstr ""
 
 #: src/settings.c
-msgid "si = show and earn each game's RetroAchievements (needs the network cable). no = no achievements"
-msgstr ""
-
-#: src/settings.c
-msgid "Achievements through"
-msgstr ""
-
-#: src/settings.c
-msgid "xerabora = the xeRAbora client on a PC of your network. nativo = NULD itself, without a PC: sign in with\nyour RetroAchievements user and password from the PHONE tab. What you earn is saved while you play and\nsent the next time NULD starts with the network"
-msgstr ""
-
-#: src/settings.c
-msgid "Achievements client"
-msgstr ""
-
-#: src/settings.c
-msgid "xeRAbora client IP; empty = search the network"
+msgid "si = show and earn each game's RetroAchievements: sign in from the PHONE tab. What you earn is saved while\nyou play and sent the next time NULD starts with the network cable in. no = no achievements"
 msgstr ""
 
 #: src/settings.c
@@ -854,7 +830,7 @@ msgid "RetroAchievements user"
 msgstr ""
 
 #: src/settings.c
-msgid "Only for nativo: your user, and the token RetroAchievements gives NULD when you sign in. Type the\npassword in the PHONE tab: it's used once and not saved. Don't share this file with the token in it"
+msgid "Your user, and the token RetroAchievements gives NULD when you sign in. Type the\npassword in the PHONE tab: it's used once and not saved. Don't share this file with the token in it"
 msgstr ""
 
 #: src/settings.c

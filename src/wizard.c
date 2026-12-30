@@ -99,7 +99,7 @@ static int w_boot;          // render thread: the phone changed a key read at bo
 static int boot_key(const setting *s, const char *v) // read at boot: changing it needs a restart
 { // the sources (a mask: "usb,hdd" = "usb, hdd"), the network, and the achievements worker if it is off
 	return is(s, "juegos", "origen") ? src_mask(v) != src_want : is(s, "juegos", "servidor") || !strcmp(s->sec, "red") ||
-	       (is(s, "logros", "modo") && (!strcasecmp(v, "nativo")) != ra_native) || (is(s, "logros", "activos") && ra_sema < 0 && !strcasecmp(v, "si"));
+	       (is(s, "logros", "activos") && ra_sema < 0 && !strcasecmp(v, "si"));
 }
 
 static void cfg_live(void) // what applies at once (load_config's)
@@ -186,7 +186,7 @@ static int opt_k(const char *vals, int k, char *out, int n) // the k-th of "a|b|
 
 static const char *const w_names[][2] = {{"si", N_("Yes")}, {"no", N_("No")}, {"juego", N_("Per-game virtual")},
 	{"compartida", N_("Shared virtual")}, {"fisica", N_("Physical")}, {"nativo", N_("Native")}, {"dhcp", "DHCP"},
-	{"xerabora", "xeRAbora"}, {"es", "Español"}, {"en", "English"}, {"pt", "Português"}};
+	{"es", "Español"}, {"en", "English"}, {"pt", "Português"}};
 
 static void w_value(int r, char *a, int n, int *on) // the row's value in words; *on: it changes with left / right
 {

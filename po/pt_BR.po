@@ -259,10 +259,6 @@ msgid "Couldn't load the list"
 msgstr "Não foi possível carregar a lista"
 
 #: src/home.c
-msgid "Couldn't load the list: the xeRAbora client must be open to the network"
-msgstr "Não foi possível ler a lista: a página do cliente no nuld deve estar aberta para a rede"
-
-#: src/home.c
 msgid "Loading achievements..."
 msgstr "Carregando conquistas..."
 
@@ -523,14 +519,6 @@ msgid "STARTING DISC"
 msgstr "INICIANDO DISCO"
 
 #: src/launch.c
-msgid "WITH ACHIEVEMENTS"
-msgstr "COM CONQUISTAS"
-
-#: src/launch.c
-msgid "ACHIEVEMENTS OFF: NO REPLY YET"
-msgstr "SEM CONQUISTAS: AINDA SEM RESPOSTA"
-
-#: src/launch.c
 msgid "Couldn't create the virtual memory card"
 msgstr "Não foi possível criar o memory card virtual"
 
@@ -551,8 +539,16 @@ msgid "ISO name too long for Neutrino, rename it"
 msgstr "Nome do ISO longo demais para o Neutrino: encurte-o"
 
 #: src/launch.c
+msgid "WITH ACHIEVEMENTS"
+msgstr "COM CONQUISTAS"
+
+#: src/launch.c
 msgid "ACHIEVEMENTS OFF"
 msgstr "SEM CONQUISTAS"
+
+#: src/launcher.c
+msgid "Updating Neutrino, don't turn off: %d"
+msgstr "Atualizando o Neutrino, não desligue: %d"
 
 #: src/launcher.c
 msgid "nuld/ not found on USB, MX4SIO, iLink or HDD, retrying"
@@ -593,10 +589,6 @@ msgstr "Conquistas: sem rede"
 #: src/launcher.c
 msgid "Achievements: sign in from NULD setup, PHONE tab"
 msgstr "Conquistas: entre na sua conta na configuração do NULD, aba CELULAR"
-
-#: src/launcher.c
-msgid "Achievements: no server"
-msgstr "Conquistas: sem servidor"
 
 #: src/launcher.c
 msgid "Won't remind you again"
@@ -831,32 +823,16 @@ msgid "Version you won't be reminded about (set by \"Don't remind me of this ver
 msgstr "uma versão da qual não avisar (definida por \"Não avisar desta versão\"); vazio = avisar de todas"
 
 #: src/settings.c
-msgid "si = show and earn each game's RetroAchievements (needs the network cable). no = no achievements"
-msgstr "si = mostra e conquista os RetroAchievements de cada jogo (precisa do cabo de rede). no = sem conquistas"
-
-#: src/settings.c
-msgid "Achievements through"
-msgstr "Conquistas por"
-
-#: src/settings.c
-msgid "xerabora = the xeRAbora client on a PC of your network. nativo = NULD itself, without a PC: sign in with\nyour RetroAchievements user and password from the PHONE tab. What you earn is saved while you play and\nsent the next time NULD starts with the network"
-msgstr "xerabora = o cliente xeRAbora em um PC da sua rede. nativo = o próprio NULD, sem PC: entre com seu\nusuário e senha do RetroAchievements na aba CELULAR. O que você conquistar é salvo enquanto joga e\nenviado na próxima vez que o NULD iniciar com rede"
-
-#: src/settings.c
-msgid "Achievements client"
-msgstr "Cliente de conquistas"
-
-#: src/settings.c
-msgid "xeRAbora client IP; empty = search the network"
-msgstr "IP do cliente; vazio = procurá-lo na rede"
+msgid "si = show and earn each game's RetroAchievements: sign in from the PHONE tab. What you earn is saved while\nyou play and sent the next time NULD starts with the network cable in. no = no achievements"
+msgstr "si = mostra e conquista os RetroAchievements de cada jogo: entre na sua conta pela aba CELULAR. O que você ganha é\nsalvo enquanto joga e enviado na próxima vez que o NULD iniciar com o cabo de rede. no = sem conquistas"
 
 #: src/settings.c
 msgid "RetroAchievements user"
 msgstr "Usuário do RetroAchievements"
 
 #: src/settings.c
-msgid "Only for nativo: your user, and the token RetroAchievements gives NULD when you sign in. Type the\npassword in the PHONE tab: it's used once and not saved. Don't share this file with the token in it"
-msgstr "Só para nativo: seu usuário e o token que o RetroAchievements dá ao NULD quando você entra. Digite a\nsenha na aba CELULAR: é usada uma vez e não é salva. Não compartilhe este arquivo com o token dentro"
+msgid "Your user, and the token RetroAchievements gives NULD when you sign in. Type the\npassword in the PHONE tab: it's used once and not saved. Don't share this file with the token in it"
+msgstr "Seu usuário, e o token que o RetroAchievements dá ao NULD quando você entra. Digite a\nsenha na aba CELULAR: ela é usada uma vez e não é salva. Não compartilhe este arquivo com o token"
 
 #: src/settings.c
 msgid "RetroAchievements login"

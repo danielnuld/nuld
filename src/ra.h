@@ -13,10 +13,9 @@ int ra_game_ok(int i);
 void ra_log(const char *fmt, ...);
 int ra_game(int i);
 void ra_load_list(int i);
-int ra_prepare(int i, char *arg, int n);
 int ra_hash_of(int i, char hash[33]); // 0, or RA_FAIL; from the cache, or computed (seconds)
 
-// [logros] modo = nativo: NULD itself talks to RetroAchievements, nothing on a PC. The code is an optional submodule,
+// NULD itself talks to RetroAchievements, nothing on a PC. The code is an optional submodule,
 // addons/retroachievements (RA_ADDON); without it ra_native stays 0 and none of this is reached
 #define RA_PENDING_FILE "nuld_ra.bin" // on the root of the game's device (the addon's rac/ra_pending.h)
 #define RA_BUDGET (160 * 1024) // the blob, its titles and its state, in the game's memory: what the fork's loader has room for

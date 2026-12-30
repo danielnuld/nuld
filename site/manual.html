@@ -94,7 +94,7 @@
         <tr><td>[red] ip</td><td>dhcp or an IP</td><td>DHCP, or a fixed IP with mascara, puerta and dns</td></tr>
         <tr><td>[portadas] descargar</td><td>si, no</td><td>Download missing covers at boot</td></tr>
         <tr><td>[portadas] carpeta</td><td>usb, hdd, mx4sio, ilink, mmce, udpbd</td><td>Where the covers live: the USB, or a game source with a disk of its own (faster from an internal HDD). Existing covers are not moved</td></tr>
-        <tr><td>[logros] activos</td><td>si, no</td><td>RetroAchievements through the xeRAbora client</td></tr>
+        <tr><td>[logros] activos</td><td>si, no</td><td>RetroAchievements; sign in from the setup panel's PHONE tab</td></tr>
         <tr><td>[actualizaciones] buscar</td><td>si, no</td><td>Look for a new NULD release at boot</td></tr>
         <tr><td>[actualizaciones] omitir</td><td>a version, or empty</td><td>A version not to be told about; set by the update notice's Don't remind me</td></tr>
         <tr><td>[igr] menu</td><td>a button combo</td><td>The in-game menu's combo; also reiniciar and apagar</td></tr>
@@ -137,10 +137,9 @@
         <figcaption>Fig. 4, ○ on Black: 56 achievements, with points and progress.</figcaption>
       </figure>
       <ol>
-        <li>On a PC or server on your network, run the <a href="https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.9">xeRAbora v0.1.0-alpha.9</a> client and sign in to your RetroAchievements account.</li>
-        <li>On the PS2, keep <code>[logros] activos = si</code>. Leave <code>servidor</code> empty to find the client on the network, or set its IP.</li>
-        <li>Games with a set show the achievements tag, and ○ lists them with your progress. Press ✕ any time: NULD does not wait for the answer.</li>
-        <li>While you play, the agent inside the game sends its memory to the client, which unlocks achievements on your profile.</li>
+        <li>With the network cable in, open the setup panel's PHONE tab, scan the code and sign in to your RetroAchievements account. The password is used once and not saved.</li>
+        <li>Games with a set show the achievements tag, and ○ lists them with your progress. Games on a home server have none.</li>
+        <li>What you earn shows a notice and is saved on the game's drive. It reaches your profile, in softcore, the next time NULD starts with the network.</li>
       </ol>
     </div>
   </section>
@@ -234,7 +233,6 @@ inverso = 0E0714</pre>
       <ul>
         <li><b>No covers</b>: check the cable and <code>[portadas] descargar = si</code>. The line after the loading screen says which step failed; for "no DNS", set <code>[red] dns = 1.1.1.1</code>.</li>
         <li><b>A source shows no games</b>: SELECT lists every source and why it failed.</li>
-        <li><b>"Achievements: no server"</b>: the xeRAbora client did not answer; set its IP in <code>[logros] servidor</code>.</li>
         <li><b>Black screen with a game</b>: try 480p instead of nativo with △, or a compatibility mode.</li>
         <li><b>Black screen on a CRT</b>: press L2+R2 together for 480i.</li>
         <li><b>Logs</b>: <code>mass0:/launcher.txt</code> records each launch.</li>
