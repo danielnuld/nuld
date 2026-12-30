@@ -3,134 +3,149 @@
 [English](README.md) · [Español](README.es.md) · **Português**
 
 > **Apoie o projeto.** O NULD é gratuito e feito no tempo livre. Se você gosta dele, considere fazer uma doação pelo
-> [GitHub Sponsors](https://github.com/sponsors/danielnuld) ou [Ko-fi](https://ko-fi.com/danielnuld): isso ajuda o projeto a
-> continuar. Obrigado a todas as pessoas que doam, testam, avisam de um problema ou compartilham o NULD.
+> [GitHub Sponsors](https://github.com/sponsors/danielnuld) ou [Ko-fi](https://ko-fi.com/danielnuld): isso ajuda o
+> projeto a continuar. Obrigado a todas as pessoas que doam, testam, avisam de um problema ou compartilham o NULD.
 
-NULD é um launcher que roda num PS2 de verdade. Ele lista seus jogos com as capas, inicia-os pelo
-[Neutrino](https://github.com/rickgaiser/neutrino) e acrescenta o que um menu de console moderno tem: capas baixadas
-pelo próprio console, ícones 3D dos saves, memory cards virtuais por jogo, um menu dentro do jogo, jogos servidos de um
-servidor da casa e RetroAchievements no hardware real. Em inglês, espanhol e português.
+O NULD dá a um PS2 de verdade o menu de um console moderno. Ele mostra seus jogos com as capas, inicia-os de quase
+qualquer unidade ou de um servidor em casa, e acompanha você enquanto joga: um menu sobre o jogo, um memory card
+virtual para cada um e **RetroAchievements sem PC**.
 
-**Site, capturas de tela e vídeos:** https://danielnuld.github.io/nuld/
-**Vídeos:** [trailer](https://youtu.be/w4V8aKWTCJw) · [guia de configuração](https://youtu.be/eqTNBGMIEXo)
-**Download:** [versão mais recente](https://github.com/danielnuld/nuld/releases/latest)
-
-Chamava-se ORBIT até a v1.1. Atualizar mantém tudo: a primeira inicialização move `orbit/` para `nuld/`, mantém
-`BOOT/ORBIT.ELF` atualizado ao lado do novo `BOOT/NULD.ELF` e continua usando `VMC/ORBIT.bin` como memory card
-compartilhado.
+**[Baixar](https://github.com/danielnuld/nuld/releases/latest)** ·
+[Site](https://danielnuld.github.io/nuld/) ·
+[Vídeo de configuração](https://youtu.be/eqTNBGMIEXo) ·
+[Trailer](https://youtu.be/w4V8aKWTCJw) ·
+[Wiki](https://github.com/danielnuld/nuld/wiki/Home-pt)
 
 ![Tela inicial](site/img/home-carousel.jpg)
 
-## Recursos
+## O que ele faz
 
-- **Três vistas** da sua biblioteca (carrossel, grade, lista) a 60 quadros por segundo, com filtros (Tudo, Favoritos, PS2,
-  PS1, Apps) e uma tela de abertura animada. Medido no console: um quadro mediano leva menos de 5 ms dos 16,7 ms
-  disponíveis.
-- **Capas baixadas pelo PS2**, por HTTPS de [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers),
-  decodificadas e com dithering no console, salvas na USB. Sem passar pelo PC.
-- **Ícones 3D dos saves**: o save mais recente de cada jogo, lido do memory card, girando na ficha de detalhes.
-- **Todas as origens que o Neutrino conhece**: USB, HDD interno (exFAT ou HD Loader), MX4SIO, iLink, MMCE, UDPBD e um
-  **servidor de jogos da casa** (udpfs + o serviço de catálogo do NULD), cujos jogos aparecem na hora e mantêm todos
-  os recursos.
-- **Memory cards virtuais**, um por jogo (ou um compartilhado), criados ao jogar pela primeira vez, no próprio
-  dispositivo do jogo.
-- **Opções por jogo** (△): modo de vídeo forçado para 480p ou 1080i, modos de compatibilidade, memory card, cada um explicado na tela. Sem 720p:
-  o GS só escala as linhas por números inteiros, então as ~448 linhas de um jogo sairiam achatadas ou cortadas; 1080i é
-  o que melhor preenche uma HDTV.
-- **Favoritos**: marque um jogo no painel △ (jogos de PS1 e apps também) e o filtro FAV junta todos.
-- **Ajustes pelo celular ou PC**: a aba CELULAR do painel de configuração (START, com a rede conectada) mostra um
-  endereço e um código QR. Abra-o num celular ou PC da mesma rede para mudar qualquer ajuste, marcar favoritos e
-  escolher as opções de cada jogo; as mudanças aparecem na TV e são salvas na hora. Veja
-  [Configuração web](https://github.com/danielnuld/nuld/wiki/Web-Config-pt) na wiki.
-- **TVs CRT**: o menu é 720p, que uma CRT mostra como tela preta. Aperte **L2+R2** juntos (funciona sem imagem) para
-  mudá-lo para 480i (576i em consoles PAL) e de volta; isso fica salvo como `[video] pantalla` no `config.ini`. Em
-  480i, os jogos também passam a usar o modo nativo por padrão.
-- **Menu dentro do jogo**: segure L1+L2+R1+R2+START+SELECT em qualquer jogo para pausá-lo e reiniciar ou desligar;
-  além de combinações diretas para reiniciar e desligar (In Game Reset).
-- **RetroAchievements no console**: sem PC. ○ lista as conquistas do jogo com o seu progresso; ao ganhar uma aparece um
-  aviso, ela é salva enquanto você joga e chega ao seu perfil na próxima vez que o NULD iniciar com rede (softcore).
-- **Discos, PS1 e aplicativos**: inicia o disco que está no leitor, jogos de PS1 pelo POPStarter e homebrew de
-  `APPS/`.
-- **Inglês, espanhol ou português (Brasil)** (`config.ini [ui] idioma`), incluindo o menu dentro do jogo e os comentários do arquivo de
-  configuração.
-- Aplicativo complementar: [NULD Jellyfin](https://github.com/danielnuld/nuld-jellyfin), a sua biblioteca do
-  Jellyfin no PS2.
+**Sua biblioteca**
+- Carrossel, grade ou lista a 60 quadros por segundo, com favoritos e filtros de PS2, PS1 e aplicativos.
+- Capas baixadas pelo próprio PS2, e o ícone 3D do save mais recente de cada jogo.
+- Doze temas, e [os seus](docs/themes.pt-BR.md) em uma pasta.
+- Em português, inglês e espanhol. Em uma TV CRT, **L2+R2** muda o menu para 480i, mesmo com a tela preta.
+
+**Ao jogar**
+- **Menu dentro do jogo:** segure L1+L2+R1+R2+START+SELECT para pausar, reiniciar ou desligar.
+- **RetroAchievements:** ao ganhar uma conquista aparece um aviso, ela é salva enquanto você joga e chega à sua conta na
+  próxima vez que o NULD iniciar com o cabo de rede conectado. Somente no modo softcore.
+- **Memory cards virtuais**, um por jogo ou um para todos, ou os seus cartões reais.
+- **Opções para cada jogo** (△): vídeo em 480p ou 1080i, modos de compatibilidade e memory card, tudo explicado na tela.
+
+**E mais**
+- **Ajustes pelo celular ou PC:** escaneie o código QR da aba CELULAR.
+- **Atualizações pelo console:** o NULD mostra as novidades e instala quando você quiser.
+- **Muda-se sozinho** para um cartão MX4SIO, o HD interno ou iLink, pela aba SISTEMA.
+- Inicia discos, jogos de PS1 (com POPStarter) e homebrew em `APPS/`, como o
+  [NULD Jellyfin](https://github.com/danielnuld/nuld-jellyfin), sua biblioteca do Jellyfin no PS2.
+
+| Conquistas | Opções para cada jogo |
+|---|---|
+| ![Conquistas](site/img/achievements.jpg) | ![Opções](site/img/options.jpg) |
+| **Visão em grade** | **Um tema próprio** |
+| ![Grade](site/img/home-grid.jpg) | ![Tema](site/img/theme-ocaso.jpg) |
+
+## Do que você precisa
+
+- Um PS2 que rode homebrew (FreeMcBoot ou similar). O NULD é testado em um slim SCPH-75001.
+- Uma unidade para o NULD: USB, MX4SIO, HD interno, iLink ou MMCE. Em FAT32, ou em exFAT para jogos com mais de 4 GB.
+- Opcional: um **cabo** de rede, para capas, conquistas, atualizações e o servidor em casa. Os modelos fat precisam do
+  adaptador de rede.
 
 ## Início rápido
 
-1. **Copie** o conteúdo do zip da versão para a raiz de uma USB em FAT32 ou exFAT: `launcher.elf` e `neutrino/`.
-   Coloque seus ISOs de PS2 em `DVD/` (e os jogos de CD em `CD/`). Arquivos ZSO também servem e ocupam menos
-   espaço (`maxcso --format=zso --block=2048`: blocos de 2048 bytes, como para o OPL).
-2. **Abra** `mass0:/launcher.elf` pelo uLaunchELF ou pelo FreeMcBoot (por exemplo, como inicialização automática do
-   FMCB).
-3. **Configure**: a primeira inicialização abre o assistente de configuração (START o abre de novo): idioma, origens
-   de jogos, memory card, vídeo, rede, o memory card para o `BOOT/NULD.ELF` e como o FreeMcBoot 1.966 o abre
-   (inicialização automática, um botão ou o menu dele; o `FREEMCB.CNF` original é guardado como `.bak`). Todas as
-   opções também estão em `nuld/config.ini`, comentadas.
-4. **Jogue**: escolha um jogo e aperte ✕.
+1. **Copie** `launcher.elf` e a pasta `neutrino/` do zip para a raiz da unidade.
+2. **Adicione seus jogos:** as ISOs de PS2 em `DVD/` e os jogos em CD em `CD/`. Arquivos ZSO comprimidos também servem.
+3. **Inicie** `launcher.elf` pelo uLaunchELF ou FreeMcBoot. Na primeira vez, um assistente pergunta o idioma, as
+   unidades, o memory card, o vídeo e a rede, e pode fazer o FreeMcBoot iniciar o NULD. START abre o assistente de novo.
+4. **Jogue:** escolha um jogo e pressione ✕.
 
-Opcional:
-- **Capas**: conecte o cabo de rede; as capas que faltam são baixadas ao iniciar. Se você vir "Sem DNS", defina
-  `[red] dns = 1.1.1.1` no config.ini. Suas próprias capas: `python3 tools/covers.py IN_DIR OUT_DIR` (numpy, Pillow)
-  transforma arquivos PNG/JPG com o nome do serial (`SLUS-21376.png`) no par `.c16` que vai em `mass0:/covers/`.
-- **Voltar ao NULD a partir de um jogo**: com o FMCB configurado para abrir automaticamente o `BOOT/NULD.ELF` (o
-  assistente faz isso), "Reiniciar" no menu dentro do jogo traz você de volta.
-- **MemCard PRO 2 / SD2PSX**: eles mudam para o memory card do próprio jogo quando um jogo inicia. Para salvar lá em
-  vez de no memory card virtual da USB, defina o memory card do jogo como `fisica` (△, ou
-  `[memorycard] modo = fisica` para todos os jogos).
-- **Conquistas**: com o cabo de rede conectado, abra a aba CELULAR da configuração, escaneie o código e entre na sua
-  conta do RetroAchievements. A senha é usada uma vez e não é salva. Jogos de um servidor não têm.
-- **Servidor de jogos da casa**: numa máquina Linux, rode o `udpfs_server.py` do Neutrino e o
-  `server/nuld_catalog.py` do NULD (zip, `server/`) sobre `<root>/DVD`; defina `[juegos] origen = usb, udpfs` e
-  `servidor = <IP do servidor>`. Use cabo. Também serve arquivos ZSO (`maxcso --format=zso --block=2048`), que o
-  servidor descomprime (`--enable-compression`, `lz4` do Python). Qualquer outro servidor udpfs (Server2PS2, ...): deixe `servidor` vazio e
-  defina um `[red] ip` fixo; nesse caso, sem capas nem conquistas pela rede.
-- **De um MMCE em vez de uma USB** (SD2PSX, MemCard PRO 2): copie os mesmos arquivos para o SD do cartão e abra
-  `mmce0:/launcher.elf` (aponte a inicialização automática do FMCB direto para ele). Configuração, capas e Neutrino
-  ficam no cartão; os jogos de PS1 precisam do NULD numa USB; o MX4SIO não pode ser usado junto.
-- **Estado**: SELECT mostra cada origem de jogos (jogos encontrados, ou por que falhou) e a rede.
+| Botão | Na tela inicial |
+|---|---|
+| ✕ | jogar |
+| △ | opções do jogo e favorito |
+| ○ | suas conquistas |
+| □ | mudar a visão |
+| L1 / R1 | mudar o filtro |
+| START | configuração do NULD |
+| SELECT | de onde vêm os jogos, e a rede |
 
-O guia completo está no [site](https://danielnuld.github.io/nuld/#guide) e no vídeo de configuração.
+### RetroAchievements
 
-## Requisitos
+Com o cabo conectado, pressione START, vá à aba **CELULAR**, escaneie o código e entre na sua conta do
+RetroAchievements. Sua senha é usada uma vez e não é salva. Depois pressione ○ em um jogo para ver suas conquistas.
 
-- Um PS2 que rode homebrew (FreeMcBoot ou similar). Testado num slim SCPH-75001.
-- Uma USB (FAT32; exFAT para ISOs com mais de 4 GB).
-- Rede (opcional): Ethernet integrada nos modelos slim, o adaptador de rede nos fat. Com cabo.
+### Atualizar
+
+Com o cabo conectado, pressione START quando aparecer o aviso e depois reinicie o NULD para ele terminar. À mão, copie
+`launcher.elf` **e** toda a pasta `neutrino/` sobre os antigos, sempre da mesma versão. Sua configuração e seus saves
+são mantidos.
+
+## Onde seus jogos podem estar
+
+| Origem | Conquistas | Bom saber |
+|---|---|---|
+| USB | sim | o mais simples; é lento em qualquer PS2 |
+| MX4SIO | sim | um cartão SD no slot de memory card; não junto com MMCE |
+| HD interno | exFAT: sim · HD Loader: não | modelos fat |
+| iLink | sim | modelos com a porta |
+| MMCE (SD2PSX, MemCard PRO 2) | sim | não junto com MX4SIO |
+| UDPBD | não | precisa de um IP fixo; enquanto isso o NULD fica sem rede própria (capas, atualizações) |
+| Servidor em casa (UDPFS) | ainda não | lista na hora, com capas e saves; use cabo |
+| Jogos de PS1 | não | precisam do NULD em um USB |
+
+Como configurar cada uma: [Origens dos jogos](https://github.com/danielnuld/nuld/wiki/Game-Sources-pt) e
+[Servidor em casa](https://github.com/danielnuld/nuld/wiki/Home-Server-pt).
+
+## Problemas conhecidos
+
+- Os jogos de um servidor em casa ainda não têm conquistas.
+- Reiniciar pelo menu dentro do jogo falha em alguns jogos (visto em Tekken 5): o console desliga.
+- O NULD podia travar ao carregar as conquistas. A v1.6 evita isso, mas a causa ainda não é conhecida. Se acontecer com
+  você, [abra uma issue](https://github.com/danielnuld/nuld/issues) com seu `launcher.txt`, sem as linhas que tenham seu
+  usuário ou token.
+
+Mais ajuda: [Solução de problemas](https://github.com/danielnuld/nuld/wiki/Troubleshooting-pt).
+
+## Vindo do ORBIT
+
+O NULD se chamava ORBIT até a v1.1. Ao atualizar, tudo é mantido: a primeira inicialização move `orbit/` para `nuld/`, e
+continua usando `BOOT/ORBIT.ELF` e o cartão compartilhado `VMC/ORBIT.bin`.
 
 ## Compilação
 
-Toolchain: [ps2dev](https://github.com/ps2dev/ps2dev) v2.0 (com os ports do wolfSSL e da libjpeg) no Linux ou no WSL.
+Com [ps2dev](https://github.com/ps2dev/ps2dev) v2.0.0, no Linux ou WSL:
 
+```sh
+git clone --recurse-submodules https://github.com/danielnuld/nuld.git && cd nuld
+./build.sh                  # launcher.elf
+./build.sh RA=              # sem o addon de RetroAchievements
+./build.sh test             # testes, no PC
+tools/build_neutrino.sh     # o fork do Neutrino, no seu próprio contêiner (veja o script)
 ```
-./build.sh                       # launcher.elf
-./build.sh test                  # autotestes no host
-tools/build_neutrino.sh          # o fork do Neutrino, completo (dist/neutrino)
-./build.sh nuld_hash             # o auxiliar do servidor de jogos (estático)
-```
 
-Organização: `src/` o launcher (`launcher.c` é o `main`; um arquivo por parte: config, saves, covers, games, views,
-home, launch...), `src/data/` fontes, arte da interface e logo gerados por `tools/font.py`, `ui_art.py` e `logo.py`,
-`boot/` o inicializador do memory card e o loader que inicia o Neutrino, `assets/` os sons e as fontes de onde eles
-vêm, `tools/` scripts de versão e do servidor, `site/` o site, `docs/` guias e notas de versão (`docs/releases/`).
+| Repositório | O que é |
+|---|---|
+| este | o launcher (`src/`), seu iniciador de memory card (`boot/`), os scripts do servidor e de publicação (`tools/`) e o site (`site/`) |
+| [nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) | o fork do Neutrino que roda os jogos: menu dentro do jogo e conquistas |
+| [nuld-retroachievements](https://github.com/danielnuld/nuld-retroachievements) | o addon que faz login, baixa as conquistas e envia as que você ganha |
+| [nuld-jellyfin](https://github.com/danielnuld/nuld-jellyfin) | o player do Jellyfin |
 
-Mais na [wiki](https://github.com/danielnuld/nuld/wiki/Home-pt) (configuração, origens, servidor, arquitetura,
-versões). Para contribuir, veja o [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md); todos que participam seguem o
-[Código de Conduta](CODE_OF_CONDUCT.pt-BR.md).
+Para participar, leia [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md) e o [Código de Conduta](CODE_OF_CONDUCT.pt-BR.md).
 
 ## Créditos
 
-- [Neutrino](https://github.com/rickgaiser/neutrino), de Maximus32 (AFL-3.0), que carrega os jogos; o NULD inclui um
-  fork com o menu dentro do jogo e o agente de conquistas ([danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino), AFL-3.0).
-- [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0): a técnica de In Game Reset.
-- [xeRAbora](https://github.com/hacan359/xerabora) (cliente MIT): o protocolo do RetroAchievements e o cliente para
-  PC; [rcheevos](https://github.com/RetroAchievements/rcheevos) (MIT): o algoritmo de hash.
-- [ps2sdk](https://github.com/ps2dev/ps2sdk), wolfSSL, libjpeg; capas de
-  [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers); fontes Unbounded, Sora, Space Mono (SIL OFL).
+- [Neutrino](https://github.com/rickgaiser/neutrino), de Rick Gaiser (Maximus32) e seus colaboradores: roda os jogos.
+- [rcheevos](https://github.com/RetroAchievements/rcheevos) e [RetroAchievements](https://retroachievements.org);
+  [xeRAbora](https://github.com/hacan359/xerabora), cujo cliente de PC o NULD usava antes da v1.6.
+- [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader): a técnica de In Game Reset.
+- [ps2sdk](https://github.com/ps2dev/ps2sdk), wolfSSL e libjpeg.
+- Capas de [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers). Fontes: Archivo, Michroma e Fira Mono (SIL OFL).
+- Todas as pessoas que enviaram código, traduções e relatos.
 - Desenvolvido com o [Claude Code](https://claude.com/claude-code) (Anthropic) como assistente de programação, com os
   plugins OpenSpec, Ponytail e CodeGraph.
 
 ## Licença
 
-GPL-3.0 (o launcher liga estaticamente o wolfSSL, GPL-3.0+). O fork do Neutrino em [danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) é
-AFL-3.0, como o Neutrino.
+[GPL-3.0](LICENSE). O fork do Neutrino é AFL-3.0, como o Neutrino.
