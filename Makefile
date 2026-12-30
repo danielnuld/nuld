@@ -5,23 +5,33 @@
 # Objects and generated C go to build/; the ELF stays here (tools/make_release.py, make_update.py read it).
 # Jellyfin (jfplay.elf) lives in its own repo, danielnuld/nuld-jellyfin, installed as mass0:/APPS/Jellyfin
 APP ?= launcher
-B = build
+RA ?= $(wildcard addons/retroachievements/addon.mk) # RetroAchievements without a PC: an optional submodule; RA= builds without it
+RA := $(strip $(RA))
+DIAG ?= 1 # src/diag.h: needed on a console, see there; TINT=1 shows the steps as colours
+B = build$(if $(RA),/ra)$(if $(DIAG),/diag)$(if $(TINT),/tint)
 SFX = splash torres move edge confirm panel # assets/sfx/*.wav from tools/sfx.py -> SPU2 ADPCM (ps2sdk adpenc)
 EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini \
 	ps2dev9 ata_bd ps2hdd_bdm ps2fs mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman $(if $(filter launcher,$(APP)),netman smap) # the stub has the home's drivers too (homeroot.c, phase 19)
-LAUNCHER = launcher lstate config saves covers games disc sound ra selfupd wizard views home launch \
-	gfx splash torres themes logo_data iso ini settings zso lang net net_io fmcb update update_sig achievements achievements_io \
+LAUNCHER = launcher crash lstate config saves covers games disc sound ra selfupd wizard views home launch \
+	gfx splash torres themes logo_data iso ini settings zso lang net net_io fmcb update update_sig npak achievements achievements_io $(RA_OBJS) \
 	sources homemove homemove_io vmc cover cover_img icon combo web web_srv qrcodegen font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
-OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop homeroot $(IRX_FILES:=_irx)
+OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop homeroot $(IRX_FILES:=_irx) $(if $(filter launcher,$(APP)),pad)
 EE_OBJS = $(OBJS:%=$(B)/%.o)
-EE_LIBS = $(if $(filter launcher,$(APP)),-L$(PS2SDK)/ports/lib -lwolfssl -ljpeg -lpng -lz -lnetman -lps2ip -Xlinker --wrap=open -Xlinker --wrap=read) $(if $(filter boot,$(APP)),-ldebug) -laudsrv -lcdvd -lmc -lfont -lpacket -ldma -lgraph -ldraw -lpad -lfileXio -lpatches -lc
+EE_LIBS = $(if $(filter launcher,$(APP)),-L$(PS2SDK)/ports/lib -lwolfssl -ljpeg -lpng -lz -lnetman -lps2ip -Xlinker --wrap=getrandom -Xlinker --wrap=AddDmacHandler -Xlinker --wrap=isceSifSetDChain) $(if $(filter boot,$(APP)),-ldebug) -laudsrv -lcdvd -lmc -lfont -lpacket -ldma -lgraph -ldraw -lpad -lfileXio -lpatches -lc
 EE_INCS += -Isrc -Isrc/data -Ithird_party/qrcodegen -I$(PS2SDK)/ports/include # wolfssl, jpeglib (ps2sdk ports)
-EE_CFLAGS += -MMD -MP $(if $(BENCH),-DTORRES_BENCH) $(if $(THEME),-DTHEME_FORCE=$(THEME)) # THEME=n: that theme, whatever config.ini says (tests) # .d files: editing a header rebuilds its users (v1.0 shipped a stale gfx.o)
+EE_CFLAGS += -MMD -MP $(if $(RA),-DRA_ADDON) $(if $(BENCH),-DTORRES_BENCH) $(if $(DIAG),-DDIAG) $(if $(TINT),-DTINT) $(if $(THEME),-DTHEME_FORCE=$(THEME)) # THEME=n: that theme, whatever config.ini says (tests) # .d files: editing a header rebuilds its users (v1.0 shipped a stale gfx.o)
 vpath %.c src src/data boot third_party/qrcodegen $(B)
 
+# where the network and TLS libraries must be (src/pad.c, src/diag.h): an error on GitHub, a warning elsewhere
+LIBS_AT = AddSession=0018f4a8 NETMAN_Rx_ThreadStack=004bca90 _sif_cmd_data=0066f9c0
 all: $(EE_BIN)
+	$(if $(filter launcher,$(APP)),$(if $(RA),@$(EE_PREFIX)nm $(EE_BIN) | python3 tools/libs_at.py $(LIBS_AT)))
 	$(EE_STRIP) --strip-all $(EE_BIN)
+
+ifneq ($(RA),)
+include $(RA)
+endif
 
 $(B)/%.o: %.c | $(B)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
@@ -56,7 +66,7 @@ $(B)/%_irx.c: | $(B)
 	$(PS2SDK)/bin/bin2c $(PS2SDK)/iop/irx/$*.irx $@ $*_irx
 
 T = /tmp/nuld_test
-test:
+test: $(if $(RA),test-ra)
 	python3 tools/web_page.py check # the web config's page packed into src/data/web_page.h
 	python3 tools/po.py check # every text translated in po/*.po, src/data/lang_tab.h up to date
 	mkdir -p $(T)
@@ -64,12 +74,14 @@ test:
 	cd src && cc -std=gnu99 -Wall -DSELFTEST iso.c -o $(T)/iso && $(T)/iso
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST zso.c -o $(T)/zso && $(T)/zso
 	cd src && cc -std=gnu99 -Wall -DSELFTEST ini.c -o $(T)/ini && $(T)/ini
-	cd src && cc -std=gnu99 -Wall -I. -Idata -DSELFTEST settings.c lang.c ini.c -DSELFTEST_LIB -o $(T)/settings && $(T)/settings
+	cd src && cc -std=gnu99 -Wall -I. -Idata $(if $(RA),-DRA_ADDON) -DSELFTEST settings.c lang.c ini.c -DSELFTEST_LIB -o $(T)/settings && $(T)/settings
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST web.c -o $(T)/web && $(T)/web
 	cd src && cc -std=gnu99 -Wall -DSELFTEST net.c -o $(T)/net && $(T)/net
 	cd src && cc -std=gnu99 -Wall -Wno-deprecated-declarations -I.. -DSELFTEST achievements.c achievements_io.c iso.c -DSELFTEST_LIB -lcrypto -o $(T)/ra && RA_WL=$(RA_WL) RA_GAME=$(RA_GAME) $(T)/ra $(RA_CHECK) # RA_WL / RA_GAME: a real watch list / client /game answer
 	cd src && cc -std=gnu99 -Wall -DSELFTEST vmc.c -o $(T)/vmc && $(T)/vmc $(VMC_CHECK)
 	cd src && cc -std=gnu99 -Wall -DSELFTEST update.c -o $(T)/update && $(T)/update
+	rm -rf $(T)/npak.d && mkdir -p $(T)/npak.d && python3 tools/npak.py boot $(T)/npak.pak && mv $(T)/npak.pak $(T)/npak.d/neutrino.pak
+	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST npak.c -o $(T)/npak && $(T)/npak $(T)/npak.d $$(find ../boot -type f | wc -l) && diff -r --exclude=neutrino.pak ../boot $(T)/npak.d
 	cd src && cc -std=gnu99 -Wall -DSELFTEST fmcb.c -o $(T)/fmcb && $(T)/fmcb
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST homeroot.c -o $(T)/homeroot && $(T)/homeroot
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST homemove.c -o $(T)/homemove && $(T)/homemove
@@ -81,7 +93,7 @@ nuld_hash: tools/nuld_hash.c src/achievements.c src/achievements_io.c src/iso.c 
 	cc -std=gnu99 -O2 -Wall -Wno-deprecated-declarations -Isrc -I. -DSELFTEST -DSELFTEST_LIB -DNULD_HASH -static $^ -lcrypto -lpthread -o $@
 
 clean:
-	rm -rf $(B) *.elf nuld_hash third_party/mx4sio_bd/obj third_party/mx4sio_bd/*.irx third_party/mx4sio_bd/*.elf
+	rm -rf build *.elf nuld_hash third_party/mx4sio_bd/obj third_party/mx4sio_bd/*.irx third_party/mx4sio_bd/*.elf
 	$(MAKE) -C boot/loader clean
 
 ifneq ($(PS2SDK),) # test and nuld_hash build on the host alone

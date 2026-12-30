@@ -197,6 +197,7 @@ static void w_value(int r, char *a, int n, int *on) // the row's value in words;
 		const setting *s = &settings[k];
 		const char *v = w_get(s);
 		if (is(s, "ui", "tema")) { snprintf(a, n, "%s", themes[theme_id].name); return; }
+		if (is(s, "logros", "token")) { ra_status(a, n), *on = 0; return; }
 		if (is(s, "jellyfin", "clave")) v = *v ? "****" : "";
 		for (int i = 0; i < (int)(sizeof(w_names) / sizeof(w_names[0])); i++)
 			if (!strcasecmp(v, w_names[i][0])) { snprintf(a, n, "%s", _(w_names[i][1])); goto done; }
@@ -348,10 +349,12 @@ int wiz_web(void) { return wiz >= 0 && w_tab == W_WEB && w_job != 2 && w_done !=
 
 int wiz_web_set(const setting *s, const char *v) // render thread (web_poll): into cfg and the panel's copy at once
 {
+	if (is(s, "logros", "token")) return ra_login_ask(v); // a password: for one login, not for config.ini
 	if (!set_valid(s, v) || (is(s, "ui", "tema") && strcasecmp(themes[theme_of(v)].key, v)) || // a theme NULD has
 	    (!strcmp(s->sec, "igr") && *v && !combo_mask(v)))
 		return 0;
 	if (is(s, "jellyfin", "clave") && !*v) return 1; // the page never has the password: empty = keep it
+	if (is(s, "logros", "usuario") && strcasecmp(v, set_get(&cfg, "logros", "usuario"))) ra_logout();
 	w_boot |= boot_key(s, v); // before cfg changes: it compares with what NULD booted with
 	ini_set(&w_cfg, s->sec, s->key, v), ini_set(&cfg, s->sec, s->key, v); // a later circle or START keeps it
 	if (is(s, "ui", "tema")) theme_set(theme_of(v));

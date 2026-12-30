@@ -56,10 +56,15 @@ const setting settings[] = {
 	{"actualizaciones", "omitir", "", NULL, SET_UPDATES, {NULL}, N_("Skipped version"),
 	 N_("Version you won't be reminded about (set by \"Don't remind me of this version\"); empty = remind me of every version")},
 	{"logros", "activos", "si", "si|no", SET_ACH, {NULL}, "RetroAchievements",
-	 N_("si = ask the xeRAbora client on your network whether a game has RetroAchievements (needs the\n"
-	   "network cable). no = no achievements")},
-	{"logros", "servidor", "", NULL, SET_ACH, {NULL}, N_("Achievements client"),
-	 N_("xeRAbora client IP; empty = search the network")},
+	 N_("si = show and earn each game's RetroAchievements: sign in from the PHONE tab. What you earn is saved while\n"
+	   "you play and sent the next time NULD starts with the network cable in. no = no achievements")},
+#ifdef RA_ADDON
+	{"logros", "usuario", "", NULL, SET_ACH, {NULL}, N_("RetroAchievements user"),
+	 N_("Your user, and the token RetroAchievements gives NULD when you sign in. Type the\n"
+	   "password in the PHONE tab: it's used once and not saved. Don't share this file with the token in it")},
+	{"logros", "token", "", NULL, SET_ACH, {NULL}, N_("RetroAchievements login"),
+	 NULL},
+#endif
 	{"jellyfin", "servidor", "", NULL, SET_JELLYFIN, {NULL}, N_("Server"),
 	 N_("Your Jellyfin server for movies (http://IP:8096), with its usuario (user name) and clave (password).\n"
 	   "Leave empty to disable Jellyfin")},

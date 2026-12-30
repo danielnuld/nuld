@@ -62,14 +62,14 @@ const el=(tag,a={},...k)=>{const e=document.createElement(tag);for(const n in a)
 let tt;function toast(m,err){const e=$("#toast");e.textContent=m;e.className="show"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className=err?"err":"",2200)}
 async function post(path){try{const r=await fetch(BASE+path,{method:"POST"});const j=await r.json();if(!j.ok)throw 0;return j}catch(e){toast(t.err,1);render();throw e}}
 async function set(s,v){const j=await post("api/set?sec="+encodeURIComponent(s.sec)+"&key="+encodeURIComponent(s.key)+"&val="+encodeURIComponent(v));
- if(s.key!="clave")s.v=v;else s.pw=v?1:s.pw;toast(j.boot?t.saved+" — "+t.boot:t.saved);
+ if(s.key=="token"&&v)for(const w of[3e3,8e3,15e3])setTimeout(load,w);if(s.key!="clave"&&s.key!="token")s.v=v;else if(s.key=="clave")s.pw=v?1:s.pw;toast(j.boot?t.saved+" — "+t.boot:t.saved);
  if(s.sec=="ui")load();else render()}
 async function game(g,k,v){await post("api/game?i="+g.i+"&k="+k+"&v="+encodeURIComponent(v));toast(t.saved);load()}
 const val=(sec,key)=>(st.s.find(s=>s.sec==sec&&s.key==key)||{}).v||"";
 function shown(s){
  if(s.sec=="red"&&s.key!="ip"&&s.key!="dns")return val("red","ip").toLowerCase()!="dhcp";
  if(s.sec=="jellyfin"&&s.key!="servidor")return !!val("jellyfin","servidor");
- if(s.sec=="logros"&&s.key=="servidor")return val("logros","activos")=="si";
+ if(s.sec=="logros"&&s.key!="activos")return val("logros","activos")=="si";
  return true}
 function name(v){return v=="si"?t.yes:v=="no"?t.no:v}
 function ctl(s){
@@ -85,8 +85,8 @@ function ctl(s){
   box.append(el("input",{type:"range",min:lo,max:hi,step:5,value:s.v,oninput:e=>out.textContent=e.target.value,onchange:e=>set(s,e.target.value)}))}
  else if(s.sec=="igr"){const on=new Set(s.v.split("+").filter(x=>x)),ch=el("div",{cls:"chips"});
   for(const b of BTN)ch.append(el("button",{cls:"chip"+(on.has(b)?" on":""),onclick:()=>{on.has(b)?on.delete(b):on.add(b);set(s,BTN.filter(x=>on.has(x)).join("+"))}},b));box.append(ch)}
- else{const pw=s.key=="clave",i=el("input",{type:pw?"password":"text",autocomplete:"off",autocapitalize:"off",spellcheck:"false",placeholder:pw&&s.pw>0?"••••":"",onchange:e=>{set(s,e.target.value);if(pw)e.target.value=""}});
-  if(!pw)i.value=s.v;box.append(i);if(pw&&s.pw>0)box.append(el("div",{cls:"help"},t.pwset))}
+ else{const pw=s.key=="clave"||s.key=="token",i=el("input",{type:pw?"password":"text",autocomplete:"off",autocapitalize:"off",spellcheck:"false",placeholder:pw&&s.pw>0?"••••":"",onchange:e=>{set(s,e.target.value);if(pw)e.target.value=""}});
+  if(!pw)i.value=s.v;box.append(i);if(pw&&s.pw>0)box.append(el("div",{cls:"help"},t.pwset));if(s.note)box.append(el("div",{cls:"note"},s.note))}
  if(s.help)box.append(el("div",{cls:"help"},s.help.replace(/\n/g," ")));
  return box}
 function settings(m){for(let k=0;k<t.tabs.length;k++){const rows=st.s.filter(s=>s.tab==k&&shown(s));if(!rows.length)continue;m.append(el("h2",{},t.tabs[k]));for(const s of rows)m.append(ctl(s))}}

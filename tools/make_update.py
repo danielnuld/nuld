@@ -11,15 +11,12 @@ CI (.github/workflows/release.yml): NULD_UPDATE_KEY holds the private key (PEM, 
 here instead of on the server; NULD_UNSIGNED=1 skips the signature (a dry run, never published).
 """
 import hashlib, os, re, shutil, subprocess, sys, tempfile
+from npak import pack
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = [  # asset, path on the USB, built file
     ("launcher.elf", "launcher.elf", "launcher.elf"),
-    ("neutrino.elf", "neutrino/neutrino.elf", "dist/neutrino/neutrino.elf"),
-    ("ee_core.elf", "neutrino/modules/ee_core.elf", "dist/neutrino/modules/ee_core.elf"),
-    ("raagent.irx", "neutrino/modules/raagent.irx", "dist/neutrino/modules/raagent.irx"),
-    ("udpfs_fhi.irx", "neutrino/modules/udpfs_fhi.irx", "dist/neutrino/modules/udpfs_fhi.irx"),  # reconnects
-    ("cdvdman_emu.irx", "neutrino/modules/cdvdman_emu.irx", "dist/neutrino/modules/cdvdman_emu.irx"),  # ZSO
+    ("neutrino.pak", "neutrino/neutrino.pak", "dist/neutrino.pak"),  # the whole folder (npak.py): v1.5.2 takes 8 files at most
 ]
 KEY_HOST, KEY = "nuld", "~/.orbit/update-key.pem"
 NOTE_MAX, NOTES = 127, 4  # update.h: note[...][128], UPD_NOTES
@@ -72,6 +69,7 @@ def main():
     if built != ver and not only:
         sys.exit(f"launcher.h NULD_VERSION is {built}, not {ver}: bump it and rebuild")
     os.makedirs(out, exist_ok=True)
+    open(os.path.join(ROOT, "dist", "neutrino.pak"), "wb").write(pack(os.path.join(ROOT, "dist", "neutrino")))
     lines = [f"version = {ver}"] + notice(ver)
     for asset, dest, path in FILES:
         if only and asset not in only:

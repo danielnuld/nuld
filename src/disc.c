@@ -1,5 +1,7 @@
 #include "disc.h"
 #include "covers.h"
+#include "net.h"
+#include "ra.h"
 
 // ---- disc drive (phase 11): polled once a second off the render thread; a change is staged here and copied into
 // cv[0] by the render thread between frames, so cv[0] has one writer after boot ----
@@ -35,8 +37,12 @@ void disc_thread(void *arg)
 {
 	(void)arg;
 	int last = -1, said = -1; // said: the language the title was written in (the setup panel changes it)
+	diag(DG_DISC);
 	sceCdInit(SCECdINoD);
+	int us, got = clock_init(&us);
+	ra_log("clock: %d of 16 reads in %d us, %s", got, us, utc_now() ? "set" : "not set");
 	for (;; sleep(1)) {
+		net_noise();
 		int st = disc_state(sceCdGetDiskType());
 		if ((st == last && lang == said) || disc_new) continue;
 		said = lang;

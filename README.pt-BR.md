@@ -43,10 +43,8 @@ compartilhado.
   480i, os jogos também passam a usar o modo nativo por padrão.
 - **Menu dentro do jogo**: segure L1+L2+R1+R2+START+SELECT em qualquer jogo para pausá-lo e reiniciar ou desligar;
   além de combinações diretas para reiniciar e desligar (In Game Reset).
-- **RetroAchievements no console**: o launcher identifica cada jogo (hash compatível com o rcheevos), mostra quantas
-  conquistas ele tem (○ abre a lista completa com o seu progresso), e enquanto você joga um agente dentro do jogo
-  transmite a memória dele ao cliente [xeRAbora](https://github.com/hacan359/xerabora) na sua rede de casa, que
-  desbloqueia as conquistas no seu perfil.
+- **RetroAchievements no console**: sem PC. ○ lista as conquistas do jogo com o seu progresso; ao ganhar uma aparece um
+  aviso, ela é salva enquanto você joga e chega ao seu perfil na próxima vez que o NULD iniciar com rede (softcore).
 - **Discos, PS1 e aplicativos**: inicia o disco que está no leitor, jogos de PS1 pelo POPStarter e homebrew de
   `APPS/`.
 - **Inglês, espanhol ou português (Brasil)** (`config.ini [ui] idioma`), incluindo o menu dentro do jogo e os comentários do arquivo de
@@ -76,9 +74,8 @@ Opcional:
 - **MemCard PRO 2 / SD2PSX**: eles mudam para o memory card do próprio jogo quando um jogo inicia. Para salvar lá em
   vez de no memory card virtual da USB, defina o memory card do jogo como `fisica` (△, ou
   `[memorycard] modo = fisica` para todos os jogos).
-- **Conquistas**: rode o cliente xeRAbora (conectado à sua conta do RetroAchievements) num PC ou servidor da mesma
-  rede. Use a [v0.1.0-alpha.9](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.9), a versão com que o
-  NULD é testado: o xeRAbora está em desenvolvimento ativo e versões mais novas podem mudar o protocolo.
+- **Conquistas**: com o cabo de rede conectado, abra a aba CELULAR da configuração, escaneie o código e entre na sua
+  conta do RetroAchievements. A senha é usada uma vez e não é salva. Jogos de um servidor não têm.
 - **Servidor de jogos da casa**: numa máquina Linux, rode o `udpfs_server.py` do Neutrino e o
   `server/nuld_catalog.py` do NULD (zip, `server/`) sobre `<root>/DVD`; defina `[juegos] origen = usb, udpfs` e
   `servidor = <IP do servidor>`. Use cabo. Também serve arquivos ZSO (`maxcso --format=zso --block=2048`), que o
@@ -104,7 +101,7 @@ Toolchain: [ps2dev](https://github.com/ps2dev/ps2dev) v2.0 (com os ports do wolf
 ```
 ./build.sh                       # launcher.elf
 ./build.sh test                  # autotestes no host
-tools/build_neutrino.sh          # o fork do Neutrino: neutrino.elf, ee_core.elf, raagent.irx (dist/neutrino)
+tools/build_neutrino.sh          # o fork do Neutrino, completo (dist/neutrino)
 ./build.sh nuld_hash             # o auxiliar do servidor de jogos (estático)
 ```
 
@@ -120,7 +117,7 @@ versões). Para contribuir, veja o [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md
 ## Créditos
 
 - [Neutrino](https://github.com/rickgaiser/neutrino), de Maximus32 (AFL-3.0), que carrega os jogos; o NULD inclui um
-  fork com o menu dentro do jogo e o agente de conquistas (`third_party/neutrino-igr`, AFL-3.0).
+  fork com o menu dentro do jogo e o agente de conquistas ([danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino), AFL-3.0).
 - [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0): a técnica de In Game Reset.
 - [xeRAbora](https://github.com/hacan359/xerabora) (cliente MIT): o protocolo do RetroAchievements e o cliente para
   PC; [rcheevos](https://github.com/RetroAchievements/rcheevos) (MIT): o algoritmo de hash.
@@ -131,5 +128,5 @@ versões). Para contribuir, veja o [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md
 
 ## Licença
 
-GPL-3.0 (o launcher liga estaticamente o wolfSSL, GPL-3.0+). O fork do Neutrino em `third_party/neutrino-igr` é
+GPL-3.0 (o launcher liga estaticamente o wolfSSL, GPL-3.0+). O fork do Neutrino em [danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) é
 AFL-3.0, como o Neutrino.

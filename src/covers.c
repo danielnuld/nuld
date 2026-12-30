@@ -106,6 +106,7 @@ void cover_thread(void *arg) // woken by draw_cover
 			int b = cover_req[i];
 			if (!b) continue;
 			if (cover_seen[i] < frame_n - 2) { cover_req[i] = 0; continue; } // scrolled past: asked again if drawn
+			diag(DG_COVER);
 			void *im[3] = {NULL, NULL, NULL};
 			char path[160];
 			const char *id = *cv[i].serial ? cv[i].serial : cv[i].title; // apps: covers/<title>.c16 (no serial)

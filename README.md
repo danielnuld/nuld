@@ -38,10 +38,8 @@ Called ORBIT until v1.1. Upgrading keeps everything: the first boot moves `orbit
   games default to their native mode too.
 - **In-game menu**: hold L1+L2+R1+R2+START+SELECT in any game to pause it and restart or power off; plus direct
   restart and power-off combos (In Game Reset).
-- **RetroAchievements on the console**: the launcher identifies each game (rcheevos-compatible hash), shows how many
-  achievements it has (○ opens the full list with your progress), and while you play an agent inside the game streams
-  its memory to the [xeRAbora](https://github.com/hacan359/xerabora) client on your home network, which unlocks the
-  achievements on your profile.
+- **RetroAchievements on the console**: no PC needed. ○ lists a game's achievements with your progress; what you earn
+  shows a notice, is saved while you play, and reaches your profile the next time NULD starts online (softcore).
 - **Discs, PS1 and apps**: boots the disc in the drive, PS1 games through POPStarter, and homebrew from `APPS/`.
 - **English, Spanish or Portuguese (Brazil)** (`config.ini [ui] idioma`), including the in-game menu and the config file's comments.
 - Companion app: [NULD Jellyfin](https://github.com/danielnuld/nuld-jellyfin), your Jellyfin library on the PS2.
@@ -65,9 +63,8 @@ Optional:
   the in-game menu brings you back.
 - **MemCard PRO 2 / SD2PSX**: they switch to the game's own card when a game starts. To save there instead of the
   USB's virtual card, set the game's memory card to `fisica` (△, or `[memorycard] modo = fisica` for every game).
-- **Achievements**: run the xeRAbora client (signed in to your RetroAchievements account) on a PC or server on the
-  same network. Use [v0.1.0-alpha.9](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.9), the version
-  NULD is tested with: xeRAbora is in active development and newer releases may change the protocol.
+- **Achievements**: with the network cable in, open the setup panel's PHONE tab, scan the code and sign in to your
+  RetroAchievements account. The password is used once and not saved. Games on a home server have none.
 - **Home game server**: on a Linux box, run Neutrino's `udpfs_server.py` and NULD's `server/nuld_catalog.py`
   (zip, `server/`) over `<root>/DVD`; set `[juegos] origen = usb, udpfs` and `servidor = <server IP>`. Use a cable.
   ZSO files (`maxcso --format=zso --block=2048`) are served too, decompressed on the server
@@ -94,7 +91,7 @@ Toolchain: [ps2dev](https://github.com/ps2dev/ps2dev) v2.0 (with the wolfSSL and
 ```
 ./build.sh                       # launcher.elf
 ./build.sh test                  # host selftests
-tools/build_neutrino.sh          # the Neutrino fork: neutrino.elf, ee_core.elf, raagent.irx (dist/neutrino)
+tools/build_neutrino.sh          # the Neutrino fork, whole (dist/neutrino)
 ./build.sh nuld_hash             # the game server's helper (static)
 ```
 
@@ -110,7 +107,7 @@ releases). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); everyone takin
 ## Credits
 
 - [Neutrino](https://github.com/rickgaiser/neutrino) by Maximus32 (AFL-3.0), which loads the games; NULD ships a
-  fork with the in-game menu and the achievements agent (`third_party/neutrino-igr`, AFL-3.0).
+  fork with the in-game menu and the achievements agent ([danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino), AFL-3.0).
 - [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0): the In Game Reset technique.
 - [xeRAbora](https://github.com/hacan359/xerabora) (MIT client): the RetroAchievements protocol and PC client;
   [rcheevos](https://github.com/RetroAchievements/rcheevos) (MIT): the hash algorithm.
@@ -121,5 +118,5 @@ releases). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); everyone takin
 
 ## License
 
-GPL-3.0 (the launcher statically links wolfSSL, GPL-3.0+). The Neutrino fork in `third_party/neutrino-igr` is
+GPL-3.0 (the launcher statically links wolfSSL, GPL-3.0+). The Neutrino fork in [danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) is
 AFL-3.0, as Neutrino.

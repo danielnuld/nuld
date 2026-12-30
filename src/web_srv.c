@@ -19,6 +19,7 @@
 #include "wizard.h"
 #include "config.h"
 #include "saves.h"
+#include "ra.h"
 #include "web_page.h"
 
 extern void *_gp;
@@ -68,6 +69,7 @@ static void serve(int s) // server thread
 	web_hits++;
 	if (!strcmp(rest, "/")) { answer(s, 200, "text/html; charset=utf-8", "Content-Encoding: gzip\r\n", (const char *)web_page, sizeof(web_page)); return; }
 	snprintf(rq_rest, sizeof(rq_rest), "%s", rest), snprintf(rq_q, sizeof(rq_q), "%s", q);
+	memset(buf, 0, sizeof(buf)), memset(path, 0, sizeof(path));
 	BARRIER();
 	pending = 1;
 	for (int ms = 0; pending && run && ms < 3000; ms += 5) usleep(5000);
@@ -98,6 +100,7 @@ static void server(void *arg) // its own thread, while run
 			if (select(ls + 1, &fs, NULL, NULL, &tv) <= 0) continue;
 			int c = accept(ls, NULL, NULL);
 			if (c < 0) continue;
+			net_noise();
 			serve(c);
 			// the browser closes first (it has the whole body by Content-Length): the side that closes first keeps the
 			// connection 2 minutes in TIME_WAIT, and lwIP's few TCP slots are the console's, for achievements and Neutrino
@@ -109,7 +112,7 @@ static void server(void *arg) // its own thread, while run
 	if (ls >= 0) close(ls);
 	BARRIER();
 	alive = 0;
-	ExitDeleteThread();
+	ExitThread(); // web_poll starts it again
 }
 
 static int open_i; // render thread: the game whose options the page shows (?open=)
@@ -126,13 +129,16 @@ static void state(jbuf *j) // render thread
 	jb_raw(j, "],\"s\":[");
 	for (int i = 0; i < settings_n; i++) {
 		const setting *s = &settings[i];
-		int pw = !strcmp(s->key, "clave");
+		int tok = !strcmp(s->key, "token"), pw = tok || !strcmp(s->key, "clave");
+		char note[96] = "";
+		if (tok) ra_status(note, sizeof(note));
 		const char *h = s->help;
 		for (int k = i; !h && k > 0;) h = settings[--k].help; // the key's help, or the one before that covers it
 		jb_raw(j, i ? ",{\"sec\":" : "{\"sec\":"), jb_str(j, s->sec), jb_raw(j, ",\"key\":"), jb_str(j, s->key);
 		jb_raw(j, ",\"label\":"), jb_str(j, _(s->label)), jb_raw(j, ",\"help\":"), jb_str(j, h ? _(h) : "");
 		jb_raw(j, ",\"vals\":"), jb_str(j, s->vals ? s->vals : ""), jb_fmt(j, ",\"tab\":%d,\"v\":", s->section);
-		jb_str(j, pw ? "" : set_get(&w_cfg, s->sec, s->key)); // the password never leaves the console
+		jb_str(j, pw ? "" : set_get(&w_cfg, s->sec, s->key)); // the password never leaves the console, nor the token
+		if (tok) jb_raw(j, ",\"note\":"), jb_str(j, note);
 		jb_fmt(j, ",\"pw\":%d}", pw ? *set_get(&w_cfg, s->sec, s->key) != 0 : -1);
 	}
 	jb_raw(j, "],\"vid\":[");
@@ -173,7 +179,7 @@ static void state(jbuf *j) // render thread
 
 static void handle(void) // render thread: rq_* -> out, out_st
 {
-	char sec[INI_SEC], key[INI_KEY], v[INI_VAL + 1], k[8];
+	char sec[INI_SEC], key[INI_KEY], v[130], k[8]; // v: a password may be longer than a setting (set_valid)
 	out.n = 0, out.full = 0, out.b[0] = 0, out_st = 200;
 	if (!strcmp(rq_rest, "/api/state")) open_i = web_param(rq_q, "open", v, sizeof(v)) ? atoi(v) : 0, state(&out);
 	else if (!strcmp(rq_rest, "/api/set") && web_param(rq_q, "sec", sec, sizeof(sec)) && web_param(rq_q, "key", key, sizeof(key)) &&
@@ -191,6 +197,7 @@ static void handle(void) // render thread: rq_* -> out, out_st
 		if (game_set(atoi(v), k, val)) games_dirty = 1, dirty_f = 0, jb_raw(&out, "{\"ok\":1}");
 		else out_st = 400, jb_raw(&out, "{\"ok\":0}");
 	} else out_st = 404, jb_raw(&out, "{\"ok\":0}");
+	memset(v, 0, sizeof(v)), memset(rq_q, 0, sizeof(rq_q)); // it may have been a password
 	if (out.full) out_st = 500, out.n = 0, jb_raw(&out, "{\"ok\":0}");
 }
 
@@ -224,10 +231,7 @@ void web_poll(int want) // render thread
 	snprintf(url, sizeof(url), "http://%s/%s", net_ip(), tok);
 	ee_thread_t t = { .func = server, .stack = stack, .stack_size = sizeof(stack), .gp_reg = &_gp, .initial_priority = 0x40 };
 	static int tid = -1;
-	ee_thread_status_t ts;
-	if (tid >= 0 && ReferThreadStatus(tid, &ts) >= 0) return; // the last one set alive = 0 but is not gone: its stack
-	tid = CreateThread(&t);
-	if (tid < 0) return;
+	if (tid < 0 && (tid = CreateThread(&t)) < 0) return;
 	alive = run = 1, web_hits = 0;
-	StartThread(tid, NULL);
+	if (StartThread(tid, NULL) < 0) alive = run = 0; // the last session set alive = 0 but has not ended yet: next frame
 }

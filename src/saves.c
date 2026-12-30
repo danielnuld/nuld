@@ -310,6 +310,7 @@ void icon_thread(void *arg) // the only libmc user after the boot scan; woken by
 		WaitSema(icon_sema);
 		if (stub_install) stub_install = 0, install_stub(); // phase 12, first job after boot
 		wiz_job();
+		if (ra_sema < 0) ra_login_job();
 		if (state_dirty && usb) { // the chosen view, for the next boot (phase 10)
 			state_dirty = 0;
 			FILE *f = fopen(STATE_INI, "w");

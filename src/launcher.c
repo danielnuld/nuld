@@ -1,4 +1,5 @@
 // NULD launcher (ORBIT until v1.1): loading screen + home screen in the NULD look (the canvas "NULD — identidad",
+#include "npak.h"
 #include "settings.h"
 // https://claude.ai/artifact/Nme3Y6XiWdQGTsMA2YbnbS; splash.c is link.elf's). Specs: openspec launcher-ui, cover-art.
 // A loader thread brings up the IOP/USB, reads the memory cards and the games; a cover thread loads the covers on screen
@@ -51,6 +52,7 @@ extern void *_gp;
 static void loader(void *arg) // lower priority than the render thread: runs while gfx_flip sleeps
 {
 	(void)arg;
+	diag(DG_LOADER);
 	int ok = iop_load();
 	sound = ok ? sound_init() : -1;
 	int htype = SRC_USB; // usb: the home is mounted (phase 19: whatever device it is)
@@ -72,6 +74,8 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	stage = 2;
 	clock_t c0 = clock();
 	if (usb) {
+		int np = npak_unpack(NDIR); // a self-update's Neutrino, before anything reads that folder
+		if (np) ra_log("neutrino.pak: %d", np);
 		FILE *f = fopen(NEUTRINO, "rb");
 		neutrino = f != NULL;
 		if (f) { // the NULD fork's usage text names -igrexit; the official build would reject the option
@@ -83,7 +87,7 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 				for (long i = 0; i + 8 <= n; i++) {
 					neutrino_igr |= !memcmp(b + i, "-igrexit", 8);
 					neutrino_menu |= !memcmp(b + i, "-igrmenu", 8); // phase 13 fork
-					neutrino_ra |= !memcmp(b + i, "-ra=<file>", 10); // phase 16b fork (its usage text)
+					neutrino_rac |= !memcmp(b + i, "-racp=", 6);     // route C fork (its usage text)
 					neutrino_lang |= !memcmp(b + i, "-igrlang=", 9); // phase 18 fork
 				}
 			free(b);
@@ -112,6 +116,12 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	int ctid = cover_lock >= 0 && cover_sema >= 0 ? CreateThread(&ct) : -1;
 	if (ctid >= 0) StartThread(ctid, NULL);
 	else cover_sema = -1; // no thread: generic covers
+	// the menu first: a boot must reach it whatever the drive, the network or an achievements server do. Everything
+	// below only fills it in, and used to start on top of the splash's last frames, its log line and the first covers
+	while (frame_n < 60) usleep(100000);
+	diag(DG_WORKER);
+	ra_log("worker: menu up");
+	net_log = ra_log;
 	ee_thread_t dt = { .func = disc_thread, .stack = disc_stack, .stack_size = sizeof(disc_stack), .gp_reg = &_gp,
 	                   .initial_priority = 0x40 };
 	if ((disc_tid = CreateThread(&dt)) >= 0) StartThread(disc_tid, NULL);
@@ -119,9 +129,19 @@ static void loader(void *arg) // lower priority than the render thread: runs whi
 	int upd_left = usb; // the update check's HTTPS takes seconds: an achievements query waiting goes first
 	if (upd_left && ra_sema < 0) upd_left = 0, update_check();
 	if (ra_sema >= 0) ra_log("ra: worker up, covers state %d", dl_state);
+	if (ra_sema >= 0 && ra_native) { // the last game's unlocks first, before another can be launched over them
+		ra_busy = 1;
+		if (!ra_launching) ra_log("worker: unlocks"), ra_collect_all();
+		ra_busy = 0, ra_sync_want = 1;
+	}
 	while (ra_sema >= 0) { // achievements: woken by the render thread on a selection (phase 16)
-		if (!upd_left) WaitSema(ra_sema);
-		else if (PollSema(ra_sema) < 0) { upd_left = 0, update_check(); continue; } // nothing asked: check now
+		if (ra_launching) { WaitSema(ra_sema); continue; } // the launch has the network now: two lookups at once fail (lwIP's netdb)
+		ra_login_job();
+		if (ra_sync_want && !ra_launching) { // like the update check: a selection waiting goes first
+			if (PollSema(ra_sema) < 0) { ra_sync_want = 0, ra_sync(); continue; }
+		}
+		else if (!upd_left) diag(DG_IDLE), WaitSema(ra_sema);
+		else if (PollSema(ra_sema) < 0) { upd_left = 0, ra_busy = 1, update_check(), ra_busy = 0; continue; } // nothing asked: check now
 		int v = vmc_net_want, port; // a server game's card and save icon (phase 20)
 		if (v >= 0 && !ra_launching) {
 			vmc_net_want = -1, ra_busy = 1, vmc_load(v), vmc_state[v] = 2;
@@ -151,7 +171,8 @@ static void splash(int t, float fade)
 	char st[64];
 	float goal = stage < 2 ? 0.05f * stage : stage == 3 ? 1 : 0.1f + 0.9f * (total_n ? (float)done_n / total_n : 0);
 	shown += (goal - shown) * 0.08f;
-	if (stage == 0) snprintf(st, sizeof(st), home_wait ? _("nuld/ not found on USB, MX4SIO, iLink or HDD, retrying") : _("Starting USB"));
+	if (npak_left) snprintf(st, sizeof(st), _("Updating Neutrino, don't turn off: %d"), npak_left);
+	else if (stage == 0) snprintf(st, sizeof(st), home_wait ? _("nuld/ not found on USB, MX4SIO, iLink or HDD, retrying") : _("Starting USB"));
 	else if (stage == 1) snprintf(st, sizeof(st), _("Reading memory cards"));
 	else snprintf(st, sizeof(st), _("Loading games  %02d / %02d"), done_n, total_n);
 	gfx_begin();
@@ -183,6 +204,9 @@ int main(int argc, char *argv[])
 	if (!gfx_init()) printf("gfx_init: VRAM pool too small\n");
 	splash_ver = NULD_VERSION + 1; // "1.2"
 	thm = themes[TH_TORRES].pal;
+#ifdef DIAG
+	crash_init();
+#endif
 	ChangeThreadPriority(GetThreadId(), 0x20); // render thread above the loader
 	ee_thread_t th = { .func = loader, .stack = loader_stack, .stack_size = sizeof(loader_stack), .gp_reg = &_gp,
 	                   .initial_priority = 0x40 };
@@ -212,6 +236,7 @@ int main(int argc, char *argv[])
 	}
 	int splash_ms = (int)((clock() - c0) * 1000 / CLOCKS_PER_SEC);
 	printf("splash: %d frames, %u us/frame by COP0\n", t, t ? (unsigned)(frame_us / t) : 0);
+	diag_r(DG_R_LOG);
 	FILE *fp = usb ? fopen(LOG_TXT, "a") : NULL; // frames vs wall time: did the animation run at 60 Hz?
 	if (fp) {
 		fprintf(fp, "nuld splash: %d frames (%d black) in %d ms by clock(), %u ms by COP0 = %u us/frame (16667 expected)\n",
@@ -219,6 +244,7 @@ int main(int argc, char *argv[])
 		fclose(fp);
 	}
 
+	diag_r(DG_R_CPU);
 	static u32 build[WINDOW];
 	u32 med = 0, max = 0, missed = 0, win_missed = 0, windows = 0, last_vsync = 0;
 	int sel = 0, n = 0, idle = 0, overlay = 0, toast = 0, opt = -1, opt_mc = 0, switching = 0, booted = 0;
@@ -235,6 +261,7 @@ int main(int argc, char *argv[])
 		unsigned b = pad_buttons(), pressed = b & ~prev, dir = b & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN), rep = 0;
 		// a held direction repeats (#26): after 20 frames every 4th, after 80 every 2nd. rep: this frame's repeat,
 		// which moves but plays no edge sound
+		if (b != prev) net_noise();
 		hold = dir && dir == (prev & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN)) ? hold + 1 : 0;
 		if (hold > 20 && hold % (hold > 80 ? 2 : 4) == 0) rep = dir, pressed |= dir;
 		prev = b;
@@ -253,6 +280,7 @@ int main(int argc, char *argv[])
 			if (gicon_state[0] == 2) gicon_state[0] = 0, gicon[0] = NULL; // ponytail: the old icon leaks (rare, small)
 			disc_new = 0;
 		}
+		ra_login_poll();
 		web_poll(wiz_web()); // the web config (v1.5-1): its requests, saves, and the server on / off with the PHONE tab
 		refilter();
 		if (!nord && filter != F_ALL) filter = F_ALL, refilter(); // the last favourite went: back to all
@@ -262,7 +290,8 @@ int main(int argc, char *argv[])
 		if (upd_avail == 1) upd_avail = 2, toast = 360, toast_msg = upd_msg, // #15
 			snprintf(upd_msg, sizeof(upd_msg), _("NULD %s is out: press START for details"), upd.version);
 		static int ra_told; // phase 16: once per boot
-		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") : _("Achievements: no server");
+		if (ra_down && !ra_told) ra_told = 1, toast = 240, toast_msg = ra_down == 1 ? _("Achievements: no network") :
+			_("Achievements: sign in from NULD setup, PHONE tab");
 		if (w_first && usb && booted) wiz_open(), w_first = 0, play(S_PANEL, 70); // first boot (#15)
 		static int old_told; // a moved home: the old copy is offered for deleting, once per boot until decided
 		if (!old_told && hm_old_m >= 0 && usb && booted && wiz < 0 && upd_row < 0) old_told = 1, wiz_open_old(), play(S_PANEL, 70);
@@ -371,6 +400,9 @@ int main(int argc, char *argv[])
 				toast = 150, toast_msg = why ? why : launch_err ? launch_err : _("Couldn't start");
 			}
 		}
+#ifdef DIAG
+		if (crash_msg()) toast = 240, toast_msg = crash_msg();
+#endif
 		if (toast > 0) toast--;
 		idle = b ? 0 : idle + 1;
 		if (overlay && idle > 300 && nord) sel = order[f / 90 % nord]; // overlay + 5 s idle: hands-free gate run

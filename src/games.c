@@ -101,6 +101,7 @@ const char *net_err(int r) // a NET_ERR_* or an HTTP status, in words (#4: the S
 	case NET_ERR_TLS: return "TLS";
 	case NET_ERR_PROTO: return _("bad response");
 	case NET_ERR_BUSY: return _("adapter in use by UDPBD");
+	case NET_ERR_DATE: return _("check the console's date");
 	}
 	return snprintf(http, sizeof(http), "HTTP %d", r), http;
 }

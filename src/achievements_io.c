@@ -25,6 +25,18 @@ typedef wc_Md5 md5_ctx;
 #define md5_end(c, d) wc_Md5Final(c, d)
 #endif
 
+static void hex16(md5_ctx *c, char *out)
+{
+	unsigned char d[16];
+	md5_end(c, d);
+	for (int i = 0; i < 16; i++) sprintf(out + 2 * i, "%02x", d[i]);
+}
+void ra_md5(const char *s, char *out)
+{
+	md5_ctx c;
+	md5_init(&c), md5_add(&c, (const unsigned char *)s, strlen(s)), hex16(&c, out);
+}
+
 #define MAX_EXE (64u << 20) // rcheevos MAX_BUFFER_SIZE
 volatile int ra_abort;
 char ra_note[96];
@@ -40,7 +52,6 @@ int ra_hash(iso_read_fn read_at, void *f, char *out, unsigned *exe_size)
 	if (!iso_find(read_at, f, name, &lba, &size)) return 0;
 	if (size > MAX_EXE) size = MAX_EXE;
 	md5_ctx c;
-	unsigned char d[16];
 	md5_init(&c);
 	md5_add(&c, (const unsigned char *)name, strlen(name));
 	for (unsigned done = 0; done < size;) {
@@ -50,8 +61,7 @@ int ra_hash(iso_read_fn read_at, void *f, char *out, unsigned *exe_size)
 		md5_add(&c, buf, n);
 		done += n;
 	}
-	md5_end(&c, d);
-	for (int i = 0; i < 16; i++) sprintf(out + 2 * i, "%02x", d[i]);
+	hex16(&c, out);
 	*exe_size = size;
 	return 1;
 }

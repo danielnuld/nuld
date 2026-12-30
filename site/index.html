@@ -74,7 +74,7 @@
           <tr><td class="n">03</td><td class="name">3D save icons</td><td class="text">The newest save of each game is read from its memory card, and the game's own 3D icon turns beside the title.</td></tr>
           <tr><td class="n">04</td><td class="name">Virtual memory cards</td><td class="text">One card per game or one shared, created on first play on the game's own device. Or the physical card, chosen per game.</td></tr>
           <tr><td class="n">05</td><td class="name">In-game menu</td><td class="text">L1+L2+R1+R2+START+SELECT pauses any game and offers restart or power off. Restart lands back in NULD.</td></tr>
-          <tr><td class="n">06</td><td class="name">Achievements on hardware</td><td class="text">Each game is identified with the rcheevos hash. While you play, an agent inside the game sends its memory to the xeRAbora client, which unlocks them on your profile.</td></tr>
+          <tr><td class="n">06</td><td class="name">Achievements on hardware</td><td class="text">Each game is identified with the rcheevos hash. What you earn is saved while you play and reaches your profile the next time NULD starts online. No PC needed.</td></tr>
           <tr><td class="n">07</td><td class="name">Games from a home server</td><td class="text">ISOs on a Linux box list instantly and load over the cable, with the same covers, cards and achievements as the USB.</td></tr>
           <tr><td class="n">08</td><td class="name">Every source Neutrino reads</td><td class="text">USB, internal HDD (exFAT or HD Loader), MX4SIO, i.Link, MMCE, UDPBD and udpfs, mixed in one list. Discs, PS1 games through POPStarter, and homebrew from APPS/ too.</td></tr>
           <tr><td class="n">09</td><td class="name">Per-game options</td><td class="text">Force 480p or 1080i, Neutrino's compatibility modes, which memory card. Remembered per game.</td></tr>
@@ -98,7 +98,7 @@
     <div class="strip" data-strip tabindex="0" aria-label="Screenshots, scrolls sideways">
       <figure><button type="button"><img src="img/save-icon.jpg" alt="God of War selected: the saves card shows 1 save on memory card 1 with its 3D icon" width="1280" height="720" loading="lazy"></button><figcaption><span class="mono">mc1</span>The newest save on the memory card, with its 3D icon turning on the card.</figcaption></figure>
       <figure><button type="button"><img src="img/achievements-tag.jpg" alt="Black selected, with an Achievements 56 tag next to its serial, media, source and video tags" width="1280" height="720" loading="lazy"></button><figcaption><span class="mono">ra</span>Black has a set: 56 achievements, found by the game's rcheevos hash.</figcaption></figure>
-      <figure><button type="button"><img src="img/achievements.jpg" alt="Achievements panel for Black: 0 of 56, 0 of 600 points, each achievement with its points" width="1280" height="720" loading="lazy"></button><figcaption><span class="mono">○</span>The achievements and your progress, from the xeRAbora client at home.</figcaption></figure>
+      <figure><button type="button"><img src="img/achievements.jpg" alt="Achievements panel for Black: 0 of 56, 0 of 600 points, each achievement with its points" width="1280" height="720" loading="lazy"></button><figcaption><span class="mono">○</span>The achievements and your progress.</figcaption></figure>
       <figure><button type="button"><img src="img/options.jpg" alt="Per-game options panel: video mode, video compatibility, memory card and Neutrino's compatibility modes" width="1280" height="720" loading="lazy"></button><figcaption><span class="mono">△</span>Per-game options: video mode, compatibility and memory card.</figcaption></figure>
       <figure><button type="button"><img src="img/setup.jpg" alt="Setup wizard in Spanish: language, game sources, memory card, video, network, boot stub and FreeMcBoot" width="1280" height="720" loading="lazy"></button><figcaption><span class="mono">start</span>The setup wizard, here in Spanish, writes config.ini and FreeMcBoot's autoboot.</figcaption></figure>
     </div>
@@ -113,7 +113,6 @@
           <tr><td><a class="acid" href="https://github.com/danielnuld/nuld/releases/latest" data-zip><span data-zip-name>NULD zip</span></a></td><td>launcher.elf, Neutrino with NULD's in-game menu and achievements agent, the folders, the optional home server and a quick start</td><td data-zip-size></td></tr>
           <tr><td><a href="https://github.com/danielnuld/nuld/releases">all releases</a></td><td>Release notes and SHA-256 checksums. What changed in each: the <a href="changelog.html">changelog</a></td><td></td></tr>
           <tr><td><a href="https://github.com/danielnuld/nuld-jellyfin/releases">jfplay.elf</a></td><td>Optional: your Jellyfin movies and series on the PS2, with subtitles</td><td></td></tr>
-          <tr><td><a href="https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.9">xeRAbora v0.1.0-alpha.9</a></td><td>Optional, for achievements: the client NULD is tested with, on a PC or server at home</td><td></td></tr>
         </tbody>
       </table>
     </div>

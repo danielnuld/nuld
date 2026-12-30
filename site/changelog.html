@@ -25,21 +25,40 @@
     <p>Newest first. Called ORBIT until v1.1. Each version's zip and checksums are on its release page.</p>
   </header>
 
+  <section class="chapter" id="v1.6">
+    <header><b>1.6</b><h2 class="mono">not released yet</h2></header>
+    <div>
+      <p>RetroAchievements without a PC: NULD signs in, watches the achievements in the game and sends them by itself. The in-game menu also opens in games where it did not, on a newer Neutrino.</p>
+      <p>&lt;!-- notice en: RetroAchievements without a PC (softcore). en: The in-game menu opens in more games. en: Restart NULD after updating to finish. es: RetroAchievements sin PC (softcore). es: El menú del juego abre en más juegos. es: Reinicia NULD al actualizar para terminar. pt: RetroAchievements sem PC (softcore). pt: O menu do jogo abre em mais jogos. pt: Reinicie o NULD após atualizar para concluir. --&gt;</p>
+      <h3>New</h3>
+      <ul><li><b>Achievements without a PC.</b> Sign in to RetroAchievements from the PHONE tab of the setup panel, once. NULD downloads the game's set and Neutrino checks it while you play. An unlock shows a notice, is saved on the game's drive and reaches your account the next time NULD starts with the network cable in. Softcore only.</li></ul>
+      <h3>Fixed</h3>
+      <ul><li><b>The in-game menu did not open in some games</b>: those whose controller library Neutrino did not recognize. It now looks for the controller from the game's first instruction.</li><li><b>The console could freeze while NULD started</b>, just after listing the games.</li></ul>
+      <h3>Changed</h3>
+      <ul><li><b>Neutrino is updated as a whole</b>, on a newer upstream version. Changes made by hand to the files in <code>neutrino/config/</code> are replaced.</li></ul>
+      <ul><li><b>xeRAbora is no longer used.</b> If you had it on a PC, sign in from the PHONE tab and close it.</li></ul>
+      <h3>Known issues</h3>
+      <ul><li><b>Games on a home server have no achievements</b> in this version: an unlock is saved on the game's own drive.</li><li><b>Restart from the in-game menu can fail in some games</b> (seen in Tekken 5): the screen changes color for a few seconds and the console powers off instead. Save before you use it.</li></ul>
+    </div>
+  </section>
+
   <section class="chapter" id="v1.5.2">
     <header><b>1.5.2</b><h2 class="mono">2026-12-24 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.5.2">download</a></h2></header>
     <div>
       <p>The first release built from community pull requests: in-game 480p switches work with the in-game menu on, server games show their save icons without achievements, clearer English text and a new small font.</p>
+      <p>&lt;!-- notice en: In-game 480p switches work with the menu on. en: Server games' save icons without achievements. en: Clearer English text, new small font. es: El cambio a 480p dentro del juego funciona con el menú. es: Íconos de guardado de juegos del servidor sin logros. es: Textos en inglés más claros y nueva fuente pequeña. pt: A troca para 480p no jogo funciona com o menu ativo. pt: Ícones de save dos jogos do servidor sem conquistas. pt: Textos em inglês mais claros e nova fonte pequena. --&gt;</p>
       <h3>Thanks</h3>
-      <ul><li><b><a href="https://github.com/MGThePro">MGThePro</a></b>: the in-game 480p switch fix and the save icons of server games without achievements.</li><li><b><a href="https://github.com/KliffDesaix">KliffDesaix</a></b>: the English interface text rewritten in plain English and the Fira Mono Bold font.</li></ul>
+      <p>This release is the work of people who use NULD and sent their fixes. Thank you!</p>
+      <ul><li><b>@MGThePro</b>: the in-game 480p switch fix (#87) and the save icons of server games without achievements (#82).</li><li><b>@KliffDesaix</b>: the English interface text rewritten in plain English (#92) and the Fira Mono Bold font (#94).</li></ul>
       <h3>Fixed</h3>
-      <ul><li><b>Switching a game to 480p or 576p with the in-game menu on lost the picture.</b> The game's own mode change now reaches the console as the game asked. Tested on Beyond Good &amp; Evil, Burnout 3 and Burnout Revenge.</li><li><b>A server game's save icon only showed with achievements on.</b> The saves card and its 3D icon now load either way, and launching a game waits for a card being read from the server.</li></ul>
+      <ul><li><b>Switching a game to 480p or 576p with the in-game menu on lost the picture.</b> With the menu on and no video mode forced, NULD's Neutrino recorded the game's display writes but did not let the game's own mode change through, so the picture never came back after an in-game 480i to 480p toggle. The mode change now reaches the console as the game asked. Tested on Beyond Good &amp; Evil, Burnout 3 and Burnout Revenge (#85, #87).</li><li><b>A server game's save icon only showed with achievements on.</b> With <code>[logros] activos = no</code>, every game from the game server showed the placeholder icon. The saves card and its 3D icon now load either way. Launching a game also waits for a card being read from the server, so no connection is left open under the game (#82).</li></ul>
       <h3>Changed</h3>
-      <ul><li><b>Clearer English text.</b> About a hundred English menu texts are shorter and plainer (<b>In-game restart</b>, <b>Sources</b>). Spanish and Portuguese did not change.</li><li><b>The small mono text uses Fira Mono Bold</b> instead of IBM Plex Mono Regular: easier to read on a TV, same size and characters.</li></ul>
+      <ul><li><b>Clearer English text.</b> About a hundred of the English menu texts are shorter and plainer, for example <b>In-game restart</b> instead of *Restart from a game*, and <b>Sources</b> instead of *Games from*. The Spanish and Portuguese texts did not change (#92).</li><li><b>The small mono text uses Fira Mono Bold</b> instead of IBM Plex Mono Regular: easier to read on a TV, same size and the same characters (#94).</li></ul>
     </div>
   </section>
 
   <section class="chapter" id="v1.5.1">
-    <header><b>1.5.1</b><h2 class="mono">2026-12-20 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.5.1">download</a></h2></header>
+    <header><b>1.5.1</b><h2 class="mono">2026-12-19 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.5.1">download</a></h2></header>
     <div>
       <p>Moving NULD to an MX4SIO card works: a fixed MX4SIO driver, and the move copies only NULD itself.</p>
       <h3>Fixed</h3>

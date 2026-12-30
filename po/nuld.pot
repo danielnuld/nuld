@@ -174,6 +174,10 @@ msgid "adapter in use by UDPBD"
 msgstr ""
 
 #: src/games.c
+msgid "check the console's date"
+msgstr ""
+
+#: src/games.c
 msgid "No network (%s), couldn't load the server's game list"
 msgstr ""
 
@@ -250,7 +254,7 @@ msgid "Video compatibility"
 msgstr ""
 
 #: src/home.c
-msgid "Couldn't load the list: the xeRAbora client must be open to the network"
+msgid "Couldn't load the list"
 msgstr ""
 
 #: src/home.c
@@ -405,7 +409,7 @@ msgstr ""
 msgid "%s not found (FAT32 or exFAT)"
 msgstr ""
 
-#: src/homemove_io.c
+#: src/homemove_io.c addons/retroachievements/ra_native.c
 msgid "Not enough memory"
 msgstr ""
 
@@ -514,19 +518,35 @@ msgid "STARTING DISC"
 msgstr ""
 
 #: src/launch.c
-msgid "WITH ACHIEVEMENTS"
-msgstr ""
-
-#: src/launch.c
-msgid "ACHIEVEMENTS OFF: NO REPLY YET"
-msgstr ""
-
-#: src/launch.c
 msgid "Couldn't create the virtual memory card"
 msgstr ""
 
 #: src/launch.c
+msgid "PREPARING ACHIEVEMENTS"
+msgstr ""
+
+#: src/launch.c
+msgid "The network is still busy"
+msgstr ""
+
+#: src/launch.c
+msgid "The ISO name is too long"
+msgstr ""
+
+#: src/launch.c
 msgid "ISO name too long for Neutrino, rename it"
+msgstr ""
+
+#: src/launch.c
+msgid "WITH ACHIEVEMENTS"
+msgstr ""
+
+#: src/launch.c
+msgid "ACHIEVEMENTS OFF"
+msgstr ""
+
+#: src/launcher.c
+msgid "Updating Neutrino, don't turn off: %d"
 msgstr ""
 
 #: src/launcher.c
@@ -566,7 +586,7 @@ msgid "Achievements: no network"
 msgstr ""
 
 #: src/launcher.c
-msgid "Achievements: no server"
+msgid "Achievements: sign in from NULD setup, PHONE tab"
 msgstr ""
 
 #: src/launcher.c
@@ -802,15 +822,19 @@ msgid "Version you won't be reminded about (set by \"Don't remind me of this ver
 msgstr ""
 
 #: src/settings.c
-msgid "si = ask the xeRAbora client on your network whether a game has RetroAchievements (needs the\nnetwork cable). no = no achievements"
+msgid "si = show and earn each game's RetroAchievements: sign in from the PHONE tab. What you earn is saved while\nyou play and sent the next time NULD starts with the network cable in. no = no achievements"
 msgstr ""
 
 #: src/settings.c
-msgid "Achievements client"
+msgid "RetroAchievements user"
 msgstr ""
 
 #: src/settings.c
-msgid "xeRAbora client IP; empty = search the network"
+msgid "Your user, and the token RetroAchievements gives NULD when you sign in. Type the\npassword in the PHONE tab: it's used once and not saved. Don't share this file with the token in it"
+msgstr ""
+
+#: src/settings.c
+msgid "RetroAchievements login"
 msgstr ""
 
 #: src/settings.c
@@ -1099,4 +1123,52 @@ msgstr ""
 
 #: src/wizard.c
 msgid "Button now starts: %s"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Signing in..."
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Not signed in"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Signed in, %d to send"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Signed in"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Enter the user first"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't sign in"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't read the game"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't save the last game's unlocks"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't download them"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "All of them unlocked already"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "None of them can be used here"
+msgstr ""
+
+#: addons/retroachievements/ra_native.c
+msgid "Couldn't write to the drive"
 msgstr ""

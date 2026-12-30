@@ -44,10 +44,8 @@ compartida.
   `config.ini`. En 480i los juegos también van por defecto en su modo nativo.
 - **Menú dentro del juego**: mantén L1+L2+R1+R2+START+SELECT en cualquier juego para pausarlo y reiniciar o apagar;
   además hay combinaciones directas para reiniciar y apagar (In Game Reset).
-- **RetroAchievements en la consola**: el launcher identifica cada juego (hash compatible con rcheevos), muestra
-  cuántos logros tiene (○ abre la lista completa con tu progreso), y mientras juegas un agente dentro del juego envía
-  su memoria al cliente [xeRAbora](https://github.com/hacan359/xerabora) de tu red de casa, que desbloquea los logros
-  en tu perfil.
+- **RetroAchievements en la consola**: sin PC. ○ muestra los logros del juego con tu progreso; al ganar uno sale un
+  aviso, se guarda mientras juegas y llega a tu perfil la próxima vez que NULD arranca con red (softcore).
 - **Discos, PS1 y aplicaciones**: inicia el disco de la unidad, juegos de PS1 con POPStarter y homebrew desde `APPS/`.
 - **Inglés, español o portugués (Brasil)** (`config.ini [ui] idioma`), incluidos el menú dentro del juego y los comentarios del archivo de
   configuración.
@@ -75,10 +73,8 @@ Opcional:
 - **MemCard PRO 2 / SD2PSX**: cambian a la memory card del propio juego cuando un juego arranca. Para guardar ahí en
   lugar de en la memory card virtual de la USB, pon la memory card del juego en `fisica` (△, o
   `[memorycard] modo = fisica` para todos los juegos).
-- **Logros**: ejecuta el cliente xeRAbora (con la sesión iniciada en tu cuenta de RetroAchievements) en una PC o
-  servidor de la misma red. Usa la [v0.1.0-alpha.9](https://github.com/hacan359/xerabora/releases/tag/v0.1.0-alpha.9),
-  la versión con la que se prueba NULD: xeRAbora está en desarrollo activo y las versiones más nuevas pueden cambiar el
-  protocolo.
+- **Logros**: con el cable de red puesto, abre la pestaña MÓVIL de la configuración, escanea el código e inicia sesión
+  en tu cuenta de RetroAchievements. La contraseña se usa una vez y no se guarda. Los juegos de un servidor no tienen.
 - **Servidor de juegos en casa**: en una máquina Linux, ejecuta `udpfs_server.py` de Neutrino y `server/nuld_catalog.py`
   de NULD (zip, `server/`) sobre `<root>/DVD`; pon `[juegos] origen = usb, udpfs` y `servidor = <IP del servidor>`.
   Usa cable. También sirve archivos ZSO (`maxcso --format=zso --block=2048`), que descomprime el servidor
@@ -104,7 +100,7 @@ Toolchain: [ps2dev](https://github.com/ps2dev/ps2dev) v2.0 (con los ports de wol
 ```
 ./build.sh                       # launcher.elf
 ./build.sh test                  # autopruebas en el host
-tools/build_neutrino.sh          # el fork de Neutrino: neutrino.elf, ee_core.elf, raagent.irx (dist/neutrino)
+tools/build_neutrino.sh          # el fork de Neutrino, completo (dist/neutrino)
 ./build.sh nuld_hash             # el ayudante del servidor de juegos (estático)
 ```
 
@@ -121,7 +117,7 @@ participan siguen el [Código de Conducta](CODE_OF_CONDUCT.es.md).
 ## Créditos
 
 - [Neutrino](https://github.com/rickgaiser/neutrino) de Maximus32 (AFL-3.0), que carga los juegos; NULD incluye un
-  fork con el menú dentro del juego y el agente de logros (`third_party/neutrino-igr`, AFL-3.0).
+  fork con el menú dentro del juego y el agente de logros ([danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino), AFL-3.0).
 - [Open PS2 Loader](https://github.com/ps2homebrew/Open-PS2-Loader) (AFL-3.0): la técnica de In Game Reset.
 - [xeRAbora](https://github.com/hacan359/xerabora) (cliente MIT): el protocolo de RetroAchievements y el cliente de PC;
   [rcheevos](https://github.com/RetroAchievements/rcheevos) (MIT): el algoritmo de hash.
@@ -132,5 +128,5 @@ participan siguen el [Código de Conducta](CODE_OF_CONDUCT.es.md).
 
 ## Licencia
 
-GPL-3.0 (el launcher enlaza estáticamente wolfSSL, GPL-3.0+). El fork de Neutrino en `third_party/neutrino-igr` es
+GPL-3.0 (el launcher enlaza estáticamente wolfSSL, GPL-3.0+). El fork de Neutrino en [danielnuld/nuld-neutrino](https://github.com/danielnuld/nuld-neutrino) es
 AFL-3.0, como Neutrino.
