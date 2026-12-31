@@ -62,7 +62,7 @@ def main():
         parts.append(f'''  <section class="chapter" id="v{v}">
     <header><b>{v}</b><h2 class="mono">{when}{link}</h2></header>
     <div>
-      {body(p.read_text(encoding="utf-8"))}
+      {body(re.sub(r"<!--.*?-->", "", p.read_text(encoding="utf-8"), flags=re.S))}
     </div>
   </section>
 ''')
