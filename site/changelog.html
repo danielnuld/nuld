@@ -25,15 +25,23 @@
     <p>Newest first. Called ORBIT until v1.1. Each version's zip and checksums are on its release page.</p>
   </header>
 
+  <section class="chapter" id="v1.6.1">
+    <header><b>1.6.1</b><h2 class="mono">2026-12-30 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.6.1">download</a></h2></header>
+    <div>
+      <p>Fixes a black screen when something was opened while NULD was still connecting to the network.</p>
+      <h3>Fixed</h3>
+      <ul><li><b>Black screen on launch.</b> Opening a game or an app before the network had finished connecting left the network adapter running, and it could write over the program being started. NULD now always turns it off first.</li></ul>
+    </div>
+  </section>
+
   <section class="chapter" id="v1.6">
-    <header><b>1.6</b><h2 class="mono">not released yet</h2></header>
+    <header><b>1.6</b><h2 class="mono">2026-12-30 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.6">download</a></h2></header>
     <div>
       <p>RetroAchievements without a PC: NULD signs in, watches the achievements in the game and sends them by itself. The in-game menu also opens in games where it did not, on a newer Neutrino.</p>
-      <p>&lt;!-- notice en: RetroAchievements without a PC (softcore). en: The in-game menu opens in more games. en: Restart NULD after updating to finish. es: RetroAchievements sin PC (softcore). es: El menú del juego abre en más juegos. es: Reinicia NULD al actualizar para terminar. pt: RetroAchievements sem PC (softcore). pt: O menu do jogo abre em mais jogos. pt: Reinicie o NULD após atualizar para concluir. --&gt;</p>
       <h3>New</h3>
       <ul><li><b>Achievements without a PC.</b> Sign in to RetroAchievements from the PHONE tab of the setup panel, once. NULD downloads the game's set and Neutrino checks it while you play. An unlock shows a notice, is saved on the game's drive and reaches your account the next time NULD starts with the network cable in. Softcore only.</li></ul>
       <h3>Fixed</h3>
-      <ul><li><b>The in-game menu did not open in some games</b>: those whose controller library Neutrino did not recognize. It now looks for the controller from the game's first instruction.</li><li><b>The console could freeze while NULD started</b>, just after listing the games.</li></ul>
+      <ul><li><b>The in-game menu did not open in some games</b>: those whose controller library Neutrino did not recognize. It now looks for the controller from the game's first instruction.</li><li><b>The console could freeze while NULD started</b>, just after listing the games or while it loaded achievements. The cause is not known yet: this version avoids it, and if it happens anyway <code>launcher.txt</code> says where.</li></ul>
       <h3>Changed</h3>
       <ul><li><b>Neutrino is updated as a whole</b>, on a newer upstream version. Changes made by hand to the files in <code>neutrino/config/</code> are replaced.</li></ul>
       <ul><li><b>xeRAbora is no longer used.</b> If you had it on a PC, sign in from the PHONE tab and close it.</li></ul>
@@ -46,7 +54,6 @@
     <header><b>1.5.2</b><h2 class="mono">2026-12-24 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.5.2">download</a></h2></header>
     <div>
       <p>The first release built from community pull requests: in-game 480p switches work with the in-game menu on, server games show their save icons without achievements, clearer English text and a new small font.</p>
-      <p>&lt;!-- notice en: In-game 480p switches work with the menu on. en: Server games' save icons without achievements. en: Clearer English text, new small font. es: El cambio a 480p dentro del juego funciona con el menú. es: Íconos de guardado de juegos del servidor sin logros. es: Textos en inglés más claros y nueva fuente pequeña. pt: A troca para 480p no jogo funciona com o menu ativo. pt: Ícones de save dos jogos do servidor sem conquistas. pt: Textos em inglês mais claros e nova fonte pequena. --&gt;</p>
       <h3>Thanks</h3>
       <p>This release is the work of people who use NULD and sent their fixes. Thank you!</p>
       <ul><li><b>@MGThePro</b>: the in-game 480p switch fix (#87) and the save icons of server games without achievements (#82).</li><li><b>@KliffDesaix</b>: the English interface text rewritten in plain English (#92) and the Fira Mono Bold font (#94).</li></ul>

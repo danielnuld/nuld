@@ -73,6 +73,7 @@ volatile int net_busy;
 int net_mtu;
 char net_why[64]; // the last https_get failure, for the log
 volatile int net_got; // bytes of the response so far (#15: the update's progress bar)
+static int net_if; // lwIP is registered with netman: frames come in, whether net_up succeeded or not
 static int net_on; // net_up succeeded: the EE stack is registered with netman
 
 int net_dev9(void) { return drv_dev9(); } // loaded once, shared with the HDD (homeroot.c)
@@ -114,6 +115,7 @@ int net_up(const char *ip, const char *mask, const char *gw, const char *dns)
 	// ps2ipInit installs, so before it every fixed address came out 0.0.0.0 and nothing left the PS2 (phase 16)
 	if (!dhcp) ip4addr_aton(ip, &a), ip4addr_aton(mask, &m), ip4addr_aton(gw, &g);
 	ps2ipInit(&a, &m, &g);
+	net_if = 1;
 	// applied again through setconfig, as ps2sdk's tcpip-dhcp sample (ethApplyIPConfig) does: with ps2ipInit's addresses
 	// alone a fixed IP stayed 0.0.0.0 (PCSX2, phase 16), and nothing left the PS2
 	t_ip_info info;
@@ -159,8 +161,8 @@ const char *net_ip(void) // the address the interface has now (fixed or the DHCP
 // on every boot) Black never started; deregistering the EE side stops the copies
 void net_down(void)
 {
-	if (!net_on) return;
-	net_on = 0;
+	if (!net_if) return; // not net_on: a launch cuts net_up short, and the IOP kept writing frames over the next program
+	net_if = net_on = 0;
 	ps2ipDeinit();
 	NetManDeinit();
 }

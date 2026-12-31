@@ -67,8 +67,9 @@ static int vmc_ready(int i) // phase 14: the game's virtual card exists, or is c
 char self_path[128];  // this ELF as a file the loader opens ("pfs0:/APPS/NULD/launcher.elf"), for restart_self
 char self_arg0[128]; // its argv[0] as another launcher passes it ("hdd0:__common:pfs:/..."; phase 19), for NULD.CNF
 
-static void net_off(void) // before another program. ponytail: a cover download in flight keeps it up
+static void net_off(void) // before another program. ponytail: a request still in flight after 5 s keeps it up
 {
+	for (int t = 0; t < 500 && (ra_busy || vmc_busy || dl_state == 1 || dl_state == 2); t++) usleep(10000); // they stop: ra_launching, ra_abort
 	if (!ra_busy && !vmc_busy && dl_state != 1 && dl_state != 2) net_down();
 }
 
