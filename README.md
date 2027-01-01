@@ -37,7 +37,7 @@ each one, and **RetroAchievements without a PC**.
 - **Settings from your phone or PC:** scan the QR code in the PHONE tab.
 - **Updates from the console:** NULD tells you what is new and installs it when you say so.
 - **Moves by itself** to an MX4SIO card, the internal HDD or iLink, from the SYSTEM tab.
-- Starts discs, PS1 games (on the console's own PS1 with an SCPH-75000 or 77000, with POPStarter on the others) and homebrew in `APPS/`, such as
+- Starts discs, PS1 games (in the console's own PS1 mode with an SCPH-75000 or 77000, with POPStarter on the others) and homebrew in `APPS/`, such as
   [NULD Jellyfin](https://github.com/danielnuld/nuld-jellyfin), your Jellyfin library on the PS2.
 
 | Achievements | Options for each game |
