@@ -37,7 +37,7 @@ each one, and **RetroAchievements without a PC**.
 - **Settings from your phone or PC:** scan the QR code in the PHONE tab.
 - **Updates from the console:** NULD tells you what is new and installs it when you say so.
 - **Moves by itself** to an MX4SIO card, the internal HDD or iLink, from the SYSTEM tab.
-- Starts discs, PS1 games (with POPStarter) and homebrew in `APPS/`, such as
+- Starts discs, PS1 games (on the console's own PS1 with an SCPH-75000 or 77000, with POPStarter on the others) and homebrew in `APPS/`, such as
   [NULD Jellyfin](https://github.com/danielnuld/nuld-jellyfin), your Jellyfin library on the PS2.
 
 | Achievements | Options for each game |
@@ -92,7 +92,7 @@ the whole `neutrino/` folder over the old ones, always from the same version. Yo
 | MMCE (SD2PSX, MemCard PRO 2) | yes | not together with MX4SIO |
 | UDPBD | no | needs a fixed IP; NULD's own network (covers, updates) is off meanwhile |
 | Home server (UDPFS) | not yet | instant list, with covers and saves; use a cable |
-| PS1 games | no | need NULD on a USB drive |
+| PS1 games | no | SCPH-75000/77000: `.bin` in `PS1/`, on USB or MX4SIO · others: POPStarter, with NULD on a USB drive |
 
 How to set each one up: [Game sources](https://github.com/danielnuld/nuld/wiki/Game-Sources) and
 [Home server](https://github.com/danielnuld/nuld/wiki/Home-Server).

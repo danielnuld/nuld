@@ -63,7 +63,7 @@ static void w_tab_set(int t)
 	w_tab = t, w_n = 0, wiz = 0, w_cur = 0;
 	if (t == W_WEB) { w_row[w_n++] = R_WEB; return; }
 	if (t == SET_UPDATES && upd_avail) w_row[w_n++] = R_UPD;
-	for (int i = 0; i < settings_n && w_n < 9; i++) // the layout holds 6 (settings selftest), w_row 12
+	for (int i = 0; i < settings_n && w_n < 9; i++) // the layout holds 7 (settings selftest), w_row 12
 		if (settings[i].section == t) w_row[w_n++] = i;
 	if (t == SET_CARDS) w_row[w_n++] = R_CARD, w_row[w_n++] = R_FMCB;
 	if (t == SET_UPDATES) {
@@ -185,7 +185,7 @@ static int opt_k(const char *vals, int k, char *out, int n) // the k-th of "a|b|
 }
 
 static const char *const w_names[][2] = {{"si", N_("Yes")}, {"no", N_("No")}, {"juego", N_("Per-game virtual")},
-	{"compartida", N_("Shared virtual")}, {"fisica", N_("Physical")}, {"nativo", N_("Native")}, {"dhcp", "DHCP"},
+	{"compartida", N_("Shared virtual")}, {"fisica", N_("Physical")}, {"nativo", N_("Native")}, {"auto", N_("Automatic")}, {"emulador", N_("Emulator")}, {"dhcp", "DHCP"},
 	{"es", "Español"}, {"en", "English"}, {"pt", "Português"}};
 
 static void w_value(int r, char *a, int n, int *on) // the row's value in words; *on: it changes with left / right
@@ -459,7 +459,7 @@ void wiz_panel(void) // design: the claude.ai canvas of roadmap v1.5-1 (TV board
 	}
 	ry += 44;
 	if (w_tab == W_WEB) { wiz_web_panel(x, ry, w, y + h - ry); return; }
-	for (int r = 0; r < w_n; r++, ry += 46) {
+	for (int r = 0; r < w_n; r++, ry += w_n > 6 ? 43 : 46) { // 7 rows leave room for 4 lines of help
 		int k = w_row[r], on;
 		const setting *s = k >= 0 ? &settings[k] : NULL;
 		if (r == wiz) sel_row(x + 12, ry, w - 24, 40);

@@ -227,26 +227,27 @@ static void options_panel(int i, int row) // △ menu: the game's Neutrino optio
 {
 	enum { RH = 42, HL = 3 }; // row pitch, help lines kept free at the foot (a fixed height: no jump between rows)
 	static char lines[HL][128];
-	static int n, last_row = -1, last_lang = -1;
+	static int n, last_row = -1, last_lang = -1, last_kind = -1;
 	char a[96];
 	int rows = opt_rows(i), x = 240, w = 800;
-	if (row != last_row || lang != last_lang) n = wrap(_(opt_help[row]), w - 56, lines, HL), last_row = row, last_lang = lang;
-	int hl = rows > 1 ? HL : n, h = 70 + (rows > 1 ? 9 * RH + 34 : RH) + 8 + 24 + hl * 20;
+	if (row != last_row || lang != last_lang || cv[i].kind != last_kind) n = wrap(_(opt_help[opt_id(i, row)]), w - 56, lines, HL), last_row = row, last_lang = lang, last_kind = cv[i].kind;
+	int hl = rows > 1 ? HL : n, h = 70 + (rows > 2 ? 9 * RH + 34 : rows * RH) + 8 + 24 + hl * 20;
 	int y = (GFX_H - h) / 2 - 10; // clear of the hints (y 652)
 	fit(&gfx_font_ui, cv[i].title, w - 220, a, sizeof(a));
 	panel(x, y, w, h, UI_GEAR_18, a);
 	gfx_text(&gfx_font_mono, x + w - 24 - gfx_text_width(&gfx_font_mono, cv[i].serial), y + 24, cv[i].serial, TEXT2);
 	int ry = y + 70;
 	for (int r = 0; r < rows; r++) {
-		if (r == OPT_GC) { // section label
+		int o = opt_id(i, r), ps1 = o == OPT_PS1;
+		if (o == OPT_GC) { // section label
 			gfx_tracking(3);
 			gfx_text(&gfx_font_mono, x + 28, ry + 8, _("COMPATIBILITY MODES (NEUTRINO -GC)"), LABEL);
 			gfx_tracking(0);
 			ry += 34;
 		}
 		if (r == row) sel_row(x + 12, ry, w - 24, 40);
-		const char *label = r == OPT_FAV ? _("Favorite") : r == OPT_VIDEO ? _("Video") : r == OPT_COMPAT ? _("Video compatibility") :
-		                    r == OPT_MC ? "Memory card" : gc_names(r - OPT_GC);
+		const char *label = r == OPT_FAV ? _("Favorite") : o == OPT_VIDEO ? _("Video") : r == OPT_COMPAT ? _("Video compatibility") :
+		                    r == OPT_MC ? "Memory card" : ps1 ? _("Play with") : gc_names(r - OPT_GC);
 		int na = r == OPT_COMPAT && !compat_applies(i); // native video: the row does not apply
 		gfx_text(&gfx_font_ui, x + 28, ry + 8, label, na ? LABEL : r == row ? TEXT : TEXT2);
 		opt_value(i, r, a, sizeof(a));

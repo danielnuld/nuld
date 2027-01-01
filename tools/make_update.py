@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = [  # asset, path on the USB, built file
     ("launcher.elf", "launcher.elf", "launcher.elf"),
     ("neutrino.pak", "neutrino/neutrino.pak", "dist/neutrino.pak"),  # the whole folder (npak.py): v1.5.2 takes 8 files at most
+    ("ps1.elf", "nuld/ps1.elf", "dist/ps1.elf"),  # the PS1 add-on
 ]
 KEY_HOST, KEY = "nuld", "~/.orbit/update-key.pem"
 NOTE_MAX, NOTES = 127, 4  # update.h: note[...][128], UPD_NOTES

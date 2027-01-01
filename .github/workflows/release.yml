@@ -5,7 +5,7 @@ on:
   push:
     tags: ['v*']
   pull_request:
-    paths: [.github/workflows/release.yml, tools/**, third_party/**]
+    paths: [.github/workflows/release.yml, tools/**, third_party/**, addons/**]
 permissions:
   contents: read
 jobs:
@@ -37,8 +37,22 @@ jobs:
             dist/neutrino/
             dist/udpfs_server.py
 
+  ps1:
+    runs-on: ubuntu-24.04 # its clang 18 makes the very PowerPC code that was tried on a console: build.sh checks it
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 clang lld llvm-18
+      - run: curl -fsSL https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz | sudo tar xz -C /usr/local
+      - run: mkdir -p dist && CHECK=1 bash addons/ps1/build.sh . dist/ps1.elf && bash addons/ps1/test.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ps1
+          path: dist/ps1.elf
+
   package:
-    needs: [ps2, neutrino]
+    needs: [ps2, neutrino, ps1]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,6 +66,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: neutrino
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: ps1
           path: dist
       - run: sudo apt-get update && sudo apt-get install -y libssl-dev
       - run: make nuld_hash

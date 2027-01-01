@@ -4,6 +4,7 @@
 #include "saves.h"
 #include "settings.h"
 #include "ra.h"
+#include "ps1.h"
 
 // ---- config (phase 7): mass0:/nuld/config.ini, created from this template when missing; per-game options in
 // juegos.ini, one section per dash serial with only the keys that differ from the defaults ----
@@ -114,6 +115,8 @@ const char *const opt_help[OPT_ROWS] = {
 	N_("Tells the game the disc is dual-layer. Only a few games need this (e.g. Rock Band 2)."),
 	N_("Pads each IOP memory block, for games that write past their buffers and then crash or freeze (e.g. Treasure "
 	   "Planet)."),
+	N_("Console's own PS1: the game runs on real PS1 hardware, saving to a card file next to it. Emulator: POPStarter, for "
+	   "consoles or games where the other doesn't work. It needs a .VCD."),
 };
 
 static int vid_index(const char *s)
@@ -145,7 +148,8 @@ int game_mc(int i) // effective memory card mode (phase 14); HD Loader games onl
 }
 const char *game_key(int i) { return *cv[i].serial ? cv[i].serial : cv[i].title; } // ini_set cuts it to INI_SEC
 int game_fav(int i) { return cv[i].kind != K_DISC && !strcasecmp(ini_get(&games, game_key(i), "favorito", ""), "si"); }
-int opt_rows(int i) { return cv[i].kind == K_PS2 ? OPT_ROWS : 1; }
+int opt_rows(int i) { return cv[i].kind == K_PS2 ? OPT_PS1 : cv[i].kind == K_PS1 ? 2 : 1; }
+int opt_id(int i, int row) { return cv[i].kind == K_PS1 && row ? OPT_PS1 : row; }
 int game_compat(int i) { return atoi(ini_get(&games, cv[i].serial, "compat", "0")) & 3; }
 int compat_applies(int i) { return game_video(i) > 1; }
 int game_gc(int i, int k) { return strchr(ini_get(&games, cv[i].serial, "gc", ""), gc_modes[k]) != NULL; }
@@ -154,7 +158,9 @@ void opt_change(int i, int row, int dir)
 {
 	const char *s = cv[i].serial;
 	char v[8];
+	row = opt_id(i, row);
 	if (row == OPT_FAV) ini_set(&games, game_key(i), "favorito", game_fav(i) ? NULL : "si");
+	else if (row == OPT_PS1) ini_set(&games, game_key(i), "ps1", ps1_key[(ps1_mode(i) + dir + PS1_N) % PS1_N]);
 	else if (row == OPT_VIDEO) ini_set(&games, s, "video", vid_key[(game_vid(i) + dir + 4) % 4]); // NULL = default
 	else if (row == OPT_MC) {
 		if (src[(int)cv[i].src].type != SRC_HDL) ini_set(&games, s, "mc", mc_key[(game_mcv(i) + dir + MC_N) % MC_N]);
@@ -180,6 +186,7 @@ int game_set(int i, const char *k, const char *v)
 	const char *s = cv[i].serial;
 	char b[8];
 	if (!strcmp(k, "fav")) return ini_set(&games, game_key(i), "favorito", x ? "si" : NULL), 1;
+	if (!strcmp(k, "ps1") && cv[i].kind == K_PS1 && x >= 0 && x < PS1_N) return ini_set(&games, game_key(i), "ps1", ps1_key[x]), 1;
 	if (cv[i].kind != K_PS2 || x < 0 || x > 3) return 0;
 	if (!strcmp(k, "video")) ini_set(&games, s, "video", vid_key[x]);
 	else if (!strcmp(k, "mc") && src[(int)cv[i].src].type != SRC_HDL) ini_set(&games, s, "mc", mc_key[x]);
@@ -205,7 +212,12 @@ int games_save(void)
 
 void opt_value(int i, int row, char *out, int n)
 {
-	if (row == OPT_FAV) snprintf(out, n, "%s", game_fav(i) ? _("Yes") : _("No"));
+	row = opt_id(i, row);
+	if (row == OPT_PS1) {
+		int m = ps1_mode(i);
+		if (m) snprintf(out, n, "%s", _(ps1_labels[m]));
+		else snprintf(out, n, _("Default (%s)"), _(ps1_labels[ps1_native(i) ? PS1_NATIVE : PS1_EMU]));
+	} else if (row == OPT_FAV) snprintf(out, n, "%s", game_fav(i) ? _("Yes") : _("No"));
 	else if (row == OPT_VIDEO) {
 		int v = game_vid(i);
 		if (v) snprintf(out, n, "%s", vid_label(v));

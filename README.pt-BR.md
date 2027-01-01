@@ -37,7 +37,7 @@ virtual para cada um e **RetroAchievements sem PC**.
 - **Ajustes pelo celular ou PC:** escaneie o código QR da aba CELULAR.
 - **Atualizações pelo console:** o NULD mostra as novidades e instala quando você quiser.
 - **Muda-se sozinho** para um cartão MX4SIO, o HD interno ou iLink, pela aba SISTEMA.
-- Inicia discos, jogos de PS1 (com POPStarter) e homebrew em `APPS/`, como o
+- Inicia discos, jogos de PS1 (no PS1 do próprio console com um SCPH-75000 ou 77000, com POPStarter nos demais) e homebrew em `APPS/`, como o
   [NULD Jellyfin](https://github.com/danielnuld/nuld-jellyfin), sua biblioteca do Jellyfin no PS2.
 
 | Conquistas | Opções para cada jogo |
@@ -93,7 +93,7 @@ são mantidos.
 | MMCE (SD2PSX, MemCard PRO 2) | sim | não junto com MX4SIO |
 | UDPBD | não | precisa de um IP fixo; enquanto isso o NULD fica sem rede própria (capas, atualizações) |
 | Servidor em casa (UDPFS) | ainda não | lista na hora, com capas e saves; use cabo |
-| Jogos de PS1 | não | precisam do NULD em um USB |
+| Jogos de PS1 | não | SCPH-75000/77000: `.bin` em `PS1/`, em USB ou MX4SIO · os demais: POPStarter, com o NULD em um USB |
 
 Como configurar cada uma: [Origens dos jogos](https://github.com/danielnuld/nuld/wiki/Game-Sources-pt) e
 [Servidor em casa](https://github.com/danielnuld/nuld/wiki/Home-Server-pt).

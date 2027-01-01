@@ -13,7 +13,7 @@ SFX = splash torres move edge confirm panel # assets/sfx/*.wav from tools/sfx.py
 EE_BIN = $(APP).elf
 IRX_FILES = iomanX fileXio sio2man mcman mcserv freepad libsd audsrv bdm bdmfs_fatfs usbd_mini usbmass_bd_mini \
 	ps2dev9 ata_bd ps2hdd_bdm ps2fs mx4sio_bd_mini iLinkman IEEE1394_bd_mini mmceman $(if $(filter launcher,$(APP)),netman smap) # the stub has the home's drivers too (homeroot.c, phase 19)
-LAUNCHER = launcher crash lstate config saves covers games disc sound ra selfupd wizard views home launch \
+LAUNCHER = launcher crash lstate config saves covers games disc sound ra selfupd wizard views home launch ps1 \
 	gfx splash torres themes logo_data iso ini settings zso lang net net_io fmcb update update_sig npak achievements achievements_io $(RA_OBJS) \
 	sources homemove homemove_io vmc cover cover_img icon combo web web_srv qrcodegen font_data ui_data exec loader_elf boot_elf $(SFX:%=sfx_%)
 OBJS = $(if $(filter launcher,$(APP)),$(LAUNCHER)) $(if $(filter boot,$(APP)),boot exec loader_elf) iop homeroot $(IRX_FILES:=_irx) $(if $(filter launcher,$(APP)),pad)
@@ -33,6 +33,7 @@ ifneq ($(RA),)
 include $(RA)
 endif
 
+$(patsubst %,$(B)/%.o,qrcodegen wizard web_srv home): EE_CFLAGS += -Os # room for the rest before the network libraries (LIBS_AT)
 $(B)/%.o: %.c | $(B)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
 
@@ -78,6 +79,7 @@ test: $(if $(RA),test-ra)
 	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST web.c -o $(T)/web && $(T)/web
 	cd src && cc -std=gnu99 -Wall -DSELFTEST net.c -o $(T)/net && $(T)/net
 	cd src && cc -std=gnu99 -Wall -Wno-deprecated-declarations -I.. -DSELFTEST achievements.c achievements_io.c iso.c -DSELFTEST_LIB -lcrypto -o $(T)/ra && RA_WL=$(RA_WL) RA_GAME=$(RA_GAME) $(T)/ra $(RA_CHECK) # RA_WL / RA_GAME: a real watch list / client /game answer
+	cd src && cc -std=gnu99 -Wall -Wextra -DSELFTEST ps1.c -o $(T)/ps1 && $(T)/ps1
 	cd src && cc -std=gnu99 -Wall -DSELFTEST vmc.c -o $(T)/vmc && $(T)/vmc $(VMC_CHECK)
 	cd src && cc -std=gnu99 -Wall -DSELFTEST update.c -o $(T)/update && $(T)/update
 	rm -rf $(T)/npak.d && mkdir -p $(T)/npak.d && python3 tools/npak.py boot $(T)/npak.pak && mv $(T)/npak.pak $(T)/npak.d/neutrino.pak

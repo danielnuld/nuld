@@ -25,6 +25,10 @@ const setting settings[] = {
 	{"juegos", "logo", "no", "si|no", SET_DISPLAY, {NULL}, N_("PS2 logo"),
 	 N_("si = show the PS2 logo before each game, like a real disc (adds a few seconds). Games from another\n"
 	   "region (PAL on NTSC or vice versa) may not boot this way, so keep it at no for those")},
+	{"ps1", "modo", "auto", "auto|nativo|emulador", SET_GAMES, {NULL}, N_("PS1 games"),
+	 N_("How PS1 games start. auto = on the console's own PS1 when it can (SCPH-75000 and 77000, games on the USB\n"
+	   "or the MX4SIO), otherwise the emulator. nativo = always the console's own PS1. emulador = always\n"
+	   "POPStarter. Discs go in PS1 (.bin) or POPS (.VCD). Change it per game with triangle.")},
 	{"memorycard", "modo", "juego", "juego|compartida|fisica", SET_CARDS, {NULL}, N_("Memory card"),
 	 N_("Memory card for PS2 games. Per-game virtual (juego): one card file per game,\n"
 	   "VMC/<serial>.bin on the game's drive, created on first play. Shared virtual (compartida): one card\n"
@@ -184,10 +188,10 @@ int main(void)
 		}
 		for (char *p = t; *p; p += strcspn(p, "\n") + 1) assert(strcspn(p, "\n") <= 128); // comment lines stay short
 	}
-	for (int sec = 0; sec < SET_N; sec++) { // the setup panel's tab holds 6 rows (plus its own 2 in MEMORY CARD, SYSTEM)
+	for (int sec = 0; sec < SET_N; sec++) { // the setup panel's tab holds 7 rows (counting its own 2 in MEMORY CARD, SYSTEM)
 		int k = 0;
 		for (int i = 0; i < settings_n; i++) k += settings[i].section == sec;
-		assert(k <= 6 - 2 * (sec == SET_CARDS || sec == SET_UPDATES));
+		assert(k <= 7 - 3 * (sec == SET_CARDS || sec == SET_UPDATES));
 	}
 	assert(!strncmp(t, "; NULD - configura", 18)); // the language line load_config reads
 	assert(config_text(1, t, 100) == -1);           // too small: refused, not cut

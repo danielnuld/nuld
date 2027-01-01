@@ -21,6 +21,7 @@
 #include "saves.h"
 #include "ra.h"
 #include "web_page.h"
+#include "ps1.h"
 
 extern void *_gp;
 #define BARRIER() __asm__ volatile("" ::: "memory") // the handoff's order: fill, then flag (and back)
@@ -151,7 +152,10 @@ static void state(jbuf *j) // render thread
 	for (int v = 0; v < 4; v++) jb_raw(j, v ? "," : ""), jb_str(j, _(compat_labels[v]));
 	jb_raw(j, "],\"oh\":["); // the △ rows' help, in their order (OPT_*)
 	for (int v = 0; v < OPT_ROWS; v++) jb_raw(j, v ? "," : ""), jb_str(j, _(opt_help[v]));
-	jb_raw(j, "],\"na\":"), jb_str(j, _(compat_na)); // the compat row with native video
+	jb_raw(j, "],\"ps\":["); // a PS1 game's only row
+	for (int v = 0; v < PS1_N; v++) jb_raw(j, v ? "," : ""), jb_str(j, _(ps1_labels[v]));
+	jb_raw(j, "],\"pl\":"), jb_str(j, _("Play with"));
+	jb_raw(j, ",\"na\":"), jb_str(j, _(compat_na)); // the compat row with native video
 	static const char *favs[64]; // the sections with favorito = si: one pass over juegos.ini, not one per game
 	int nf = 0;
 	for (int k = 0; k < games.n && nf < 64; k++)
@@ -164,6 +168,7 @@ static void state(jbuf *j) // render thread
 		int f = 0;
 		for (int k = 0; k < nf && !f && e->kind != K_DISC; k++) f = !strncasecmp(favs[k], game_key(i), INI_SEC - 1);
 		jb_fmt(j, ",\"k\":%d,\"f\":%d", e->kind, f);
+		if (e->kind == K_PS1 && i == open_i) jb_fmt(j, ",\"p\":%d,\"ep\":%d", ps1_mode(i), ps1_native(i) ? PS1_NATIVE : PS1_EMU);
 		if (e->kind == K_PS2 && i == open_i) { // the options of the game open on the page alone: lookups are not free
 			char gc[6] = "";
 			for (int k = 0, n = 0; k < 5; k++)

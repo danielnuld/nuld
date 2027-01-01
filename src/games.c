@@ -1,6 +1,7 @@
 #include "games.h"
 #include "settings.h"
 #include "config.h"
+#include "ps1.h"
 
 int fx_read(void *ctx, unsigned lba, void *buf, unsigned n) // 64-bit seek: ISOs are up to 8 GB
 {
@@ -22,12 +23,14 @@ iso_read_fn img_reader(int *fd, zso *z, void **ctx) // an open ISO or ZSO, read 
 
 // VCD (POPStarter): a 1 MB header, then the disc's raw 2352-byte Mode 2 sectors, data 24 bytes in (cue2pops layout;
 // sources.md E). ponytail: Mode 2 assumed; Mode 1 PS1 data tracks would need offset 16
+// A .bin is the same without the header.
+static int raw_base; // loader thread only
 static int vcd_read(void *ctx, unsigned lba, void *buf, unsigned n)
 {
 	int fd = *(int *)ctx;
 	for (unsigned k = 0; k * 2048 < n; k++) {
 		unsigned part = n - k * 2048 < 2048 ? n - k * 2048 : 2048;
-		if (fileXioLseek64(fd, 0x100000 + (s64)(lba + k) * 2352 + 24, FIO_SEEK_SET) < 0 ||
+		if (fileXioLseek64(fd, raw_base + (s64)(lba + k) * 2352 + 24, FIO_SEEK_SET) < 0 ||
 		    fileXioRead(fd, (u8 *)buf + k * 2048, part) != (int)part) return 0;
 	}
 	return 1;
@@ -56,16 +59,19 @@ static int count_dir(const char *root, const char *dir, const char *ext)
 
 unsigned src_want; // config [juegos] origen (phase 14)
 
-static int scan_dir(int s, int k, int n) // ISOs (k 0 DVD, 1 CD) or VCDs (2 POPS, the USB only) of source s from cv[n]
+static int scan_dir(int s, int k, int n) // ISOs (k 0 DVD, 1 CD), VCDs (2 POPS) or raw PS1 discs (3 PS1) of source s from cv[n]
 {
-	static const char *dirs[3] = {"DVD", "CD", "POPS"};
+	static const char *dirs[4] = {"DVD", "CD", "POPS", "PS1"};
 	struct dirent *e;
 	char path[300], raw[16];
 	snprintf(path, sizeof(path), "%s/%s", src[s].root, dirs[k]);
 	DIR *d = opendir(path);
 	while (d && (e = readdir(d)) && n < MAXC) {
-		int ps1 = k == 2;
-		if (!has_ext(e->d_name, ps1 ? ".vcd" : ".iso")) continue;
+		int ps1 = k >= 2;
+		if (!has_ext(e->d_name, k == 3 ? ".bin" : ps1 ? ".vcd" : ".iso")) continue;
+		const char *tr = k == 3 ? strstr(e->d_name, "(Track ") : NULL;
+		if (tr && atoi(tr + 7) > 1) continue; // a disc in pieces: the first has the game
+		raw_base = k == 3 ? 0 : 0x100000;
 		snprintf(cv[n].path, sizeof(cv[n].path), "%s/%s", dirs[k], e->d_name);
 		snprintf(path, sizeof(path), "%s/%s", src[s].root, cv[n].path);
 		int fd = fileXioOpen(path, FIO_O_RDONLY);
@@ -173,8 +179,8 @@ static int by_title(const void *a, const void *b) // then by source
 
 // phase 19: the home's own games are listed when its kind is a source ([juegos] origen); an APA home is the hdd row
 static int home_games(void) { return src_want & 1u << (src[0].type == SRC_HDL ? SRC_HDD : src[0].type); }
-// PS1 only with the home on the USB as mass0: (POPStarter finds its VCD from a mass: argv[0]; D6)
-static int ps1_home(void) { return src[0].type == SRC_USB && !strcmp(homedev, "mass0:"); }
+// PS1 discs: PS1/*.bin and POPS/*.VCD where ps1.elf can read them; POPS also where POPStarter does, NULD's own USB
+static int has_pops(int s) { return (!s && ps1_home()) || (ps1_console() && ps1_source(s)); }
 
 void load_games(void) // PS2 ISOs of every source, PS1 VCDs and apps of the USB: serial, title, covers
 {
@@ -184,7 +190,8 @@ void load_games(void) // PS2 ISOs of every source, PS1 VCDs and apps of the USB:
 	int n = 1; // cv[0]: the disc drive, filled in by the disc thread
 	cv[0].kind = K_DISC, cv[0].disc = D_NONE;
 	snprintf(cv[0].title, sizeof(cv[0].title), _("No disc"));
-	total_n = (ps1_home() ? count_dir(homedev, "POPS", ".vcd") : 0) + count_dir(homedev, "APPS", NULL);
+	total_n = count_dir(homedev, "APPS", NULL);
+	for (int s = 0; s < nsrc; s++) total_n += (has_pops(s) ? count_dir(src[s].root, "POPS", ".vcd") : 0) + (ps1_source(s) ? count_dir(src[s].root, "PS1", ".bin") : 0);
 	for (int s = 0; s < nsrc; s++)
 		if (src[s].type != SRC_HDL && !(src[s].type == SRC_UDPFS && udpfs_cat) && (s || home_games()))
 			total_n += count_dir(src[s].root, "DVD", ".iso") + count_dir(src[s].root, "CD", ".iso");
@@ -198,7 +205,9 @@ void load_games(void) // PS2 ISOs of every source, PS1 VCDs and apps of the USB:
 		else if (src[s].type != SRC_HDL && (s || home_games())) // src[0] is the home: its PS2 games only if it is a source
 			n = scan_dir(s, 1, scan_dir(s, 0, n));
 	}
-	if (ps1_home()) { // PS1: POPStarter reads mass:
+	for (int s = nsrc - 1; s >= 0; s--) if (ps1_source(s)) n = scan_dir(s, 3, n);
+	for (int s = nsrc - 1; s > 0; s--) if (has_pops(s)) n = scan_dir(s, 2, n);
+	if (has_pops(0)) {
 		int n0 = n;
 		n = scan_dir(0, 2, n);
 		static char apps[16384]; // the titles POPS installers write in OPL's conf_apps.cfg (#26)
@@ -247,7 +256,7 @@ int status_text(char *b, int max)
 		else if (up) k += snprintf(b + k, max - k, _("%-7s OK, %d games\n"), src_label[t], games);
 		else k += snprintf(b + k, max - k, _("%-7s not found\n"), src_label[t]);
 	}
-	if (k < max && usb && !ps1_home()) k += snprintf(b + k, max - k, _("PS1     needs NULD on USB\n")); // phase 19
+	if (k < max && usb && !ps1_home() && !ps1_console()) k += snprintf(b + k, max - k, _("PS1     needs NULD on USB\n")); // phase 19
 	const char *ip = set_get(&cfg, "red", "ip");
 	if (k >= max) return max - 1;
 	if (net_busy) k += snprintf(b + k, max - k, _("NETWORK used by UDPBD/UDPFS, IP %s\n"), ip);

@@ -9,7 +9,7 @@ msgstr ""
 msgid "config.ini: unknown game source, using USB"
 msgstr ""
 
-#: src/config.c
+#: src/config.c src/ps1.c
 msgid "Default"
 msgstr ""
 
@@ -106,7 +106,15 @@ msgid "Pads each IOP memory block, for games that write past their buffers and t
 msgstr ""
 
 #: src/config.c
+msgid "Console's own PS1: the game runs on real PS1 hardware, saving to a card file next to it. Emulator: POPStarter, for consoles or games where the other doesn't work. It needs a .VCD."
+msgstr ""
+
+#: src/config.c
 msgid "; NULD - per-game options (triangle menu)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n"
+msgstr ""
+
+#: src/config.c
+msgid "Default (%s)"
 msgstr ""
 
 #: src/config.c src/wizard.c
@@ -115,10 +123,6 @@ msgstr ""
 
 #: src/config.c src/wizard.c
 msgid "No"
-msgstr ""
-
-#: src/config.c
-msgid "Default (%s)"
 msgstr ""
 
 #: src/config.c
@@ -251,6 +255,10 @@ msgstr ""
 
 #: src/home.c
 msgid "Video compatibility"
+msgstr ""
+
+#: src/home.c src/web_srv.c
+msgid "Play with"
 msgstr ""
 
 #: src/home.c
@@ -470,10 +478,6 @@ msgid "Neutrino not found: copy it into neutrino/"
 msgstr ""
 
 #: src/launch.c
-msgid "POPSTARTER.ELF and POPS_IOX.PAK not in mass0:/POPS/"
-msgstr ""
-
-#: src/launch.c
 msgid "No disc ready"
 msgstr ""
 
@@ -506,6 +510,10 @@ msgid "STARTING WITH NEUTRINO"
 msgstr ""
 
 #: src/launch.c
+msgid "STARTING PS1"
+msgstr ""
+
+#: src/launch.c
 msgid "STARTING WITH POPSTARTER"
 msgstr ""
 
@@ -519,6 +527,14 @@ msgstr ""
 
 #: src/launch.c
 msgid "Couldn't create the virtual memory card"
+msgstr ""
+
+#: src/launch.c
+msgid "NO MEMORY CARD"
+msgstr ""
+
+#: src/launch.c
+msgid "Couldn't create the card file: this game won't save"
 msgstr ""
 
 #: src/launch.c
@@ -619,6 +635,26 @@ msgstr ""
 
 #: src/lstate.c
 msgid "DISC"
+msgstr ""
+
+#: src/ps1.c
+msgid "Console's own PS1"
+msgstr ""
+
+#: src/ps1.c
+msgid "Emulator (POPStarter)"
+msgstr ""
+
+#: src/ps1.c
+msgid "ps1.elf not found: copy it into NULD's folder"
+msgstr ""
+
+#: src/ps1.c
+msgid "The emulator needs a .VCD in the POPS folder of NULD's USB drive"
+msgstr ""
+
+#: src/ps1.c
+msgid "POPSTARTER.ELF and POPS_IOX.PAK not in mass0:/POPS/"
 msgstr ""
 
 #: src/saves.c
@@ -739,6 +775,14 @@ msgstr ""
 
 #: src/settings.c
 msgid "si = show the PS2 logo before each game, like a real disc (adds a few seconds). Games from another\nregion (PAL on NTSC or vice versa) may not boot this way, so keep it at no for those"
+msgstr ""
+
+#: src/settings.c
+msgid "PS1 games"
+msgstr ""
+
+#: src/settings.c
+msgid "How PS1 games start. auto = on the console's own PS1 when it can (SCPH-75000 and 77000, games on the USB\nor the MX4SIO), otherwise the emulator. nativo = always the console's own PS1. emulador = always\nPOPStarter. Discs go in PS1 (.bin) or POPS (.VCD). Change it per game with triangle."
 msgstr ""
 
 #: src/settings.c
@@ -1015,6 +1059,14 @@ msgstr ""
 
 #: src/wizard.c
 msgid "Physical"
+msgstr ""
+
+#: src/wizard.c
+msgid "Automatic"
+msgstr ""
+
+#: src/wizard.c
+msgid "Emulator"
 msgstr ""
 
 #: src/wizard.c
