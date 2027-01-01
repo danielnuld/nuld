@@ -1,4 +1,4 @@
-PS1 games on the PS2's own PS1 hardware, from a USB drive or an SD card: no disc and no emulator, on the SCPH-75000 and 77000.
+PS1 games in the PS2's own PS1 mode, from a USB drive or an SD card: no disc and no POPS, on the SCPH-75000 and 77000.
 
 <!-- notice
 en: PS1 games without a disc or emulator (SCPH-75000/77000).
@@ -14,8 +14,8 @@ pt: Nos outros consoles continuam usando o POPStarter.
 
 ## New
 
-- **PS1 games on the console's own PS1.** The PS2 has a PS1 inside. NULD now starts it and feeds it the game from USB or
-  MX4SIO instead of the disc drive. Put one `.bin` per disc in `PS1/`; the `.VCD` files in `POPS/` work too.
+- **PS1 games in the console's own PS1 mode.** The one the PS2 uses for an original disc. NULD now starts it and feeds it
+  the game from USB or MX4SIO instead of the disc drive. Put one `.bin` per disc in `PS1/`; the `.VCD` files in `POPS/` work too.
 - **Saves without a memory card.** Each game has its own, `<game>.mcd`, next to the game.
 - **Games with several discs.** Name them the same except for the number: `Game (Disc 1).bin`, `Game (Disc 2).bin`. Each
   one is in the list and starts by itself; when the

@@ -37,7 +37,7 @@ virtual para cada um e **RetroAchievements sem PC**.
 - **Ajustes pelo celular ou PC:** escaneie o código QR da aba CELULAR.
 - **Atualizações pelo console:** o NULD mostra as novidades e instala quando você quiser.
 - **Muda-se sozinho** para um cartão MX4SIO, o HD interno ou iLink, pela aba SISTEMA.
-- Inicia discos, jogos de PS1 (no PS1 do próprio console com um SCPH-75000 ou 77000, com POPStarter nos demais) e homebrew em `APPS/`, como o
+- Inicia discos, jogos de PS1 (no modo PS1 do próprio console com um SCPH-75000 ou 77000, com POPStarter nos demais) e homebrew em `APPS/`, como o
   [NULD Jellyfin](https://github.com/danielnuld/nuld-jellyfin), sua biblioteca do Jellyfin no PS2.
 
 | Conquistas | Opções para cada jogo |
