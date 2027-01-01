@@ -25,6 +25,19 @@
     <p>Newest first. Called ORBIT until v1.1. Each version's zip and checksums are on its release page.</p>
   </header>
 
+  <section class="chapter" id="v1.7">
+    <header><b>1.7</b><h2 class="mono">2026-12-31 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.7">download</a></h2></header>
+    <div>
+      <p>PS1 games on the PS2's own PS1 hardware, from a USB drive or an SD card: no disc and no emulator, on the SCPH-75000 and 77000.</p>
+      <h3>New</h3>
+      <ul><li><b>PS1 games on the console's own PS1.</b> The PS2 has a PS1 inside. NULD now starts it and feeds it the game from USB or MX4SIO instead of the disc drive. Put one <code>.bin</code> per disc in <code>PS1/</code>; the <code>.VCD</code> files in <code>POPS/</code> work too.</li><li><b>Saves without a memory card.</b> Each game has its own, <code>&lt;game&gt;.mcd</code>, next to the game.</li><li><b>Games with several discs.</b> Name them the same except for the number: <code>Game (Disc 1).bin</code>, <code>Game (Disc 2).bin</code>. Each one is in the list and starts by itself; when the game asks for another disc, change it from the in-game menu, and not before. They share one save file.</li><li><b>In-game menu in PS1 games:</b> the same buttons as in PS2 games. It only changes discs: restart and power off are not there yet. The game is not paused.</li><li><b>Play with</b> (△ on a PS1 game): the console's own PS1 or POPStarter, for each game or for all of them.</li></ul>
+      <h3>Which consoles</h3>
+      <ul><li><b>SCPH-75000 and 77000 with ROM 2.20.</b> Tested on one SCPH-75001.</li><li><b>Every other PS2, fat models included: not supported yet.</b> NULD uses POPStarter there, as before.</li></ul>
+      <h3>Known issues</h3>
+      <ul><li><b>Few games have been tried</b>: Tony Hawk's Pro Skater, Tekken 3, Marvel vs. Capcom and the start of Resident Evil 2. Others may fail; tell us which.</li><li><b>Games run a little slower than on a real PS1</b> at times, more so from MX4SIO.</li><li><b>Music in CD audio tracks</b> needs the disc as a single <code>.bin</code> with its <code>.cue</code> next to it, both with the same name. One <code>.bin</code> per track, or a <code>.VCD</code>, plays without that music. Not heard on a console yet.</li><li><b>Changing discs</b> has not been tried yet with a game that asks for it. Resident Evil 2 does not: its discs are two separate games, so start the second one from the list. Changing it half way leaves a black screen.</li></ul>
+    </div>
+  </section>
+
   <section class="chapter" id="v1.6.1">
     <header><b>1.6.1</b><h2 class="mono">2026-12-30 · <a href="https://github.com/danielnuld/nuld/releases/tag/v1.6.1">download</a></h2></header>
     <div>

@@ -10,7 +10,7 @@ msgstr ""
 msgid "config.ini: unknown game source, using USB"
 msgstr "Origem de jogos desconhecida no config.ini: usando USB"
 
-#: src/config.c
+#: src/config.c src/ps1.c
 msgid "Default"
 msgstr "Padrão"
 
@@ -107,8 +107,16 @@ msgid "Pads each IOP memory block, for games that write past their buffers and t
 msgstr "Adiciona uma margem de segurança a cada bloco de memória do IOP, para jogos que escrevem além dos seus buffers e travam (Treasure Planet)."
 
 #: src/config.c
+msgid "Console's own PS1: the game runs on real PS1 hardware, saving to a card file next to it. Emulator: POPStarter, for consoles or games where the other doesn't work. It needs a .VCD."
+msgstr "PS1 do console: o jogo roda no hardware de PS1 e salva em um arquivo junto dele. Emulador: POPStarter, para consoles ou jogos em que o outro não funcione. Precisa de um .VCD."
+
+#: src/config.c
 msgid "; NULD - per-game options (triangle menu)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = Neutrino modes (0 2 3 5 7),\n; mc = juego | compartida | fisica, favorito = si (PS1 games and apps too, by title)\n"
 msgstr "; NULD - opções por jogo (menu do triângulo)\n; video = nativo | 480p | 1080i, compat = 1-3, gc = modos do Neutrino (0 2 3 5 7),\n; mc = juego | compartida | fisica, favorito = si (também jogos de PS1 e apps, pelo título)\n"
+
+#: src/config.c
+msgid "Default (%s)"
+msgstr "Padrão (%s)"
 
 #: src/config.c src/wizard.c
 msgid "Yes"
@@ -117,10 +125,6 @@ msgstr "Sim"
 #: src/config.c src/wizard.c
 msgid "No"
 msgstr "Não"
-
-#: src/config.c
-msgid "Default (%s)"
-msgstr "Padrão (%s)"
 
 #: src/config.c
 msgid "Physical (HD Loader)"
@@ -253,6 +257,10 @@ msgstr "Vídeo"
 #: src/home.c
 msgid "Video compatibility"
 msgstr "Compatibilidade de vídeo"
+
+#: src/home.c src/web_srv.c
+msgid "Play with"
+msgstr "Jogar com"
 
 #: src/home.c
 msgid "Couldn't load the list"
@@ -471,10 +479,6 @@ msgid "Neutrino not found: copy it into neutrino/"
 msgstr "Falta o Neutrino: copie-o para a pasta neutrino/"
 
 #: src/launch.c
-msgid "POPSTARTER.ELF and POPS_IOX.PAK not in mass0:/POPS/"
-msgstr "Faltam POPSTARTER.ELF e POPS_IOX.PAK em mass0:/POPS/"
-
-#: src/launch.c
 msgid "No disc ready"
 msgstr "Nenhum disco pronto"
 
@@ -507,6 +511,10 @@ msgid "STARTING WITH NEUTRINO"
 msgstr "INICIANDO COM NEUTRINO"
 
 #: src/launch.c
+msgid "STARTING PS1"
+msgstr "INICIANDO PS1"
+
+#: src/launch.c
 msgid "STARTING WITH POPSTARTER"
 msgstr "INICIANDO COM POPSTARTER"
 
@@ -521,6 +529,14 @@ msgstr "INICIANDO DISCO"
 #: src/launch.c
 msgid "Couldn't create the virtual memory card"
 msgstr "Não foi possível criar o memory card virtual"
+
+#: src/launch.c
+msgid "NO MEMORY CARD"
+msgstr "SEM MEMORY CARD"
+
+#: src/launch.c
+msgid "Couldn't create the card file: this game won't save"
+msgstr "Não foi possível criar o arquivo do cartão: este jogo não vai salvar"
 
 #: src/launch.c
 msgid "PREPARING ACHIEVEMENTS"
@@ -621,6 +637,26 @@ msgstr "  (ERRO AO SALVAR)"
 #: src/lstate.c
 msgid "DISC"
 msgstr "DISCO"
+
+#: src/ps1.c
+msgid "Console's own PS1"
+msgstr "PS1 do console"
+
+#: src/ps1.c
+msgid "Emulator (POPStarter)"
+msgstr "Emulador (POPStarter)"
+
+#: src/ps1.c
+msgid "ps1.elf not found: copy it into NULD's folder"
+msgstr "Falta ps1.elf: copie para a pasta do NULD"
+
+#: src/ps1.c
+msgid "The emulator needs a .VCD in the POPS folder of NULD's USB drive"
+msgstr "O emulador precisa de um .VCD na pasta POPS do USB do NULD"
+
+#: src/ps1.c
+msgid "POPSTARTER.ELF and POPS_IOX.PAK not in mass0:/POPS/"
+msgstr "Faltam POPSTARTER.ELF e POPS_IOX.PAK em mass0:/POPS/"
 
 #: src/saves.c
 msgid "SHARED VIRTUAL"
@@ -741,6 +777,14 @@ msgstr "Logo do PS2"
 #: src/settings.c
 msgid "si = show the PS2 logo before each game, like a real disc (adds a few seconds). Games from another\nregion (PAL on NTSC or vice versa) may not boot this way, so keep it at no for those"
 msgstr "si = o logo do PlayStation 2 antes de cada jogo, como com um disco (alguns segundos a mais). Um jogo de outra\nregião que o console (PAL em NTSC ou o contrário) pode não iniciar assim: deixe em no"
+
+#: src/settings.c
+msgid "PS1 games"
+msgstr "Jogos de PS1"
+
+#: src/settings.c
+msgid "How PS1 games start. auto = on the console's own PS1 when it can (SCPH-75000 and 77000, games on the USB\nor the MX4SIO), otherwise the emulator. nativo = always the console's own PS1. emulador = always\nPOPStarter. Discs go in PS1 (.bin) or POPS (.VCD). Change it per game with triangle."
+msgstr "Como iniciam os jogos de PS1. auto = no PS1 do próprio console se for possível (SCPH-75000 e 77000,\njogos no USB ou no MX4SIO); se não, o emulador. nativo = sempre o PS1 do console. emulador = sempre\nPOPStarter. Os discos vão em PS1 (.bin) ou POPS (.VCD). Mude por jogo com triângulo."
 
 #: src/settings.c
 msgid "Memory card"
@@ -1017,6 +1061,14 @@ msgstr "menu + NULD"
 #: src/wizard.c
 msgid "Physical"
 msgstr "Físico"
+
+#: src/wizard.c
+msgid "Automatic"
+msgstr "Automático"
+
+#: src/wizard.c
+msgid "Emulator"
+msgstr "Emulador"
 
 #: src/wizard.c
 msgid "Reading..."

@@ -6,7 +6,7 @@
 enum { MC_DEFAULT, MC_GAME, MC_SHARED, MC_REAL, MC_N };
 #define vid_label(i) _(vid_labels[i])
 #define gc_names(i) _(gc_name_l[i])
-enum { OPT_FAV, OPT_VIDEO, OPT_COMPAT, OPT_MC, OPT_GC, OPT_ROWS = OPT_GC + 5 }; // a PS1 game or an app: OPT_FAV only
+enum { OPT_FAV, OPT_VIDEO, OPT_COMPAT, OPT_MC, OPT_GC, OPT_PS1 = OPT_GC + 5, OPT_ROWS }; // an app: OPT_FAV only; a PS1 game: and OPT_PS1
 // config.ini's template: config_text() in settings.h
 extern ini cfg, games;
 extern volatile int cfg_volume;
@@ -34,6 +34,7 @@ int game_gc(int i, int k);
 const char *game_key(int i); // its juegos.ini section: the serial, else the title (PS1 without one, apps)
 int game_fav(int i);
 int opt_rows(int i);
+int opt_id(int i, int row); // which OPT_* the entry's row is
 void opt_change(int i, int row, int dir);
 void opt_value(int i, int row, char *out, int n);
 int game_vid(int i);  // the game's own choice, 0 = the default: video 0-3, mc 0-3 (vid_labels, MC_*)

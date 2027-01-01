@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the release zip: dist/NULD-<version>.zip (run after build.sh, tools/build_neutrino.sh and
-build.sh nuld_hash). Usage: python tools/make_release.py v1.0
+"""Build the release zip: dist/NULD-<version>.zip (run after build.sh, tools/build_neutrino.sh,
+addons/ps1/build.sh . dist/ps1.elf and build.sh nuld_hash). Usage: python tools/make_release.py v1.0
 
 Layout, to be copied to the root of the USB drive (server/ goes to the game server instead):
-  launcher.elf  neutrino/ (NULD's fork, whole)  DVD/  CD/
+  launcher.elf  nuld/ps1.elf  neutrino/ (NULD's fork, whole)  DVD/  CD/  PS1/
   server/ (nuld_catalog.py, nuld_hash, udpfs_server.py, systemd units)  tools/covers.py  QUICKSTART.txt  LICENSE
 """
 import hashlib, os, sys, zipfile
@@ -17,8 +17,9 @@ out = os.path.join(ROOT, "dist", name + ".zip")
 QUICKSTART = f"""NULD {ver} - quick start
 ============================
 
-1. Copy launcher.elf, neutrino/, DVD/ and CD/ to the root of a FAT32 or exFAT USB drive.
-2. Put your PS2 ISOs in DVD/ (CD games in CD/). PS1 games: POPStarter VCDs in POPS/. Homebrew: APPS/.
+1. Copy launcher.elf, nuld/, neutrino/, DVD/, CD/ and PS1/ to the root of a FAT32 or exFAT USB drive.
+2. Put your PS2 ISOs in DVD/ (CD games in CD/). Homebrew: APPS/.
+   PS1 games: .bin files in PS1/ on an SCPH-75000 or 77000; on the others, POPStarter VCDs in POPS/.
 3. On the PS2, start mass0:/launcher.elf (uLaunchELF, or FreeMcBoot's autoboot).
 4. Pick a game and press X. The first boot writes mass0:/nuld/config.ini with every setting, commented.
 
@@ -106,12 +107,14 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(info, s.replace("\n", "\r\n") if arc.endswith(".txt") else s, zipfile.ZIP_DEFLATED)
 
     add(os.path.join(ROOT, "launcher.elf"), "launcher.elf")
+    add(os.path.join(ROOT, "dist", "ps1.elf"), "nuld/ps1.elf")
     for dirpath, _, files in os.walk(ndev):
         for f in files:
             p = os.path.join(dirpath, f)
             add(p, "neutrino/" + os.path.relpath(p, ndev).replace("\\", "/"))
     text("DVD/put your PS2 DVD ISOs here.txt", "")
     text("CD/put your PS2 CD ISOs here.txt", "")
+    text("PS1/put your PS1 .bin files here.txt", "")
     add(os.path.join(ROOT, "tools", "covers.py"), "tools/covers.py", 0o755)
     add(os.path.join(ROOT, "tools", "nuld_catalog.py"), "server/nuld_catalog.py", 0o755)
     add(os.path.join(ROOT, "nuld_hash"), "server/nuld_hash", 0o755)

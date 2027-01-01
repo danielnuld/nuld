@@ -8,6 +8,7 @@
 #include "ra.h"
 #include "disc.h"
 #include "home.h"
+#include "ps1.h"
 
 #define RA_WAIT 2000 // x 10 ms for the achievements worker to stop. ponytail: the handshake was never timed on a console
 #define POPSTARTER "mass0:/POPS/POPSTARTER.ELF" // PS1 games only with NULD on the USB (POPStarter reads mass:)
@@ -16,8 +17,7 @@
 const char *launch_problem(int i) // why X cannot start entry i, or NULL (shown as a toast)
 {
 	if (cv[i].kind == K_PS2 && !neutrino) return _("Neutrino not found: copy it into neutrino/");
-	if (cv[i].kind == K_PS1 && (!exists(POPSTARTER) || !exists("mass0:/POPS/POPS_IOX.PAK")))
-		return _("POPSTARTER.ELF and POPS_IOX.PAK not in mass0:/POPS/");
+	if (cv[i].kind == K_PS1) return ps1_problem(i);
 	if (cv[i].kind == K_DISC && (cv[i].disc == D_NONE || cv[i].disc == D_READING)) return _("No disc ready");
 	if (cv[i].kind == K_DISC && (cv[i].disc == D_OTHER || !*cv[i].boot)) return _("Can't boot this disc");
 	return NULL;
@@ -111,7 +111,8 @@ static const char *app_fetch(int i, char *file, int n)
 void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or the BIOS for discs
 {
 	launch_err = NULL;
-	const char *how[4] = {_("STARTING WITH NEUTRINO"), _("STARTING WITH POPSTARTER"), _("STARTING APPLICATION"),
+	int own = cv[i].kind == K_PS1 && ps1_native(i); // the console's own PS1
+	const char *how[4] = {_("STARTING WITH NEUTRINO"), own ? _("STARTING PS1") : _("STARTING WITH POPSTARTER"), _("STARTING APPLICATION"),
 	                             _("STARTING DISC")};
 	for (int t = 0; t < (theme_id == TH_NULD ? 40 : 64); t++) { // let the confirm sound play while the screen fades to the entry's name
 		gfx_begin();
@@ -126,6 +127,13 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		gfx_flip();
 	}
 	if (cv[i].kind == K_PS2 && uses_vmc(i) && !vmc_ready(i)) { launch_err = _("Couldn't create the virtual memory card"); return; }
+	char path[220]; // ps1.elf's game: disc 1 of it, and which one to start with
+	int disc = 0;
+	if (own) {
+		snprintf(path, sizeof(path), "%s/%s", src[(int)cv[i].src].root, cv[i].path);
+		disc = ps1_disc(path);
+		if (!ps1_card(path)) note(i, _("NO MEMORY CARD"), _("Couldn't create the card file: this game won't save"), LABEL), sleep(3);
+	}
 	// no ISO read nor socket call of the achievements worker left half-way under the IOP reset (phase 16: the game
 	// hung when launched while its hash was being computed); the render thread sleeps so the worker can stop
 	web_stop(); // the web config's server: its sockets closed before the network goes down (v1.5-1)
@@ -154,8 +162,14 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		return;
 	}
 	if (cv[i].kind != K_PS2) { // loader argv: the file, then the program's argv
-		char *argv[2] = {file, arg0};
-		if (cv[i].kind == K_PS1) { // POPStarter finds <name>.VCD from an argv[0] of mass:/POPS/XX.<name>.ELF
+		char *argv[7] = {file, arg0}, opt[8], combo[12];
+		int argc = 2;
+		if (own) { // ps1.elf: what the disc is on, where, and how to talk to the player
+			ps1_file(file, sizeof(file)), *arg0 = 0; // "" = the file again: the kernel keeps 256 bytes of arguments
+			snprintf(opt, sizeof(opt), "%s%s", lang == LANG_EN ? "en" : lang == LANG_ES ? "es" : "pt", crt ? "-crt" : "");
+			argv[argc++] = src[(int)cv[i].src].type == SRC_USB ? "usb" : "mx4sio", argv[argc++] = path + strlen(src[(int)cv[i].src].root) + 1, argv[argc++] = opt, argv[argc++] = (char *)NULD_VERSION + 1;
+			snprintf(combo, sizeof(combo), "%x", disc << 16 | (igr_menu ? igr_menu : 0x0F09)), argv[argc++] = combo; // its in-game menu; with none set, L1 L2 R1 R2 START SELECT: a second disc needs it
+		} else if (cv[i].kind == K_PS1) { // POPStarter finds <name>.VCD from an argv[0] of mass:/POPS/XX.<name>.ELF
 			char name[160];
 			snprintf(name, sizeof(name), "%s", cv[i].path + 5); // after "POPS/"
 			name[strlen(name) - 4] = 0;                          // without ".VCD"
@@ -167,7 +181,7 @@ void launch(int i) // per kind (phase 11): Neutrino, POPStarter, an app ELF, or 
 		}
 		printf("launch: %s as %s\n", file, arg0);
 		gfx_shutdown();
-		run_loader(2, argv);
+		run_loader(argc, argv);
 		printf("launch failed\n");
 		return;
 	}

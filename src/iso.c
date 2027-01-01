@@ -105,7 +105,7 @@ void iso_title(const char *file, char *out, int n) // "SLUS_209.46.God of War.is
 	if (name_serial(t, tmp)) t += 12; // OPL "SERIAL.Title.iso" naming
 	snprintf(out, n, "%s", t);
 	char *dot = strrchr(out, '.');
-	if (dot && (!strcasecmp(dot, ".iso") || !strcasecmp(dot, ".vcd") || !strcasecmp(dot, ".elf") || !strcasecmp(dot, ".zso")))
+	if (dot && (!strcasecmp(dot, ".iso") || !strcasecmp(dot, ".vcd") || !strcasecmp(dot, ".bin") || !strcasecmp(dot, ".elf") || !strcasecmp(dot, ".zso")))
 		*dot = 0;
 }
 

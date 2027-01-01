@@ -96,6 +96,7 @@ function games(m){
  const L=el("div",{id:"gl"});m.append(L);list()}
 function opts(g){
  const d=el("div",{cls:"more"}),hp=s=>el("div",{cls:"help"},s),sel=(lab,arr,cur,dflt,k,h)=>{const se=el("select",{onchange:e=>game(g,k,e.target.value)});arr.forEach((n,i)=>se.append(el("option",{value:i},i?n:n+" ("+arr[dflt]+")")));se.value=cur;d.append(el("label",{},lab),se,hp(h))};
+ if(g.k==1){sel(st.pl,st.ps,g.p,g.ep,"ps1",st.oh[9]);return d}
  sel(t.video,st.vid,g.v,g.ev,"video",st.oh[1]);
  if(!g.hdl)sel(t.mc,st.mc,g.m,g.em,"mc",st.oh[3]);
  const c=el("select",{onchange:e=>game(g,"compat",e.target.value)}),na=g.ev<2;st.cp.forEach((n,x)=>c.append(el("option",{value:x},n)));
@@ -107,7 +108,7 @@ function list(){
  const gs=st.g.filter(g=>(flt<0||(flt==9?g.f:g.k==flt))&&(!qq||g.t.toLowerCase().includes(qq)||g.s.toLowerCase().includes(qq)));
  if(!gs.length)L.append(el("div",{cls:"help"},t.none));
  for(const g of gs.slice(0,300)){const r=el("div",{cls:"row"}),
-  hd=el("div",{cls:"game"},el("div",{cls:"t",onclick:()=>{if(g.k==0){open=open==g.i?-1:g.i;load()}}},el("div",{},g.t),el("small",{},[g.s,["PS2","PS1","APP"][g.k]].filter(x=>x).join(" · "))),
+  hd=el("div",{cls:"game"},el("div",{cls:"t",onclick:()=>{if(g.k<2){open=open==g.i?-1:g.i;load()}}},el("div",{},g.t),el("small",{},[g.s,["PS2","PS1","APP"][g.k]].filter(x=>x).join(" · "))),
    el("button",{cls:"star"+(g.f?" on":""),"aria-label":t.fav,onclick:()=>game(g,"fav",g.f?0:1)},g.f?"★":"☆"));
   r.append(hd);if(open==g.i)r.append(opts(g));L.append(r)}}
 function render(){
